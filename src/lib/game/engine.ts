@@ -17,7 +17,9 @@ import { playedTodayKey, resetTodayKey } from '../party/top100';
 import { dayKey } from '../party/content/top100';
 import { championsText, seasonTurnover, shortDay } from './season';
 import { NEXT_BLOCK_KIND, blockedNames, sameMember, targetsOf } from './blocks';
-import { IMPOSTOR_RULES, cardText, impostorThemesText } from '../party/impostor';
+import { IMPOSTOR_RULES, cardText, impostorThemesText, isQuestionMode, questionAnswer } from '../party/impostor';
+import { schedule as scheduleTimer } from '../party/common';
+import { duplasCard } from '../party/duplas';
 import { ACTIVATE_IMPOSTOR, IMPOSTOR_GROUP_HELP, isImpostorOnly, setImpostorOnly } from './groupMode';
 import type { SimData } from '../sim/brasileirao';
 import { SIM_COMMAND, simulatorText } from '../sim/text';
@@ -27,6 +29,7 @@ import { SNAPSHOT_2026 } from '../sim/snapshot-2026';
 import { siteUrl } from '../sim/data';
 import { ADMIN_HELP, adminHelpText } from './adminHelp';
 import {
+  DuplasParty,
   ImpostorParty,
   IncomingMessage,
   Match,
@@ -415,16 +418,50 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
     return admin ? [text(adminHelpText(siteUrl()))] : [];
   }
-  if (!['oi', 'ola', 'oi bot', 'carta', 'minha carta', 'segredo', 'meu segredo'].includes(norm)) return [];
+  const cardWords = ['oi', 'ola', 'oi bot', 'carta', 'minha carta', 'segredo', 'meu segredo', 'pergunta', 'minha pergunta'];
   const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
-  const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
-  for (const m of matches) {
-    const st = m.state as ImpostorParty;
-    if (st.status !== 'PLAYING' || !st.secretId) continue;
-    const player = st.players.find((p) => p.missed < 99 && sameMember(ids, p.jid));
-    if (player) return [text(cardText(st, player.jid))];
+  // Duplas (rodada 21): quem dá a dica pede o segredo de novo no privado.
+  if (cardWords.includes(norm)) {
+    const duplas = await deps.store.openMatchesByGame('duplas').catch(() => []);
+    for (const m of duplas) {
+      const st = m.state as DuplasParty;
+      if (st.status !== 'PLAYING') continue;
+      const jid = st.teams.flat().find((j) => sameMember(ids, j));
+      const card = jid ? duplasCard(st, jid) : null;
+      if (card) return [text(card)];
+    }
   }
-  return [];
+  // Impostor da Pergunta: o que não é pedido de carta vira a resposta (rodada 21).
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
+    let conflict = false;
+    for (const m of matches) {
+      const st = m.state as ImpostorParty;
+      if (st.status !== 'PLAYING' || !st.secretId) continue;
+      const player = st.players.find((p) => p.missed < 99 && sameMember(ids, p.jid));
+      if (!player) continue;
+      if (cardWords.includes(norm) || !isQuestionMode(st) || st.phase !== 'answers') {
+        return cardWords.includes(norm) ? [text(cardText(st, player.jid))] : [];
+      }
+      const result = questionAnswer(st, player.jid, msg.text);
+      if (!result) return [];
+      const nowMs = (deps.now ?? (() => new Date()))().getTime();
+      // Todos responderam: o prazo vence agora e o agendador revela no grupo.
+      const out: Outgoing[] = [text(result.reply)];
+      if (result.all) {
+        const timer = scheduleTimer(st, 0, nowMs, 'imp') as Extract<Outgoing, { type: 'schedule' }>;
+        out.push({ ...timer, groupJid: m.groupJid });
+      }
+      st.updatedAt = nowMs;
+      if (!(await deps.store.saveMatch(m))) {
+        conflict = true;
+        break;
+      }
+      return out;
+    }
+    if (!conflict) return [];
+  }
+  return [text('Não consegui anotar agora. Manda a resposta de novo.')];
 }
 
 async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgoing[]> {

@@ -8,6 +8,8 @@ import { ONE_X_ONE } from '../party/common';
 import { impostorThemeLabel } from '../party/content/impostor';
 import { PACK_LABEL } from '../party/content/maletas';
 import { guerraTitle } from '../party/guerra';
+import { carreiraTitle } from '../party/carreira';
+import { LEILAO_THEMES } from '../party/leilao';
 import { BODY, C, DISPLAY, H, W, box, brand, fit, pill, stage, txt } from './theme';
 
 /** Imagens do Modo em Grupo: sala aberta, tabela da Escalação e quadro do Top 10. */
@@ -28,6 +30,10 @@ function colorOf(state: PartyState, jid: string): string {
 // ---------- Sala aberta ----------
 
 const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: string[] }>> = {
+  duplas: {
+    subtitle: `${PARTY_CONFIG.duplas.rounds} rodadas · 4, 6 ou 8 pessoas`,
+    rules: ['O bot sorteia as duplas: um dá a dica, o outro adivinha.', 'Na vez da dupla: 1 dica (até 3 palavras) e 1 palpite.', 'Acertou primeiro, leva a rodada. Falou o nome: ponto dos outros.'],
+  },
   guerra: {
     subtitle: `Melhor de ${PARTY_CONFIG.guerra.rounds} · um clube sorteado para cada um`,
     rules: ['Cada um recebe um clube, que é seu até o fim.', 'A cada rodada, um tema: mande 1 jogador do SEU clube.', 'O melhor valor leva a rodada. Quem levar mais vence.'],
@@ -97,7 +103,7 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
     rules: [
       'O bot leiloa craques; para dar lance, mande só o número.',
       'Posição completa (ex.: 2 defensores) não dá lance em outro dela.',
-      'Anfitrião escolhe o modo: overall (maior soma) ou votação (o grupo vota).',
+      'Modos: overall, votação ou tema (artilheiros, mais jogos, convocados...).',
     ],
   },
   grade: {
@@ -116,7 +122,8 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
 
 export function partyLobby(state: PartyState): ReactElement {
   const cfg = PARTY_CONFIG[state.game];
-  const title = state.game === 'guerra' ? guerraTitle(state) : cfg.name;
+  const question = state.game === 'impostor' && state.variant === 'pergunta';
+  const title = state.game === 'guerra' ? guerraTitle(state) : state.game === 'carreira' ? carreiraTitle(state) : question ? 'Impostor da Pergunta' : cfg.name;
   const oneXOne = ONE_X_ONE.includes(state.game);
   const mode = state.game === 'escalacao' ? getMode(state.modeId) : undefined;
   let subtitle: string;
@@ -156,7 +163,9 @@ export function partyLobby(state: PartyState): ReactElement {
     const cat = 'category' in state && state.category ? ` · ${catLabel[state.category] ?? state.category}` : '';
     const impSub = state.game === 'impostor' && state.twoImpostors ? info.subtitle.replace('1 impostor (2 com 7+)', '2 impostores (com 7+)') : info.subtitle;
     subtitle =
-      state.game === 'impostor'
+      question
+        ? `4 a 10 pessoas · resposta no privado · perguntas de ${state.theme === 'geral' ? 'temas gerais' : state.theme === 'tudo' ? 'futebol e gerais' : 'futebol'}`
+        : state.game === 'impostor'
         ? `${impSub}${state.theme ? ` · tema: ${impostorThemeLabel(state.theme)}` : ''}`
         : state.game === 'maleta' && state.pack
         ? `${info.subtitle} · ${PACK_LABEL[state.pack]}`
@@ -171,14 +180,18 @@ export function partyLobby(state: PartyState): ReactElement {
         : state.game === 'anagrama' && state.theme
         ? `${PARTY_CONFIG.anagrama.rounds} palavras · tema: ${state.theme}`
         : state.game === 'leilao'
-          ? `${info.subtitle} · modo ${state.mode === 'votacao' ? 'votação' : 'overall'}`
+          ? `${info.subtitle} · ${state.mode === 'votacao' ? 'modo votação' : state.mode && state.mode in LEILAO_THEMES ? `tema: ${LEILAO_THEMES[state.mode as keyof typeof LEILAO_THEMES].label}` : 'modo overall'}`
           : `${info.subtitle}${cat}`;
     rules =
       state.game === 'guerra' && state.scope === 'nation'
         ? ['Cada um recebe uma seleção, que é sua até o fim.', 'A cada rodada, um tema: mande 1 jogador da SUA seleção.', 'O melhor valor leva a rodada. Quem levar mais vence.']
         : state.game === 'guerra' && state.classico
           ? ['Os clubes saem em pares de rivais: Fla-Flu, Gre-Nal...', 'A cada rodada, um tema: mande 1 jogador do SEU clube.', 'O melhor valor leva a rodada. Quem levar mais vence.']
-          : info.rules;
+          : question
+            ? ['Cada um recebe uma pergunta no privado; o impostor recebe outra e nem sabe.', 'Responda no privado: as respostas aparecem juntas no grupo.', 'Debate e votação: achem quem respondeu outra coisa.']
+          : state.game === 'carreira' && state.inverted
+            ? ['A trajetória aparece com os RIVAIS dos clubes.', 'Flamengo vira Fluminense; Real vira Barcelona.', 'Quem é o jogador? Na revelação, a carreira real.']
+            : info.rules;
   } else {
     const q = PARTY_CONFIG[state.game];
     const catLabel: Record<string, string> = { futebol: 'futebol', geral: 'conhecimentos gerais', historia: 'história', politica: 'política', anime: 'animes' };

@@ -58,8 +58,8 @@ import { closeQuizRound, finishQuiz, newQuiz, openQuizRound, quizAnswer, quizRul
 import { MODULES, isBaseGame, moduleBoard, moduleOf } from './modules';
 import { anagramThemesText, newAnagrama } from './anagrama';
 import { isNextBlocked } from '../game/blocks';
-import { closeLeilaoVoting, leilaoModeOf, leilaoVote, newLeilao } from './leilao';
-import { IMPOSTOR_TWO_MIN, ONE_IMPOSTOR, TWO_IMPOSTORS, impostorThemesText, newImpostor } from './impostor';
+import { LEILAO_MODES_TEXT, closeLeilaoVoting, leilaoModeOf, leilaoVote, newLeilao } from './leilao';
+import { IMPOSTOR_PERGUNTA_RULES, IMPOSTOR_TWO_MIN, ONE_IMPOSTOR, QUESTION_MODE, TWO_IMPOSTORS, impostorThemesText, isQuestionMode, newImpostor } from './impostor';
 import { IMPOSTOR_GERAL, findImpostorTheme, impostorThemeLabel } from './content/impostor';
 import { isImpostorOnly } from '../game/groupMode';
 import { matchTop100, newTop100, playedTodayKey, resetTodayKey } from './top100';
@@ -68,6 +68,7 @@ import { ANAGRAMS, findAnagramTheme } from './content/anagramas';
 import { cravadaChoice, cravadaThemesImage } from './content/cravada';
 import { newCravada } from './cravada';
 import { guerraTitle, newGuerra } from './guerra';
+import { CARREIRA_INVERTIDA_RULES, carreiraTitle, newCarreira } from './carreira';
 import { PACK_LABEL, maletaPackOf } from './content/maletas';
 import { newMaleta } from './maleta';
 import { ONE_X_ONE, freshFirst, freshPick } from './common';
@@ -120,9 +121,10 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   const ff = norm.match(new RegExp(`^(abrir|jogar) (o )?fato ou fake( ${cats})?$`));
   if (ff) return { game: 'fato', rest: ff[4] ?? '' };
   // Jogos gerados da base de jogadores.
-  if (/^(abrir|jogar) (a )?carreira$/.test(norm)) return { game: 'carreira', rest: '' };
+  const car = norm.match(/^(abrir|jogar) (a )?carreira( invertida| dos rivais| rival| rivais| ao contrario| reversa)?$/);
+  if (car) return { game: 'carreira', rest: car[3] ? 'invertida' : '' };
   if (/^(abrir|jogar) (a )?ponte$/.test(norm)) return { game: 'ponte', rest: '' };
-  const lei = norm.match(/^(abrir|jogar) (o )?leilao( de craques)?(?: (?:por |no |modo )?(overall|over|pontos|votacao|voto|votos|grupo))?$/);
+  const lei = norm.match(/^(abrir|jogar) (o )?leilao( de craques)?(?: (.+))?$/);
   if (lei) return { game: 'leilao', rest: lei[4] ?? '' };
   if (/^((abrir|jogar) )?(o )?top ?100( do dia)?$/.test(norm) || norm === 'desafio do dia') return { game: 'top100', rest: '' };
   const imp = norm.match(/^(abrir|jogar) (o )?impostor( do futebol)?(?: (?:de |do |da |dos |das )?(.+))?$/);
@@ -131,6 +133,7 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (/^(abrir|jogar) (o |a )?(rostos? borrados?|fotos? borradas?|caras? borradas?)$/.test(norm)) return { game: 'rosto', rest: '' };
   const gc = norm.match(/^(abrir|jogar) (a )?guerra( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
   if (gc) return { game: 'guerra', rest: gc[4] ?? '' };
+  if (/^(abrir|jogar) (o |as )?(jogo (das|de) )?duplas$/.test(norm)) return { game: 'duplas', rest: '' };
   const ml = norm.match(/^(abrir|jogar) (o )?(jogo da maleta|jogo das maletas|maleta|maletas)(?: (.+))?$/);
   if (ml) return { game: 'maleta', rest: ml[4] ?? '' };
   const cv = norm.match(/^(abrir|jogar) (a |o )?(cravada|crava|posicao|qual a posicao|ranking cego)(?: (.+))?$/);
@@ -222,10 +225,20 @@ export async function createParty(
     // Tema na frente do comando, ou uma mistura (futebol, geral, tudo). Sem tema:
     // futebol; no grupo que só tem o Impostor ("ativar impostor"), geral.
     const onlyImpostor = await isImpostorOnly(deps.store, msg.groupJid);
-    const theme = rest ? findImpostorTheme(rest) : onlyImpostor ? IMPOSTOR_GERAL : undefined;
-    if (rest && !theme) return [text(impostorThemesText(`Não achei o tema "${rest}".`, onlyImpostor))];
-    state = { ...base('impostor', host, nowMs), ...newImpostor(theme ?? null, fast, twoImp) } as PartyState;
+    // "abrir impostor pergunta (geral|futebol|tudo)": Impostor da Pergunta (rodada 21).
+    if (QUESTION_MODE.test(rest)) {
+      const pack = rest.replace(QUESTION_MODE, '').trim();
+      const category = !pack ? (onlyImpostor ? 'geral' : 'futebol') : ['geral', 'gerais'].includes(pack) ? 'geral' : ['tudo', 'misturado'].includes(pack) ? 'tudo' : pack === 'futebol' ? 'futebol' : null;
+      if (!category) return [text('No Impostor da Pergunta, mande *abrir impostor pergunta*, *pergunta geral* ou *pergunta tudo*.')];
+      state = { ...base('impostor', host, nowMs), ...newImpostor(category, false, twoImp, 'pergunta') } as PartyState;
+    } else {
+      const theme = rest ? findImpostorTheme(rest) : onlyImpostor ? IMPOSTOR_GERAL : undefined;
+      if (rest && !theme) return [text(impostorThemesText(`Não achei o tema "${rest}".`, onlyImpostor))];
+      state = { ...base('impostor', host, nowMs), ...newImpostor(theme ?? null, fast, twoImp) } as PartyState;
+    }
   } else if (start.game === 'leilao') {
+    // "abrir leilão artilheiros", "mais jogos", "convocados", "gols pela seleção" (rodada 21), "votação".
+    if (start.rest.trim() && !leilaoModeOf(start.rest)) return [text(`Não conheço o modo "${start.rest.trim()}". ${LEILAO_MODES_TEXT}`)];
     state = { ...base('leilao', host, nowMs), ...newLeilao(leilaoModeOf(start.rest) ?? 'overall') } as PartyState;
   } else if (start.game === 'anagrama') {
     // "abrir anagrama capitais": tema escolhido; "futebol"/"geral": a categoria toda.
@@ -247,6 +260,9 @@ export async function createParty(
       if (rest && !league) return [text(`Não conheço a liga "${rest}". Ligas: brasileirão, premier, la liga, italiano, alemão, francês, argentino.`)];
       state = { ...base('guerra', host, nowMs), ...newGuerra(league ?? null, 'club', classico) } as PartyState;
     }
+  } else if (start.game === 'carreira') {
+    // "abrir carreira invertida": os clubes viram os rivais (rodada 21).
+    state = { ...base('carreira', host, nowMs), ...newCarreira(start.rest === 'invertida') } as PartyState;
   } else if (start.game === 'maleta') {
     // "abrir maleta brasil" / "abrir maleta gringa": só os temas do pacote.
     const pack = maletaPackOf(start.rest);
@@ -313,7 +329,9 @@ function lobbyCaption(state: PartyState): string {
   if (ONE_X_ONE.includes(state.game)) {
     return [`*Desafio: ${cfg.name}*`, `*${state.host.name}* quer jogo. O primeiro que mandar *aceitar* entra e a partida começa.`].join('\n');
   }
-  const lines = [`*Sala aberta: ${state.game === 'guerra' ? guerraTitle(state) : cfg.name}*`, `Quem quiser jogar, mande *entrar* (até ${cfg.maxPlayers} pessoas).`];
+  const title =
+    state.game === 'guerra' ? guerraTitle(state) : state.game === 'carreira' ? carreiraTitle(state) : state.game === 'impostor' && isQuestionMode(state) ? 'Impostor da Pergunta' : cfg.name;
+  const lines = [`*Sala aberta: ${title}*`, `Quem quiser jogar, mande *entrar* (até ${cfg.maxPlayers} pessoas).`];
   if (state.game === 'escalacao') {
     const mode = getMode(state.modeId);
     lines.push(
@@ -327,7 +345,9 @@ function lobbyCaption(state: PartyState): string {
     );
   } else if (state.game === 'impostor') {
     lines.push(
-      state.theme
+      isQuestionMode(state)
+        ? `Perguntas de *${state.theme === 'geral' ? 'temas gerais' : state.theme === 'tudo' ? 'futebol e gerais' : 'futebol'}*. Cada um responde no *privado do bot*; o impostor recebe outra pergunta e nem sabe.`
+        : state.theme
         ? `Tema: *${impostorThemeLabel(state.theme)}*.`
         : 'Tema: futebol, misturado. Para outro tema: *abrir impostor filmes*, *séries*, *lugares*... (*temas do impostor*).',
       state.twoImpostors
@@ -345,6 +365,8 @@ function lobbyCaption(state: PartyState): string {
         ...(state.classico ? [] : ['Variantes: *abrir guerra de seleções* e *abrir guerra de clubes clássicos*.']),
       );
     }
+  } else if (state.game === 'duplas') {
+    lines.push(`Número par: 4, 6 ou 8 pessoas. No começar, o bot sorteia as duplas. ${state.host.name}, mande *começar* quando todos entrarem.`);
   } else if (state.game === 'maleta') {
     lines.push(
       state.pack ? `Pacote: *${PACK_LABEL[state.pack]}*.` : 'Temas misturados. Pacotes: *abrir maleta brasil* ou *abrir maleta gringa*.',
@@ -769,7 +791,12 @@ function rulesText(state: PartyState): string {
     return [`*${cfg.name}*`, ...quizRules(state), ...common.slice(0, 2)].join('\n');
   }
   if (isBaseGame(state)) {
-    const own = moduleOf(state).rules;
+    const own =
+      state.game === 'carreira' && state.inverted
+        ? CARREIRA_INVERTIDA_RULES
+        : state.game === 'impostor' && isQuestionMode(state)
+          ? IMPOSTOR_PERGUNTA_RULES
+          : moduleOf(state).rules;
     return ONE_X_ONE.includes(state.game)
       ? [`*${cfg.name}* (1 x 1)`, ...own].join('\n')
       : [`*${cfg.name}*`, ...own, common[0], common[1]].join('\n');

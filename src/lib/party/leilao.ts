@@ -1,7 +1,8 @@
 import { firstName } from '../game/text';
 import type { IncomingMessage, LeilaoParty, Outgoing, PartyPlayer, Position } from '../game/types';
 import { POSITION_LABEL } from '../game/types';
-import type { PlayerRecord } from '../players/types';
+import { anchorEstimate } from '../players/lookup';
+import type { PlayerRecord, StatKey } from '../players/types';
 import { BASE_LOADING, careerPath } from './basegames';
 import { featuresOf } from './gridCriteria';
 import { PARTY_CONFIG, PartyDeps, Save, award, freshFirst, pendingResults, react, schedule, shuffle, text, warnOnce } from './common';
@@ -28,23 +29,48 @@ export const LEILAO_SLOTS: Record<Position, number> = { GOL: 1, DEF: 2, MEI: 2, 
 const PLURAL: Record<Position, string> = { GOL: 'goleiros', DEF: 'defensores', MEI: 'meias', ATA: 'atacantes' };
 const TEAM_SHAPE = '1 GOL, 2 DEF, 2 MEI e 1 ATA';
 
-export type LeilaoMode = 'overall' | 'votacao';
+export type LeilaoMode = NonNullable<LeilaoParty['mode']>;
+
+/** Temas do leilão (rodada 21): vence a maior soma do número, escondido até o fim. */
+export const LEILAO_THEMES: Record<'gols' | 'jogos' | 'convocados' | 'gols-selecao', { metric: StatKey; label: string; unit: string; command: string }> = {
+  gols: { metric: 'careerGoals', label: 'Artilheiros', unit: 'gols', command: 'abrir leilão artilheiros' },
+  jogos: { metric: 'careerApps', label: 'Mais jogos', unit: 'jogos', command: 'abrir leilão mais jogos' },
+  convocados: { metric: 'intlCaps', label: 'Convocados', unit: 'jogos pela seleção', command: 'abrir leilão convocados' },
+  'gols-selecao': { metric: 'intlGoals', label: 'Gols pela seleção', unit: 'gols pela seleção', command: 'abrir leilão gols pela seleção' },
+};
+export const isThemeMode = (mode: LeilaoMode): mode is keyof typeof LEILAO_THEMES => mode in LEILAO_THEMES;
+
+/** O número do craque no tema: o da ficha (Wikipédia/Wikidata) ou a soma por clube; sem número, não entra. */
+export function leilaoThemeValue(r: PlayerRecord, metric: StatKey): number | null {
+  const v = r.stats[metric];
+  if (typeof v === 'number' && Number.isFinite(v) && v >= 0) return v;
+  return anchorEstimate(r, metric);
+}
 
 export const LEILAO_RULES = [
   `Cada um tem ${LEILAO_BUDGET} moedas para montar um time de ${LEILAO_SQUAD}: 1 goleiro, 2 defensores, 2 meias e 1 atacante.`,
   `O bot leiloa um craque por vez (${PARTY_CONFIG.leilao.seconds}s). Para dar lance, mande só o número: *15*. Tem que cobrir o lance anterior.`,
   'Posição completa (ex.: já tem 2 defensores)? Não pode dar lance em outro dela.',
   'Modo *overall*: cada craque tem um overall (70 a 99) escondido; vence a maior soma. Modo *votação*: no fim o grupo vota no melhor time.',
+  'Temas: *abrir leilão artilheiros* (gols na carreira), *mais jogos*, *convocados* (jogos pela seleção) ou *gols pela seleção*. O número fica escondido até o fim; vence a maior soma.',
   'Guarde moedas: cada vaga que falta precisa de pelo menos 1 moeda.',
 ];
 
 /** "abrir leilão votação" / "votação" no lobby. */
 export function leilaoModeOf(raw: string): LeilaoMode | null {
-  const w = raw.trim();
+  const w = raw.trim().replace(/^(por |no |modo |de |dos |da |do )/, '');
   if (['votacao', 'voto', 'votos', 'grupo', 'votacao do grupo'].includes(w)) return 'votacao';
   if (['overall', 'over', 'pontos', 'normal'].includes(w)) return 'overall';
+  if (['artilheiros', 'artilheiro', 'gols', 'artilharia', 'gols na carreira', 'mais gols'].includes(w)) return 'gols';
+  if (['mais jogos', 'jogos', 'incansaveis', 'partidas', 'jogos na carreira'].includes(w)) return 'jogos';
+  if (['convocados', 'selecao', 'jogos pela selecao', 'mais convocados'].includes(w)) return 'convocados';
+  if (['gols pela selecao', 'gols selecao', 'matadores', 'matadores da selecao', 'artilheiros da selecao'].includes(w)) return 'gols-selecao';
   return null;
 }
+
+/** Lista de modos (resposta a um modo desconhecido). */
+export const LEILAO_MODES_TEXT =
+  'Modos do leilão: *abrir leilão* (overall), *abrir leilão votação*, *abrir leilão artilheiros*, *abrir leilão mais jogos*, *abrir leilão convocados* e *abrir leilão gols pela seleção*.';
 
 /**
  * Quem entra no leilão: jogador conhecido (artigo em 30+ Wikipédias), que
@@ -87,7 +113,10 @@ export async function startLeilao(state: LeilaoParty, deps: PartyDeps): Promise<
     deps.store.samplePlayers({ minSitelinks: LEILAO_STAR_FAME, minClubs: 2, limit: 400 }),
     deps.store.samplePlayers({ minSitelinks: LEILAO_MIN_FAME, minClubs: 2, limit: 1200 }),
   ]);
-  const byId = new Map<string, PlayerRecord>([...stars, ...known].filter(leilaoEligible).map((r) => [r.id, r]));
+  // Com tema: só entra quem tem o número do tema.
+  const theme = isThemeMode(modeOf(state)) ? LEILAO_THEMES[modeOf(state) as keyof typeof LEILAO_THEMES] : null;
+  const valueOf = (r: PlayerRecord) => (theme ? leilaoThemeValue(r, theme.metric) : null);
+  const byId = new Map<string, PlayerRecord>([...stars, ...known].filter((r) => leilaoEligible(r) && (!theme || valueOf(r) !== null)).map((r) => [r.id, r]));
   const fresh = freshFirst([...byId.keys()], deps.rng, deps.seen).map((id) => byId.get(id)!);
   // Craques de sobra em cada posição (todo mundo consegue fechar o time): metade estrelas, metade bons jogadores.
   const lots: LeilaoParty['lots'] = [];
@@ -101,7 +130,10 @@ export async function startLeilao(state: LeilaoParty, deps: PartyDeps): Promise<
     // Faltou de um lado: completa com o outro.
     for (const r of [...top.slice(wantTop), ...mid]) if (picked.length < perPosition && !picked.includes(r)) picked.push(r);
     for (const r of picked.slice(0, perPosition)) {
-      lots.push({ id: r.id, name: r.name, positions: r.positions, nationality: r.nationality, path: careerPath(r).slice(-4), overall: overallOf(r.sitelinks) });
+      lots.push({
+        id: r.id, name: r.name, positions: r.positions, nationality: r.nationality, path: careerPath(r).slice(-4), overall: overallOf(r.sitelinks),
+        ...(theme ? { value: valueOf(r)! } : {}),
+      });
     }
   }
   if (lots.length < state.players.length * LEILAO_SQUAD) {
@@ -120,7 +152,9 @@ export async function startLeilao(state: LeilaoParty, deps: PartyDeps): Promise<
   const how =
     modeOf(state) === 'votacao'
       ? 'No fim, o grupo vota no melhor time.'
-      : 'O overall de cada craque fica escondido até o fim: vence a maior soma.';
+      : theme
+        ? `Tema: *${theme.label}*. Os ${theme.unit} de cada craque ficam escondidos até o fim: vence a maior soma.`
+        : 'O overall de cada craque fica escondido até o fim: vence a maior soma.';
   return [
     text(
       `🔨 *Leilão de Craques* valendo! ${state.players.length} técnicos, ${LEILAO_BUDGET} moedas cada.\n` +
@@ -211,7 +245,7 @@ export function closeLot(state: LeilaoParty, deps: PartyDeps, reason = ''): Outg
   if (state.bid) {
     const buyer = state.bid;
     state.budget[buyer.jid] -= buyer.value;
-    state.squads[buyer.jid].push({ name: lot.name, positions: lot.positions, slot: slotOf(lot), overall: lot.overall, price: buyer.value });
+    state.squads[buyer.jid].push({ name: lot.name, positions: lot.positions, slot: slotOf(lot), overall: lot.overall, price: buyer.value, ...(lot.value !== undefined ? { value: lot.value } : {}) });
     line = `✅ Vendido! *${lot.name}* para *${firstName(buyer.name)}* por ${buyer.value} (sobram ${state.budget[buyer.jid]}).`;
   } else {
     line = `Ninguém deu lance em *${lot.name}*.`;
@@ -299,9 +333,12 @@ export function closeLeilaoVoting(state: LeilaoParty, reason: string, nowMs = Da
 const bySlot = (squad: LeilaoParty['squads'][string]) =>
   [...squad].sort((a, b) => POSITIONS.indexOf(a.slot ?? slotOf(a)) - POSITIONS.indexOf(b.slot ?? slotOf(b)));
 
-export function teamScore(squad: LeilaoParty['squads'][string]): { total: number } {
-  return { total: squad.reduce((a, s) => a + s.overall, 0) };
+/** Soma do time: o overall, ou o número do tema (modo com tema). */
+export function teamScore(squad: LeilaoParty['squads'][string], mode: LeilaoMode = 'overall'): { total: number } {
+  return { total: squad.reduce((a, s) => a + (isThemeMode(mode) ? (s.value ?? 0) : s.overall), 0) };
 }
+
+const themeOf = (state: LeilaoParty) => (isThemeMode(modeOf(state)) ? LEILAO_THEMES[modeOf(state) as keyof typeof LEILAO_THEMES] : null);
 
 export function leilaoRows(state: LeilaoParty, final: boolean) {
   const vote = modeOf(state) === 'votacao';
@@ -314,13 +351,14 @@ export function leilaoRows(state: LeilaoParty, final: boolean) {
       return Array.from({ length: LEILAO_SLOTS[pos] }, (_, k) => {
         const s = here[k];
         // No resultado do overall vale o overall (o preço já não importa e a linha cabe em letra maior).
-        return s ? `${pos} ${s.name} · ${revealOverall ? `overall ${s.overall}` : `${s.price} moedas`}` : `${pos} — vaga —`;
+        const shown = themeOf(state) ? `${s?.value ?? 0} ${themeOf(state)!.unit}` : `overall ${s?.overall}`;
+        return s ? `${pos} ${s.name} · ${revealOverall ? shown : `${s.price} moedas`}` : `${pos} — vaga —`;
       });
     });
     lines.push(`Moedas: ${state.budget[p.jid] ?? 0}`);
     const head = vote
       ? `${i + 1}. ${safeFirstName(p.name)}${final ? ` · ${counts[i]} voto${counts[i] === 1 ? '' : 's'}` : ''}`
-      : `${safeFirstName(p.name)}${revealOverall ? ` · ${teamScore(squad).total}` : ''}`;
+      : `${safeFirstName(p.name)}${revealOverall ? ` · ${teamScore(squad, modeOf(state)).total}` : ''}`;
     return { head, lines };
   });
 }
@@ -330,8 +368,8 @@ export function leilaoBoard(state: LeilaoParty, final: boolean): Outgoing {
   const subtitle = state.phase === 'voting' || (vote && final)
     ? final ? 'Votos do grupo' : 'Votação aberta: mande o número do melhor time'
     : final
-      ? 'Overall revelado'
-      : `Lote ${Math.max(1, state.round + 1)} de ${state.totalRounds} · ${vote ? 'no fim, votação' : 'overall escondido'}`;
+      ? themeOf(state) ? `${themeOf(state)!.label}: números revelados` : 'Overall revelado'
+      : `Lote ${Math.max(1, state.round + 1)} de ${state.totalRounds} · ${vote ? 'no fim, votação' : themeOf(state) ? `${themeOf(state)!.label}: número escondido` : 'overall escondido'}`;
   return {
     type: 'image',
     image: { kind: 'textBoard', game: 'leilao', title: final ? 'Resultado do leilão' : 'Os times', subtitle, rows: leilaoRows(state, final) },
@@ -349,7 +387,9 @@ export function finishLeilao(state: LeilaoParty, reason: string, nowMs = Date.no
   state.status = 'FINISHED';
   state.deadline = null;
   state.timerToken = null;
-  const scored = state.players.map((p) => ({ p, ...teamScore(state.squads[p.jid] ?? []), left: state.budget[p.jid] ?? 0 }));
+  const scored = state.players.map((p) => ({ p, ...teamScore(state.squads[p.jid] ?? [], modeOf(state)), left: state.budget[p.jid] ?? 0 }));
+  const theme = themeOf(state);
+  const unit = theme ? theme.unit : 'pontos';
   scored.sort((a, b) => b.total - a.total || b.left - a.left);
   for (const s of scored) {
     s.p.score = 0;
@@ -361,8 +401,8 @@ export function finishLeilao(state: LeilaoParty, reason: string, nowMs = Date.no
     best.total === 0
       ? 'Ninguém montou time.'
       : tied.length > 1
-        ? `🏆 Empate: ${tied.map((s) => `*${s.p.name}*`).join(' e ')}, com ${best.total}.`
-        : `🏆 *${best.p.name}* montou o melhor time: ${best.total} pontos.`;
+        ? `🏆 Empate: ${tied.map((s) => `*${s.p.name}*`).join(' e ')}, com ${best.total} ${unit}.`
+        : `🏆 *${best.p.name}* montou o melhor time: ${best.total} ${unit}.`;
   pendingResults.set(
     state,
     scored.map((s) => ({
@@ -370,6 +410,7 @@ export function finishLeilao(state: LeilaoParty, reason: string, nowMs = Date.no
       result: best.total > 0 && s.total === best.total && s.left === best.left ? (tied.length > 1 ? 'draw' : 'win') : 'loss',
     })),
   );
-  const lines = scored.map((s, i) => `${i + 1}º ${s.p.name} — ${s.total} · sobrou ${s.left}`);
-  return [{ ...leilaoBoard(state, true), caption: [reason, headline, lines.join('\n'), 'Mande *abrir leilão* para jogar de novo.'].filter(Boolean).join('\n\n') } as Outgoing];
+  const lines = scored.map((s, i) => `${i + 1}º ${s.p.name} — ${s.total}${theme ? ` ${unit}` : ''} · sobrou ${s.left}`);
+  const again = theme ? theme.command : 'abrir leilão';
+  return [{ ...leilaoBoard(state, true), caption: [reason, headline, lines.join('\n'), `Mande *${again}* para jogar de novo.`].filter(Boolean).join('\n\n') } as Outgoing];
 }

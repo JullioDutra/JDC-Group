@@ -7,8 +7,9 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
-import type { AnagramaParty, CravadaParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
+import type { AnagramaParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
 import { GUERRA_RULES, finishGuerra, guerraAnswer, guerraTimeout, newGuerra, openGuerraRound, skipGuerra, startGuerra } from './guerra';
+import { DUPLAS_RULES, duplasAnswer, duplasTimeout, finishDuplas, newDuplas, openDuplasRound, skipDuplas, startDuplas } from './duplas';
 import { MALETA_RULES, finishMaleta, maletaAnswer, maletaTimeout, newMaleta, openMaletaRound, skipMaleta, startMaleta } from './maleta';
 import { CRAVADA_RULES, cravadaAnswer, cravadaTimeout, newCravada, openCravadaRound, skipCravada, startCravada } from './cravada';
 import { ROSTO_RULES, newRosto, openRostoRound, rostoAnswer, rostoTimeout, skipRosto, startRosto } from './rosto';
@@ -20,7 +21,7 @@ import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagr
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty;
 
 export interface PartyModule {
   rules: string[];
@@ -192,7 +193,20 @@ const maleta: PartyModule = {
   seenItems: (s) => (s as MaletaParty).themes,
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta };
+const duplas: PartyModule = {
+  rules: DUPLAS_RULES,
+  create: () => newDuplas(),
+  start: async (s, d) => startDuplas(s as DuplasParty, d),
+  answer: (s, p, m, d, save) => duplasAnswer(s as DuplasParty, p, m, d, save),
+  timeout: (s, d) => duplasTimeout(s as DuplasParty, d),
+  skip: (s, d) => skipDuplas(s as DuplasParty, d),
+  resume: (s, d) => openDuplasRound(s as DuplasParty, d),
+  finish: (s, reason) => finishDuplas(s as DuplasParty, reason),
+  board: (s, final) => ({ type: 'image', image: { kind: 'duplasBoard', phase: final ? 'final' : 'resultado', state: structuredClone(s as DuplasParty) } }),
+  seenItems: (s) => (s as DuplasParty).secrets,
+};
+
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

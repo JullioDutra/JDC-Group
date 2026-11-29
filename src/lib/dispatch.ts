@@ -40,7 +40,7 @@ export async function dispatch(
           await provider.sendText(groupJid, `📭 Não consegui te mandar a carta no privado, *${out.name}*. Mande *oi* para o bot no privado.`);
         }
       } else if (out.type === 'schedule') {
-        await scheduleTick(origin, groupJid, out.token, out.delaySeconds).catch((e) => console.error('schedule failed', e));
+        await scheduleTick(origin, out.groupJid ?? groupJid, out.token, out.delaySeconds).catch((e) => console.error('schedule failed', e));
       }
     } catch (error) {
       console.error(`envio de ${out.type} falhou`, error);

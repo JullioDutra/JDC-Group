@@ -2373,3 +2373,80 @@ A rodada 19 ainda não foi publicada na VPS. As duas rodadas sobem juntas.
 | Revelação no fim da rodada | A faixa de cada escolha, quem trocou e se valeu a pena, e o que ficou nas maletas fechadas (com a lenda esquecida) |
 | Mínimo de 5 maletas | O dobro do número de jogadores, com mínimo de 5. Com 2 jogadores: 5 maletas (1 lenda, 3 bons, 1 fria) |
 | Novidades | Entrada `2026-11-29b`, que repete os jogos novos (a anterior ficou poucos minutos no ar) e traz os ajustes |
+
+## 41. Rodada 21: Impostor da Pergunta, Carreira Invertida, Leilão com temas e Duplas (29/11)
+
+> Pedidos:
+> - "Outro modo impostor: todos recebem uma frase e uma pessoa recebe uma pergunta diferente. Ex.: 'Próximo ganhador da Bola de Ouro'; impostor: 'Quem é o melhor meia do mundo'. No final tem que ter votação para eliminar e o mesmo modelo do outro impostor."
+> - "Jogo da carreira invertida: aparece a carreira do jogador, mas, ao invés dos times, aparecem os rivais."
+> - "No leilão ter temas para vencer agora também, como artilheiros, mais jogos e outros, e assim não sendo mais apenas over."
+> - "Um jogo de duplas contra duplas: sorteia as duplas; um jogador, seleção, time etc. secreto no PV; eles dão uma dica por rodada, e a dupla tenta adivinhar. 5 rodadas, vence a rodada quem acertar primeiro. Se falar o nome, é ponto automático do adversário."
+
+### 41.1 Inventário
+
+| Jogo | Hoje |
+| --- | --- |
+| Impostor | Um modo (segredo + dicas de 1 palavra, 2 voltas), 2 impostores com 7+, detetive, roubo do segredo |
+| Carreira | Trajetória de clubes de jogador conhecido da base; 3 dicas; 100/70/50/30 |
+| Leilão | 2 modos: overall (pela fama) e votação |
+| Duplas | Não existe |
+
+### 41.2 Impostor da Pergunta (*abrir impostor pergunta*)
+
+- **Carta:** cada um recebe no privado uma pergunta. O grupo recebe a mesma; o impostor recebe outra, parecida no tipo de resposta. A carta do impostor tem o mesmo formato da dos outros: **ele não sabe que é o impostor** até a revelação (é o que faz o modo funcionar).
+- **Resposta:** cada um responde **no privado do bot**, para ninguém copiar ninguém. Dá para trocar a resposta até a revelação. 90 s; quem não responder fica com "sem resposta".
+- **Revelação:** com todas as respostas (ou no fim do prazo), o bot mostra no grupo a pergunta do grupo e a resposta de cada um, de uma vez. O impostor descobre ali que a pergunta dele era outra e precisa disfarçar.
+- **Depois:** o mesmo modelo do Impostor: debate (com *mais tempo*), votação, 2º turno no empate, 2 impostores com 7 ou mais, detetive com voto de minerva e os mesmos pontos.
+- **Diferença:** não há "roubar acertando o segredo"; pego o impostor, o grupo vence. No fim aparecem as duas perguntas.
+- **Conteúdo:** 100 pares de perguntas (60 de futebol, 40 gerais) com respostas do mesmo tipo (um jogador, um clube, um número, uma comida...). *abrir impostor pergunta geral* usa os gerais; no grupo só de Impostor, o padrão é geral.
+
+### 41.3 Carreira Invertida (*abrir carreira invertida*)
+
+- A trajetória aparece com cada clube trocado pelo maior rival: Santos → Barcelona → PSG vira São Paulo → Real Madrid → Olympique de Marseille.
+- Os rivais vêm dos 59 clássicos da Guerra (o primeiro par de cada clube), mais uma lista de rivais extras para clubes que não estão lá (ex.: Napoli → Roma, Lille → Lens, Tigres → Monterrey).
+- Clube sem rival conhecido aparece como "?". Só entram carreiras com pelo menos 3 clubes trocados e pelo menos 60% da trajetória com rival.
+- Mesmas dicas e pontos da Carreira. Na revelação, as duas trajetórias, a dos rivais e a de verdade.
+
+### 41.4 Leilão com temas
+
+- Novos modos (além de *overall* e *votação*):
+  - *abrir leilão artilheiros*: gols na carreira;
+  - *abrir leilão mais jogos*: jogos na carreira;
+  - *abrir leilão convocados*: jogos pela seleção;
+  - *abrir leilão gols pela seleção*.
+- O número de cada craque fica escondido até o fim, como o overall. Vence a maior soma; empate: quem gastou menos.
+- Fonte dos números: a base de carreira (Wikipédia e Wikidata, com fonte). Craque sem número no tema não entra no leilão daquele tema.
+
+### 41.5 Duplas (*abrir duplas*)
+
+- **Mesa:** 4, 6 ou 8 pessoas (número par). No *começar*, o bot sorteia as duplas.
+- **Rodada (5 no total):**
+  - um segredo de futebol (craque, clube, seleção, técnico, estádio...), dos segredos do Impostor;
+  - em cada dupla, um é o dicador (recebe o segredo no privado) e o outro adivinha; os papéis trocam a cada rodada.
+- **Vez:**
+  - a dupla da vez manda 1 dica (até 3 palavras, 45 s);
+  - o parceiro tem 1 palpite (30 s);
+  - errou: passa para a próxima dupla, que já viu as dicas de todos.
+  - Até 4 dicas por dupla; ninguém acertou, a rodada fica sem ponto. A dupla que começa muda a cada rodada.
+- **Ponto:** a dupla que acertar primeiro leva a rodada. Dica com o nome (ou pedaço dele) entrega a rodada a todas as outras duplas.
+- **Fim:** vence a dupla com mais rodadas. Acaba antes se ninguém alcançar mais a líder.
+- **Imagens:** sorteio das duplas, rodada (dicas até agora) e resultado.
+
+### 41.6 O que fica de fora
+
+- **Pergunta do impostor por IA:** os pares são escritos à mão, para a resposta "parecer" a de todos.
+- **Leilão por títulos ou assistências:** o número existe para poucos craques da base. Entram quando a base tiver para a maioria.
+- **Duplas com número ímpar:** sem bot jogando; o anfitrião espera mais uma pessoa ou alguém sai.
+
+### 41.7 Planejado x entregue
+
+| Item | Planejado | Entregue |
+| --- | --- | --- |
+| Impostor da Pergunta | Pergunta no privado, impostor sem saber, resposta no privado, revelação, mesmo modelo de votação | Feito (*abrir impostor pergunta*, *pergunta geral*, *pergunta tudo*). A resposta pode ser trocada até a revelação; quando todos respondem, a revelação sai sozinha no grupo. *carta* no grupo ou *oi* no privado reenvia a pergunta. 2 impostores e detetive valem igual |
+| Perguntas | 100 pares | 102 pares (62 de futebol, 40 gerais) |
+| Carreira Invertida | Clubes trocados pelos rivais, "?" sem rival, mínimo de 3 trocados e 60% | Feito. 149 clubes com rival: primeiro clássico da Guerra + 22 pares e 13 rivais de um só sentido. Revelação com a carreira de verdade |
+| Leilão com temas | Artilheiros, mais jogos, convocados, gols pela seleção | Feito. Craque sem o número não entra no leilão do tema. O resultado mostra a soma (ex.: "312 gols"). Modo desconhecido: o bot lista os modos |
+| Duplas | Sorteio, dicador no privado, dica de até 3 palavras, 1 palpite, 4 dicas por dupla, 5 rodadas | Feito. Os papéis trocam a cada rodada e a dupla que começa também. **Ajuste:** falar o nome fora da sua vez de palpitar (o dicador, ou alguém de outra dupla gritando a resposta) dá a rodada às outras duplas. Mesa ímpar: o bot pede mais uma pessoa ou que alguém saia |
+| Imagens | Sorteio, rodada e resultado das Duplas | Feito (sorteio, rodada com as dicas, resultado e final). Respostas do Impostor da Pergunta na imagem da mesa. Leilão com o tema no subtítulo |
+| Ajuda e novidades | — | Ajuda com Duplas e as variantes (27 jogos cabem na imagem); entrada `2026-11-29c` |
+| Testes | — | `tests/rodada21.test.ts`: 5 testes, com partida completa do Leilão por tema, do Impostor da Pergunta e das Duplas |

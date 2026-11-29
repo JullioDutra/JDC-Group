@@ -184,7 +184,8 @@ export type PartyGame =
   | 'rosto'
   | 'cravada'
   | 'guerra'
-  | 'maleta';
+  | 'maleta'
+  | 'duplas';
 
 export interface PartyPlayer {
   jid: string;
@@ -453,7 +454,10 @@ export interface CarreiraParty extends PartyBase {
   game: 'carreira';
   round: number;
   totalRounds: number;
-  cards: Array<BaseCard & { path: string[]; clues: string[] }>;
+  /** path = o que aparece (na invertida, os rivais); truePath = a trajetória de verdade (só na invertida). */
+  cards: Array<BaseCard & { path: string[]; clues: string[]; truePath?: string[] }>;
+  /** Rodada 21: Carreira Invertida (cada clube vira o rival). */
+  inverted?: boolean;
   /** Dica atual (0 = só a trajetória). */
   clue: number;
   /** Quem já palpitou nesta dica e palpites já ditos (normalizados). */
@@ -518,7 +522,10 @@ export interface ImpostorParty extends PartyBase {
   /** Volta das dicas (0 ou 1) e posição na ordem. */
   lap: number;
   turn: number;
-  phase: 'cards' | 'clues' | 'debate' | 'voting' | 'runoff' | 'minerva' | 'guess';
+  /** 'answers' = Impostor da Pergunta (rodada 21): cada um responde no privado. */
+  phase: 'cards' | 'clues' | 'answers' | 'debate' | 'voting' | 'runoff' | 'minerva' | 'guess';
+  /** Rodada 21: 'pergunta' = Impostor da Pergunta (secretId = id do par de perguntas). */
+  variant?: 'pergunta';
   /** Dicas dadas (word null = passou o tempo). */
   clues: Array<{ jid: string; lap: number; word: string | null }>;
   /** Votos da votação (quem votou -> em quem) e do 2º turno. */
@@ -698,21 +705,51 @@ export interface MaletaParty extends PartyBase {
 /** Leilão de Craques: orçamento, lances no chat, overall escondido até o fim. */
 export interface LeilaoParty extends PartyBase {
   game: 'leilao';
-  /** "overall" (soma do overall escondido) ou "votacao" (o grupo vota no melhor time). Partidas antigas: overall. */
-  mode?: 'overall' | 'votacao';
+  /**
+   * "overall" (soma do overall escondido), "votacao" (o grupo vota no melhor
+   * time) ou um tema (rodada 21: soma de gols, jogos, jogos ou gols pela
+   * seleção, escondidos até o fim). Partidas antigas: overall.
+   */
+  mode?: 'overall' | 'votacao' | 'gols' | 'jogos' | 'convocados' | 'gols-selecao';
   /** Leilão rolando ou votação aberta (só no modo votação). */
   phase?: 'auction' | 'voting';
   /** Lote atual (índice em lots). */
   round: number;
   totalRounds: number;
-  lots: Array<{ id: string; name: string; positions: Position[]; nationality: string | null; path: string[]; overall: number }>;
+  lots: Array<{ id: string; name: string; positions: Position[]; nationality: string | null; path: string[]; overall: number; value?: number }>;
   budget: Record<string, number>;
   /** Times: um craque por posição (slot = a posição que ele ocupa). */
-  squads: Record<string, Array<{ name: string; positions: Position[]; slot?: Position; overall: number; price: number }>>;
+  squads: Record<string, Array<{ name: string; positions: Position[]; slot?: Position; overall: number; price: number; value?: number }>>;
   /** Maior lance do lote atual. */
   bid: { jid: string; name: string; value: number } | null;
   /** Votos (quem votou -> índice do time), no modo votação. */
   votes?: Record<string, number>;
+}
+
+/**
+ * Duplas (rodada 21): duplas sorteadas; em cada dupla um dá a dica (recebe o
+ * segredo no privado) e o outro adivinha. Na vez da dupla: 1 dica (até 3
+ * palavras) e 1 palpite. Quem acertar primeiro leva a rodada; quem falar o
+ * nome dá a rodada às outras duplas. 5 rodadas, papéis trocando a cada uma.
+ */
+export interface DuplasParty extends PartyBase {
+  game: 'duplas';
+  /** jids de cada dupla. */
+  teams: string[][];
+  round: number;
+  totalRounds: number;
+  /** Segredo de cada rodada (id dos segredos de futebol do Impostor). */
+  secrets: string[];
+  /** Dupla da vez e o que ela faz agora. */
+  turn: number;
+  phase: 'clue' | 'guess';
+  /** Dicas da rodada (e o palpite que veio depois de cada uma). */
+  clues: Array<{ team: number; text: string | null; guess: string | null }>;
+  /** Duplas que levaram cada rodada (vazio: ninguém). */
+  winners: number[][];
+  /** Dupla que entregou o nome em cada rodada (ponto para as outras), ou null. */
+  penalty: Array<number | null>;
+  closed: boolean;
 }
 
 export type PartyState =
@@ -739,7 +776,8 @@ export type PartyState =
   | RostoParty
   | CravadaParty
   | GuerraParty
-  | MaletaParty;
+  | MaletaParty
+  | DuplasParty;
 
 export type SessionState = MatchState | PartyState;
 
@@ -797,7 +835,7 @@ export type Outgoing =
   /** Reação (ex.: ✅) na mensagem de um jogador: confirma sem poluir o grupo. */
   | { type: 'react'; messageId: string; senderJid: string; emoji: string; participant?: string }
   /** Agenda o fim da rodada (QStash). Não é enviado ao grupo. */
-  | { type: 'schedule'; delaySeconds: number; token: string }
+  | { type: 'schedule'; delaySeconds: number; token: string; /** Grupo do prazo quando a resposta sai no privado (Impostor da Pergunta). */ groupJid?: string }
   /** Mensagem no privado de uma pessoa (o segredo do Impostor). name = para avisar no grupo se falhar. */
   | { type: 'dm'; to: string; text: string; name: string };
 
@@ -843,6 +881,7 @@ export type ImageSpec =
   | { kind: 'cravadaThemes' }
   /** Guerra de Clubes: sorteio dos clubes, rodada, revelação e final. */
   | { kind: 'guerraBoard'; phase: 'sorteio' | 'rodada' | 'revelacao' | 'final'; state: GuerraParty }
+  | { kind: 'duplasBoard'; phase: 'sorteio' | 'rodada' | 'resultado' | 'final'; state: DuplasParty }
   /** Jogo da Maleta: quadro das maletas (focus = maleta aberta em destaque) e os times. */
   | { kind: 'maletaBoard'; state: MaletaParty; focus?: number }
   | { kind: 'maletaTeams'; state: MaletaParty; final: boolean }

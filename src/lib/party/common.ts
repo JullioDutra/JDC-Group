@@ -62,6 +62,8 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   guerra: { name: 'Guerra de Clubes', maxPlayers: 8, minPlayers: 2, joinUntil: 0, seconds: 75, rounds: 5 },
   // Jogo da Maleta: 45 s para escolher a maleta, 6 rodadas (uma por vaga); ninguém entra depois.
   maleta: { name: 'Jogo da Maleta', maxPlayers: 6, minPlayers: 2, joinUntil: 0, seconds: 45, rounds: 6 },
+  // Duplas (rodada 21): 45 s para a dica, 5 rodadas; mesa par de 4 a 8.
+  duplas: { name: 'Duplas', maxPlayers: 8, minPlayers: 4, joinUntil: 0, seconds: 45, rounds: 5 },
 };
 
 /** Jogos 1 x 1: quem aceitar entra e a partida começa sozinha. */

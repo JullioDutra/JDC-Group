@@ -26,6 +26,17 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-11-29c',
+    date: '29/11',
+    items: [
+      { head: 'Jogo novo: Duplas', lines: ['Mande: abrir duplas. Um da dupla recebe o', 'segredo no privado e dá a dica; o outro chuta.'] },
+      { head: 'Impostor da Pergunta', lines: ['Mande: abrir impostor pergunta. O impostor', 'recebe outra pergunta e nem sabe.'] },
+      { head: 'Responda no privado', lines: ['No Impostor da Pergunta, a resposta vai no', 'privado do bot; aparecem todas juntas.'] },
+      { head: 'Carreira Invertida', lines: ['Mande: abrir carreira invertida. Os clubes', 'viram os rivais: Flamengo vira Fluminense.'] },
+      { head: 'Leilão com temas', lines: ['abrir leilão artilheiros, mais jogos,', 'convocados ou gols pela seleção.'] },
+    ],
+  },
+  {
     // Ajustes do mesmo dia; repete os jogos novos, porque a versão anterior ficou no ar poucos minutos.
     id: '2026-11-29b',
     date: '29/11',

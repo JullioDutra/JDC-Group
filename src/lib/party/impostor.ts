@@ -2,6 +2,7 @@ import { firstName, normalize } from '../game/text';
 import type { ImpostorParty, IncomingMessage, Outgoing, PartyPlayer } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, answerMatches, award, freshFirst, normalizeAnswer, pendingResults, react, schedule, shuffle, text, warnOnce } from './common';
 import { IMPOSTOR_THEMES, getImpostorSecret, impostorPool, themeLabel } from './content/impostor';
+import { getImpostorQuestion, impostorQuestionPool } from './content/impostor-perguntas';
 import { safeFirstName } from '../images/glyphs';
 
 /**
@@ -40,6 +41,10 @@ export const IMPOSTOR_TWO_MIN = 7;
 /** "2 impostores", "dois impostores", "segundo impostor", "impostor duplo" (e "1 impostor" desliga). */
 export const TWO_IMPOSTORS = /^((2|dois) impostores|segundo impostor|impostor duplo|com 2 impostores)$/;
 export const ONE_IMPOSTOR = /^((1|um|so um|so 1) impostor)$/;
+/** Impostor da Pergunta: prazo para responder no privado. */
+export const IMPOSTOR_ANSWER_SECONDS = 90;
+/** "abrir impostor pergunta", "... da pergunta", "... perguntas" (+ geral/futebol/tudo). */
+export const QUESTION_MODE = /^(da |de )?perguntas?( |$)/;
 
 export const IMPOSTOR_RULES = [
   'Todos recebem o segredo no privado (um craque, um filme, um lugar... conforme o tema), menos o impostor, que só sabe o tema.',
@@ -50,6 +55,16 @@ export const IMPOSTOR_RULES = [
   `Com ${IMPOSTOR_TWO_MIN} ou mais na mesa, o anfitrião pode mandar *2 impostores*: um não sabe do outro, e o grupo só vence pegando os dois (o impostor que vence com o parceiro pego leva +${IMPOSTOR_POINTS.partner}).`,
   `Com 2 impostores, um inocente é o *detetive* (só ele sabe). Depois de cada votação o bot dá ${IMPOSTOR_MINERVA_SECONDS}s: se discordar, ele manda *minerva* + número e a escolha dele decide sozinha. Só 1 vez na partida; acertando, +${IMPOSTOR_POINTS.detective} se o grupo vencer.`,
   'Não recebeu a carta? Mande *carta* aqui ou *oi* para o bot no privado.',
+  'Outro modo: *abrir impostor pergunta*. Todos recebem uma pergunta e o impostor recebe outra (sem saber); cada um responde no privado e as respostas aparecem juntas.',
+];
+
+export const IMPOSTOR_PERGUNTA_RULES = [
+  'Impostor da Pergunta: cada um recebe uma pergunta no privado. Quase todos recebem a mesma; o impostor recebe outra parecida e NÃO SABE que é o impostor.',
+  `Responda no privado do bot (resposta curta, ${IMPOSTOR_ANSWER_SECONDS}s; dá para trocar até a revelação). Ninguém vê a resposta de ninguém antes.`,
+  'Com todas as respostas, o bot mostra no grupo a pergunta da maioria e a resposta de cada um. Quem respondeu outra coisa precisa disfarçar.',
+  `Depois: ${IMPOSTOR_DEBATE_SECONDS}s de debate (*mais tempo* dá +${IMPOSTOR_EXTRA_SECONDS}s) e votação (empate vai para o 2º turno). Pegaram o impostor? Vitória do grupo.`,
+  `Pontos: impostor que escapa +${IMPOSTOR_POINTS.escaped}; grupo vence: +${IMPOSTOR_POINTS.rightVote} para quem votou certo, +${IMPOSTOR_POINTS.team} para os outros.`,
+  `Com ${IMPOSTOR_TWO_MIN} ou mais: *2 impostores* (os dois recebem a outra pergunta) e um detetive com voto de minerva. *pergunta geral* usa temas fora do futebol.`,
 ];
 
 /**
@@ -67,6 +82,7 @@ export function impostorThemesText(head = '', onlyImpostor = false): string {
     'Misturas: *futebol* (todos os de futebol), *geral* (todos os outros) e *tudo*.',
     onlyImpostor ? 'Sem tema, neste grupo: *geral*.' : 'Sem tema: *futebol*.',
     '*rápido* no fim: 25s por dica (ex.: *abrir impostor séries rápido*).',
+    '❓ Outro modo: *abrir impostor pergunta* (ou *pergunta geral*): o impostor recebe outra pergunta e nem sabe.',
     `Com ${IMPOSTOR_TWO_MIN} ou mais: *2 impostores* no fim (ex.: *abrir impostor filmes 2 impostores*).`,
   ]
     .filter(Boolean)
@@ -77,12 +93,18 @@ export function newImpostor(
   theme: string | null = null,
   fast = false,
   twoImpostors = false,
-): Pick<ImpostorParty, 'game' | 'theme' | 'secretId' | 'impostor' | 'order' | 'lap' | 'turn' | 'phase' | 'clues' | 'votes' | 'runoffVotes' | 'runoff' | 'ballot' | 'fast' | 'round' | 'totalRounds' | 'twoImpostors'> {
+  variant: 'pergunta' | null = null,
+): Pick<ImpostorParty, 'game' | 'theme' | 'secretId' | 'impostor' | 'order' | 'lap' | 'turn' | 'phase' | 'clues' | 'votes' | 'runoffVotes' | 'runoff' | 'ballot' | 'fast' | 'round' | 'totalRounds' | 'twoImpostors' | 'variant'> {
   return {
     game: 'impostor', theme, secretId: '', impostor: '', order: [], lap: 0, turn: 0, phase: 'cards', clues: [],
     votes: {}, runoffVotes: {}, runoff: [], ballot: [], fast, round: 0, totalRounds: IMPOSTOR_LAPS, twoImpostors,
+    ...(variant ? { variant } : {}),
   };
 }
+
+/** Impostor da Pergunta (rodada 21)? */
+export const isQuestionMode = (state: Pick<ImpostorParty, 'variant'>) => state.variant === 'pergunta';
+const questionOf = (state: ImpostorParty) => getImpostorQuestion(state.secretId)!;
 
 /** Todos os impostores (partidas antigas só têm o `impostor`). */
 export const impostorsOf = (state: ImpostorParty): string[] => (state.impostors?.length ? state.impostors : [state.impostor]);
@@ -103,8 +125,29 @@ const clueSeconds = (state: ImpostorParty) => (state.fast ? IMPOSTOR_FAST_SECOND
 const debateSeconds = (state: ImpostorParty) => (state.fast ? IMPOSTOR_FAST_DEBATE_SECONDS : IMPOSTOR_DEBATE_SECONDS);
 const secretOf = (state: ImpostorParty) => getImpostorSecret(state.secretId)!;
 
+/** Carta do Impostor da Pergunta: o mesmo formato para todos (o impostor não sabe que é). */
+function questionCard(state: ImpostorParty, jid: string): string {
+  const q = questionOf(state);
+  const mine = isImpostor(state, jid) ? q.odd : q.group;
+  const answered = state.clues.find((c) => c.jid === jid)?.word;
+  const detective =
+    jid === state.detective
+      ? `\n\n🕵️ Você é o *DETETIVE* (inocente): nesta partida são *2 impostores*. Uma vez na partida, depois de uma votação, mande *minerva* + número no grupo e a sua escolha decide sozinha.`
+      : two(state) && !isImpostor(state, jid)
+        ? '\n\n⚠️ Nesta partida são *2 impostores*.'
+        : '';
+  return (
+    `❓ *Impostor da Pergunta*: a sua pergunta é\n*${mine}*\n\n` +
+    'Responda *aqui no privado* (resposta curta). Dá para trocar até a revelação. ' +
+    'Quando todos responderem, as respostas aparecem no grupo junto com a pergunta da maioria: se a sua for outra, você é o impostor e precisa disfarçar.' +
+    (answered ? `\n\nSua resposta até agora: *${answered}*.` : '') +
+    detective
+  );
+}
+
 /** O que cada um recebe no privado. */
 export function cardText(state: ImpostorParty, jid: string): string {
+  if (isQuestionMode(state)) return questionCard(state, jid);
   const secret = secretOf(state);
   if (isImpostor(state, jid)) {
     if (two(state)) {
@@ -136,7 +179,10 @@ const dm = (state: ImpostorParty, jid: string): Outgoing => ({ type: 'dm', to: j
 
 export function startImpostor(state: ImpostorParty, deps: PartyDeps): Outgoing[] {
   // Sem tema: futebol misturado; "geral": os temas gerais. O que o grupo não viu vem primeiro.
-  state.secretId = freshFirst(impostorPool(state.theme).map((s) => s.id), deps.rng, deps.seen)[0];
+  // Impostor da Pergunta: um par de perguntas do pacote (futebol, geral ou tudo).
+  state.secretId = isQuestionMode(state)
+    ? freshFirst(impostorQuestionPool(state.theme).map((q) => q.id), deps.rng, deps.seen)[0]
+    : freshFirst(impostorPool(state.theme).map((s) => s.id), deps.rng, deps.seen)[0];
   const jids = state.players.map((p) => p.jid);
   state.impostor = jids[Math.floor(deps.rng() * jids.length)];
   // 2º impostor: só se o anfitrião pediu e a mesa tem 7 ou mais.
@@ -159,6 +205,7 @@ export function startImpostor(state: ImpostorParty, deps: PartyDeps): Outgoing[]
   Object.assign(state, { order, lap: 0, turn: 0, phase: 'cards', clues: [], votes: {}, runoffVotes: {}, runoff: [], ballot: [], round: 0, caught: [], rightVoters: [] });
   state.guessing = undefined;
   state.status = 'PLAYING';
+  if (isQuestionMode(state)) return startQuestion(state, deps, withTwo, wantsTwo);
   const secret = secretOf(state);
   const mesa = order.map((jid, i) => `${i + 1}. ${nameOf(state, jid)}`).join('\n');
   const note = withTwo
@@ -176,6 +223,66 @@ export function startImpostor(state: ImpostorParty, deps: PartyDeps): Outgoing[]
     ),
     ...jids.map((jid) => dm(state, jid)),
     schedule(state, IMPOSTOR_CARDS_SECONDS, deps.now.getTime(), 'imp'),
+  ];
+}
+
+/** Impostor da Pergunta: cartas no privado e o prazo para responder (sem voltas de dica). */
+function startQuestion(state: ImpostorParty, deps: PartyDeps, withTwo: boolean, wantsTwo: boolean): Outgoing[] {
+  state.phase = 'answers';
+  const jids = state.players.map((p) => p.jid);
+  const pack = state.theme === 'geral' ? 'gerais' : state.theme === 'tudo' ? 'futebol e gerais' : 'futebol';
+  const note = withTwo
+    ? '\nSão *2 impostores* e um *detetive* com voto de minerva.'
+    : wantsTwo
+      ? `\n(2 impostores só com ${IMPOSTOR_TWO_MIN} ou mais na mesa: hoje vai 1.)`
+      : '';
+  return [
+    text(
+      `❓ *Impostor da Pergunta* valendo! ${jids.length} jogadores, perguntas de ${pack}.${note}\n` +
+        'Mandei uma pergunta no privado de cada um. Um de vocês recebeu outra pergunta e nem sabe.\n\n' +
+        `*Responda no privado do bot* (${IMPOSTOR_ANSWER_SECONDS}s). Quando todos responderem, as respostas aparecem aqui. Não recebeu? Mande *carta* aqui ou *oi* no privado.`,
+    ),
+    ...jids.map((jid) => dm(state, jid)),
+    schedule(state, IMPOSTOR_ANSWER_SECONDS, deps.now.getTime(), 'imp'),
+  ];
+}
+
+/**
+ * Resposta no privado (Impostor da Pergunta). Troca a anterior até a
+ * revelação. `all`: todo mundo da mesa já respondeu.
+ */
+export function questionAnswer(state: ImpostorParty, jid: string, raw: string): { reply: string; all: boolean } | null {
+  if (!isQuestionMode(state) || state.phase !== 'answers' || !inGame(state, jid)) return null;
+  const answer = raw.replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!answer) return null;
+  const had = state.clues.find((c) => c.jid === jid);
+  if (had) had.word = answer;
+  else state.clues.push({ jid, lap: 0, word: answer });
+  const p = state.players.find((x) => x.jid === jid);
+  if (p) p.missed = 0;
+  const all = alive(state).every((j) => state.clues.some((c) => c.jid === j && c.word));
+  return {
+    reply: `✅ Resposta ${had ? 'trocada' : 'anotada'}: *${answer}*.${all ? ' Todos responderam: a revelação sai agora no grupo.' : ' Dá para trocar até a revelação: é só mandar outra.'}`,
+    all,
+  };
+}
+
+/** Todas as respostas (ou fim do prazo): mostra a pergunta da maioria e as respostas, e abre o debate. */
+function revealAnswers(state: ImpostorParty, deps: PartyDeps): Outgoing[] {
+  for (const jid of alive(state)) {
+    if (state.clues.some((c) => c.jid === jid && c.word)) continue;
+    if (!state.clues.some((c) => c.jid === jid)) state.clues.push({ jid, lap: 0, word: null });
+    const p = state.players.find((x) => x.jid === jid);
+    if (p) p.missed += 1;
+  }
+  state.lap = IMPOSTOR_LAPS;
+  const lines = alive(state).map((jid, i) => `${i + 1}. ${nameOf(state, jid)} — ${cluesOf(state, jid)}`).join('\n');
+  return [
+    {
+      ...impostorBoard(state, false, 'As respostas'),
+      caption: `📋 *Respostas!* A pergunta do grupo era:\n*${questionOf(state).group}*\n\n${lines}\n\nQuem recebeu outra pergunta está aí no meio.`,
+    } as Outgoing,
+    ...openDebate(state, deps),
   ];
 }
 
@@ -356,6 +463,11 @@ function applyResult(state: ImpostorParty, pending: NonNullable<ImpostorParty['p
 /** O escolhido é impostor? Pego: chance de roubar. Inocente: impostores vencem. */
 function reveal(state: ImpostorParty, voted: string, why: string, deps: PartyDeps, lead = ''): Outgoing[] {
   if (!isImpostor(state, voted)) return escaped(state, `${lead}😱 *${nameOf(state, voted)}* era INOCENTE ${why}!`, deps);
+  // Impostor da Pergunta: não há segredo para roubar; pego é pego.
+  if (isQuestionMode(state)) {
+    state.guessing = voted;
+    return missedGuess(state, deps, `${lead}🎯 Pegaram ${two(state) ? 'um impostor' : 'o impostor'}: *${nameOf(state, voted)}* ${why}! A pergunta dele era: *${questionOf(state).odd}*`);
+  }
   state.phase = 'guess';
   state.guessing = voted;
   state.warned = [];
@@ -449,6 +561,11 @@ export function impostorAnswer(state: ImpostorParty, player: PartyPlayer, msg: I
   // Reenvio da carta: em qualquer fase, sempre no privado.
   if (['carta', 'minha carta', 'segredo', 'meu segredo'].includes(norm)) return save([react(msg, '📩'), dm(state, player.jid)]);
   if (state.phase === 'clues') return clueAnswer(state, player, msg, deps, save);
+  // Impostor da Pergunta: a resposta vai no privado (avisa 1 vez quem ainda não respondeu).
+  if (state.phase === 'answers') {
+    if (state.clues.some((c) => c.jid === player.jid && c.word)) return [];
+    return warnOnce(state, player.jid, `*${firstName(player.name)}*, a resposta vai no *privado do bot*, não aqui.`, save);
+  }
   if (state.phase === 'debate') {
     if (norm === 'votar' && player.jid === state.host.jid) return save(openVoting(state, deps));
     if (MORE_TIME.test(norm) || PLUS_30.test(msg.text.trim())) return extendDebate(state, player, deps, save);
@@ -488,6 +605,8 @@ export function impostorTimeout(state: ImpostorParty, deps: PartyDeps): Outgoing
   switch (state.phase) {
     case 'cards':
       return nextTurn(state, deps);
+    case 'answers':
+      return revealAnswers(state, deps);
     case 'clues': {
       const jid = state.order[state.turn];
       state.clues.push({ jid, lap: state.lap, word: null });
@@ -520,7 +639,10 @@ export function finishImpostor(state: ImpostorParty, outcome: Outcome, reason: s
   state.status = 'FINISHED';
   state.deadline = null;
   state.timerToken = null;
-  const secret = secretOf(state);
+  const question = isQuestionMode(state);
+  const keyLine = question
+    ? `❓ A pergunta do grupo: *${questionOf(state).group}*\n🎭 A do impostor: *${questionOf(state).odd}*`
+    : `🔑 O segredo era *${secretOf(state).name}*.`;
   const impostorWins = outcome === 'escaped' || outcome === 'stole';
   const caught = new Set(state.caught ?? []);
   const right = new Set(state.rightVoters ?? []);
@@ -565,7 +687,7 @@ export function finishImpostor(state: ImpostorParty, outcome: Outcome, reason: s
   return [
     {
       ...impostorBoard(state, true),
-      caption: [reason, `🔑 O segredo era *${secret.name}*.`, lines.join('\n'), 'Mande *abrir impostor* para jogar de novo.'].filter(Boolean).join('\n\n'),
+      caption: [reason, keyLine, lines.join('\n'), `Mande *${question ? 'abrir impostor pergunta' : 'abrir impostor'}* para jogar de novo.`].filter(Boolean).join('\n\n'),
     } as Outgoing,
   ];
 }
@@ -582,10 +704,13 @@ export function endImpostor(state: ImpostorParty, reason: string): Outgoing[] {
 
 /** Imagem da mesa (dicas de cada um) ou do resultado (com impostor, votos e pontos). */
 export function impostorBoard(state: ImpostorParty, final: boolean, subtitle?: string): Outgoing {
-  const secret = getImpostorSecret(state.secretId);
+  const question = isQuestionMode(state) ? getImpostorQuestion(state.secretId) : undefined;
+  const secret = question ? undefined : getImpostorSecret(state.secretId);
   const rows = state.order.map((jid, i) => {
     const words = Array.from({ length: IMPOSTOR_LAPS }, (_, lap) => state.clues.find((c) => c.jid === jid && c.lap === lap));
-    const lines = [`Dicas: ${words.map((c) => (c ? (c.word ?? '—') : '…')).join(' · ')}`];
+    const lines = question
+      ? [`Resposta: ${state.clues.find((c) => c.jid === jid)?.word ?? '—'}`]
+      : [`Dicas: ${words.map((c) => (c ? (c.word ?? '—') : '…')).join(' · ')}`];
     if (final) {
       const vote = state.runoffVotes[jid] ?? state.votes[jid];
       lines.push(vote ? `Votou em: ${boardName(state, vote)}` : 'Não votou');
@@ -600,6 +725,18 @@ export function impostorBoard(state: ImpostorParty, final: boolean, subtitle?: s
       highlight: showImpostor,
     };
   });
+  if (question) {
+    return {
+      type: 'image',
+      image: {
+        kind: 'textBoard',
+        game: 'impostor',
+        title: final ? 'Resultado' : 'As respostas',
+        subtitle: final ? `Grupo: ${question.group} · Impostor: ${question.odd}` : `Pergunta do grupo: ${question.group}`,
+        rows,
+      },
+    };
+  }
   return {
     type: 'image',
     image: {

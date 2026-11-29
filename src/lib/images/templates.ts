@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { faceQuiz } from './rosto';
 import { cravadaReveal, cravadaRound, cravadaThemes } from './cravada';
 import { guerraBoard } from './guerra';
+import { duplasBoard } from './duplas';
 import { maletaBoard, maletaTeams } from './maleta';
 import { TURN_SECONDS, isBlind, totals, turnSeconds } from '../game/engine';
 import { MODES, getMode } from '../game/modes';
@@ -386,6 +387,8 @@ export function buildImage(spec: ImageSpec): ReactElement {
       return cravadaThemes();
     case 'guerraBoard':
       return guerraBoard(spec);
+    case 'duplasBoard':
+      return duplasBoard(spec);
     case 'maletaBoard':
       return maletaBoard(spec);
     case 'maletaTeams':

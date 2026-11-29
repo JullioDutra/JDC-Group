@@ -3,7 +3,7 @@ import type { CarreiraParty, IncomingMessage, Outgoing, PartyPlayer } from '../g
 import { POSITION_LABEL } from '../game/types';
 import { coherenceScore } from '../players/keys';
 import type { PlayerRecord } from '../players/types';
-import { BASE_LOADING, cardOf, careerPath, pickFresh } from './basegames';
+import { BASE_LOADING, cardOf, careerPath, pickFresh, rivalPath } from './basegames';
 import { PARTY_CONFIG, PartyDeps, Save, award, finishByScore, pauseBeforeNext, react, schedule, scoreImage, text } from './common';
 
 /**
@@ -21,9 +21,23 @@ export const CARREIRA_RULES = [
   'Vale o nome pelo qual ele é conhecido ou o nome completo (sem apelido nem erro de digitação).',
 ];
 
-export function newCarreira(): Pick<CarreiraParty, 'game' | 'round' | 'totalRounds' | 'cards' | 'clue' | 'attempts' | 'guesses' | 'solved'> {
-  return { game: 'carreira', round: -1, totalRounds: PARTY_CONFIG.carreira.rounds!, cards: [], clue: 0, attempts: [], guesses: [], solved: false };
+export const CARREIRA_INVERTIDA_RULES = [
+  'Carreira Invertida: a trajetória aparece com cada clube trocado pelo RIVAL dele (Flamengo vira Fluminense, Real Madrid vira Barcelona).',
+  'Clube sem rival conhecido aparece como "?". Quem é o jogador?',
+  `A cada ${PARTY_CONFIG.carreira.seconds}s sai uma dica extra. 1 palpite por pessoa a cada dica.`,
+  `O primeiro que acertar leva: ${CARREIRA_POINTS.join(', ')} pontos (da 1ª à última dica). Na revelação, a carreira de verdade.`,
+];
+
+export function newCarreira(
+  inverted = false,
+): Pick<CarreiraParty, 'game' | 'round' | 'totalRounds' | 'cards' | 'clue' | 'attempts' | 'guesses' | 'solved' | 'inverted'> {
+  return { game: 'carreira', round: -1, totalRounds: PARTY_CONFIG.carreira.rounds!, cards: [], clue: 0, attempts: [], guesses: [], solved: false, inverted };
 }
+
+/** Nome da variante (sala, legendas e "jogar de novo"). */
+export const carreiraTitle = (state: Pick<CarreiraParty, 'inverted'>) => (state.inverted ? 'Carreira Invertida' : 'Carreira');
+/** Carreira com rival conhecido em pelo menos 3 clubes e em 60% da trajetória. */
+export const invertible = (path: string[], known: number) => known >= 3 && known / path.length >= 0.6;
 
 function initials(name: string): string {
   return name
@@ -45,20 +59,27 @@ export function careerClues(r: PlayerRecord): string[] {
 }
 
 export async function startCarreira(state: CarreiraParty, deps: PartyDeps): Promise<Outgoing[]> {
-  const sample = await deps.store.samplePlayers({ minSitelinks: 35, minClubs: 3, limit: 200 });
+  // Na invertida, amostra maior: só serve quem passou por clubes com rival conhecido.
+  const sample = await deps.store.samplePlayers({ minSitelinks: 35, minClubs: 3, limit: state.inverted ? 600 : 200 });
   const usable = sample
-    .map((record) => ({ record, path: careerPath(record) }))
-    .filter((x) => x.path.length >= 3 && x.path.length <= 12);
+    .map((record) => {
+      const truePath = careerPath(record);
+      if (!state.inverted) return { record, path: truePath, truePath, ok: true };
+      const inv = rivalPath(record);
+      return { record, path: inv.path, truePath, ok: inv.path.length === truePath.length && invertible(inv.path, inv.known) };
+    })
+    .filter((x) => x.ok && x.path.length >= 3 && x.path.length <= 12);
   const picked = pickFresh(usable, state.totalRounds, deps);
   if (picked.length < 3) {
     state.status = 'CANCELLED';
     return [text(BASE_LOADING)];
   }
-  state.cards = picked.map(({ record, path }) => ({ ...cardOf(record), path, clues: careerClues(record) }));
+  state.cards = picked.map(({ record, path, truePath }) => ({ ...cardOf(record), path, clues: careerClues(record), ...(state.inverted ? { truePath } : {}) }));
   state.totalRounds = state.cards.length;
   state.status = 'PLAYING';
   state.round = -1;
-  return [text(`*Carreira* valendo! ${state.players.length} jogadores, ${state.totalRounds} carreiras.`), ...openCarreiraRound(state, deps)];
+  const how = state.inverted ? ' Cada clube da trajetória virou o *rival* dele.' : '';
+  return [text(`*${carreiraTitle(state)}* valendo! ${state.players.length} jogadores, ${state.totalRounds} carreiras.${how}`), ...openCarreiraRound(state, deps)];
 }
 
 export function openCarreiraRound(state: CarreiraParty, deps: PartyDeps): Outgoing[] {
@@ -71,7 +92,7 @@ export function openCarreiraRound(state: CarreiraParty, deps: PartyDeps): Outgoi
   const card = state.cards[state.round];
   return [
     text(
-      `*Rodada ${state.round + 1}/${state.totalRounds}* · De quem é esta carreira?\n\n` +
+      `*Rodada ${state.round + 1}/${state.totalRounds}* · De quem é esta carreira?${state.inverted ? ' (os clubes viraram os *rivais*)' : ''}\n\n` +
         `${card.path.join(' → ')}\n\n` +
         `1 palpite por pessoa. Agora vale ${CARREIRA_POINTS[0]}; nova dica em ${PARTY_CONFIG.carreira.seconds}s.`,
     ),
@@ -93,7 +114,7 @@ export function carreiraAnswer(state: CarreiraParty, player: PartyPlayer, msg: I
   const points = CARREIRA_POINTS[Math.min(state.clue, CARREIRA_POINTS.length - 1)];
   award(player, points, deps.now.getTime());
   state.solved = true;
-  return save([react(msg, '✅'), ...reveal(state, deps, `✅ *${firstName(player.name)}* acertou (+${points}): era *${card.name}*.`)]);
+  return save([react(msg, '✅'), ...reveal(state, deps, `✅ *${firstName(player.name)}* acertou (+${points}): era *${card.name}*.${truth(card)}`)]);
 }
 
 /** Prazo da dica: solta a próxima ou revela. */
@@ -109,8 +130,11 @@ export function carreiraTimeout(state: CarreiraParty, deps: PartyDeps): Outgoing
       schedule(state, PARTY_CONFIG.carreira.seconds, deps.now.getTime(), 'cr'),
     ];
   }
-  return reveal(state, deps, `⏱️ Ninguém acertou. Era *${card.name}*.`);
+  return reveal(state, deps, `⏱️ Ninguém acertou. Era *${card.name}*.${truth(card)}`);
 }
+
+/** Na invertida, a revelação mostra a carreira de verdade. */
+const truth = (card: CarreiraParty['cards'][number]) => (card.truePath ? `\nA carreira de verdade: ${card.truePath.join(' → ')}.` : '');
 
 function reveal(state: CarreiraParty, deps: PartyDeps, headline: string): Outgoing[] {
   state.solved = true;
@@ -121,9 +145,9 @@ function reveal(state: CarreiraParty, deps: PartyDeps, headline: string): Outgoi
 }
 
 export function finishCarreira(state: CarreiraParty, reason: string): Outgoing[] {
-  return finishByScore(state, reason, 'abrir carreira');
+  return finishByScore(state, reason, state.inverted ? 'abrir carreira invertida' : 'abrir carreira');
 }
 
 export function skipCarreira(state: CarreiraParty, deps: PartyDeps): Outgoing[] {
-  return reveal(state, deps, `Rodada encerrada pelo anfitrião. Era *${state.cards[state.round].name}*.`);
+  return reveal(state, deps, `Rodada encerrada pelo anfitrião. Era *${state.cards[state.round].name}*.${truth(state.cards[state.round])}`);
 }

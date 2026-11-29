@@ -5,6 +5,8 @@ import type { LookupContext, PlayerRecord } from '../players/types';
 import { queryKeys, queryTokens } from '../players/keys';
 import { brazilLinked, rankCandidates } from '../players/rank';
 import type { PartyDeps } from './common';
+import { rivalOf } from './content/rivais';
+import { getTeam } from '../game/teams';
 import { freshFirst } from './common';
 
 /**
@@ -33,6 +35,28 @@ export function careerPath(record: PlayerRecord): string[] {
     if (out.at(-1) !== label) out.push(label);
   }
   return out;
+}
+
+/**
+ * Carreira Invertida (rodada 21): a trajetória com cada clube trocado pelo
+ * rival ("?" quando o clube não tem rival conhecido). `known` = quantos
+ * clubes viraram rival.
+ */
+export function rivalPath(record: PlayerRecord): { path: string[]; known: number } {
+  const out: string[] = [];
+  const raws: string[] = [];
+  let known = 0;
+  for (const raw of record.clubs) {
+    if (isNationalTeam(raw)) continue;
+    const label = clubLabel(raw);
+    if (raws.at(-1) === label) continue;
+    raws.push(label);
+    const team = CLUBS.find((t) => playedForClub(t, [raw]));
+    const rival = getTeam(rivalOf(team?.id));
+    if (rival) known += 1;
+    out.push(rival ? rival.name : '?');
+  }
+  return { path: out, known };
 }
 
 /** Clubes conhecidos (lista do jogo) pelos quais o jogador passou, na ordem da carreira. */

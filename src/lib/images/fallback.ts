@@ -8,6 +8,7 @@ import { getTop100 } from '../party/content/top100';
 import { cravadaThemesText } from '../party/content/cravada';
 import { cravadaRevealText, cravadaRoundText } from '../party/cravada';
 import { guerraMode, guerraValue } from '../party/guerra';
+import { teamScores } from '../party/duplas';
 import { criterionLabel, parseCriterion } from '../party/gridCriteria';
 import { aproveitamentoText } from '../game/season';
 
@@ -120,6 +121,14 @@ export function imageAsText(spec: ImageSpec): string | null {
       return cravadaRevealText(spec);
     case 'cravadaThemes':
       return cravadaThemesText();
+    case 'duplasBoard': {
+      const st = spec.state;
+      const scores = teamScores(st);
+      return st.teams
+        .map((jids, t) => `*Dupla ${t + 1}*: ${jids.map((j) => firstName(st.players.find((p) => p.jid === j)?.name ?? '?')).join(' e ')} · ${scores[t]} rodada${scores[t] === 1 ? '' : 's'}`)
+        .concat(spec.phase === 'rodada' || spec.phase === 'resultado' ? st.clues.map((c) => `D${c.team + 1}: ${c.text ?? '(sem dica)'}${c.guess ? ` → ${c.guess}` : ''}`) : [])
+        .join('\n');
+    }
     case 'guerraBoard': {
       const st = spec.state;
       const r = Math.max(0, st.round);
