@@ -6,6 +6,8 @@ import { EscalacaoParty, IntrusoParty, MelhorTimeParty, PartyState, QuizParty, S
 import { PARTY_CONFIG, standings } from '../party/engine';
 import { ONE_X_ONE } from '../party/common';
 import { impostorThemeLabel } from '../party/content/impostor';
+import { PACK_LABEL } from '../party/content/maletas';
+import { guerraTitle } from '../party/guerra';
 import { BODY, C, DISPLAY, H, W, box, brand, fit, pill, stage, txt } from './theme';
 
 /** Imagens do Modo em Grupo: sala aberta, tabela da Escalação e quadro do Top 10. */
@@ -114,6 +116,7 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
 
 export function partyLobby(state: PartyState): ReactElement {
   const cfg = PARTY_CONFIG[state.game];
+  const title = state.game === 'guerra' ? guerraTitle(state) : cfg.name;
   const oneXOne = ONE_X_ONE.includes(state.game);
   const mode = state.game === 'escalacao' ? getMode(state.modeId) : undefined;
   let subtitle: string;
@@ -155,6 +158,12 @@ export function partyLobby(state: PartyState): ReactElement {
     subtitle =
       state.game === 'impostor'
         ? `${impSub}${state.theme ? ` · tema: ${impostorThemeLabel(state.theme)}` : ''}`
+        : state.game === 'maleta' && state.pack
+        ? `${info.subtitle} · ${PACK_LABEL[state.pack]}`
+        : state.game === 'guerra' && state.scope === 'nation'
+        ? `Melhor de ${PARTY_CONFIG.guerra.rounds} · uma seleção sorteada para cada um`
+        : state.game === 'guerra' && state.classico
+        ? `Melhor de ${PARTY_CONFIG.guerra.rounds} · clubes em pares de rivais${state.league ? ` · ${leagueLabel(state.league)}` : ''}`
         : state.game === 'guerra' && state.league
         ? `Melhor de ${PARTY_CONFIG.guerra.rounds} · clubes da liga: ${leagueLabel(state.league)}`
         : state.game === 'cravada' && state.theme
@@ -164,7 +173,12 @@ export function partyLobby(state: PartyState): ReactElement {
         : state.game === 'leilao'
           ? `${info.subtitle} · modo ${state.mode === 'votacao' ? 'votação' : 'overall'}`
           : `${info.subtitle}${cat}`;
-    rules = info.rules;
+    rules =
+      state.game === 'guerra' && state.scope === 'nation'
+        ? ['Cada um recebe uma seleção, que é sua até o fim.', 'A cada rodada, um tema: mande 1 jogador da SUA seleção.', 'O melhor valor leva a rodada. Quem levar mais vence.']
+        : state.game === 'guerra' && state.classico
+          ? ['Os clubes saem em pares de rivais: Fla-Flu, Gre-Nal...', 'A cada rodada, um tema: mande 1 jogador do SEU clube.', 'O melhor valor leva a rodada. Quem levar mais vence.']
+          : info.rules;
   } else {
     const q = PARTY_CONFIG[state.game];
     const catLabel: Record<string, string> = { futebol: 'futebol', geral: 'conhecimentos gerais', historia: 'história', politica: 'política', anime: 'animes' };
@@ -195,7 +209,7 @@ export function partyLobby(state: PartyState): ReactElement {
       { flexDirection: 'column', marginTop: 44 },
       txt(oneXOne ? 'DESAFIO 1 X 1' : 'SALA ABERTA', { fontSize: 30, fontWeight: 700, letterSpacing: 6, color: C.lime }),
       // Acento em maiúscula (PÊNALTIS) precisa de mais altura para não encostar no rótulo.
-      txt(upper(cfg.name), { fontFamily: DISPLAY, fontSize: cfg.name.length > 10 ? 116 : 160, lineHeight: /[ÂÊÔÁÉÍÓÚÃÕ]/.test(upper(cfg.name)) ? 1.35 : 1.15 }),
+      txt(upper(title), { fontFamily: DISPLAY, fontSize: title.length > 10 ? 116 : 160, lineHeight: /[ÂÊÔÁÉÍÓÚÃÕ]/.test(upper(title)) ? 1.35 : 1.15 }),
       txt(subtitle, { fontSize: 34, color: C.muted, fontWeight: 500, marginTop: 10 }),
     ),
     box(

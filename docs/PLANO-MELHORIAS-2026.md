@@ -2255,3 +2255,106 @@ O nome do vídeo não entra no jogo: o jogo novo tem nome próprio.
 | Extra | — | A imagem de *ajuda* ficou compacta: com 26 jogos em grupo, os botões passavam por cima do rodapé |
 
 Fora do plano: nada ficou pendente. Seguem de fora os itens de 39.4.
+
+## 40. Rodada 20: muito mais conteúdo na Guerra de Clubes e no Jogo da Maleta (29/11)
+
+> Pedido: "Antes de subir na VPS, preciso que seja adicionado bastante conteúdo a esses jogos."
+
+A rodada 19 ainda não foi publicada na VPS. As duas rodadas sobem juntas.
+
+### 40.1 Inventário (como está)
+
+| Jogo | Conteúdo hoje |
+| --- | --- |
+| Guerra de Clubes | 10 temas gerais + 3 de liga (Rei do Brasileirão, Libertadores, Noites de Champions). Só clubes: os 32 gigantes, ou os clubes de 1 das 7 ligas. Frases fixas na rodada e na revelação |
+| Jogo da Maleta | 16 temas (4 por posição) e 334 jogadores. Um único "pacote" (tudo misturado). Frases fixas ao abrir e ao trocar |
+
+### 40.2 Metas da Guerra
+
+1. **Temas: de 10 para 18.**
+   - Entram 8 temas que a Escalação já usa: Convocados (jogos pela seleção), Matadores da Seleção, Mundialistas (Copas disputadas), Reis da Copa (gols em Copas), Casca-Grossa (cartões), Rei da Falta, Decisivo (gols em finais) e Dono da Marca (pênaltis).
+   - Vitrine Atual (valor de mercado hoje) fica de fora: muda com o tempo e depende de 2026.
+2. **Guerra de Seleções** (*abrir guerra de seleções*):
+   - cada um recebe uma das 13 seleções grandes (Brasil, Argentina, França...);
+   - o jogador mandado precisa ser daquela seleção, conferido pela nacionalidade da ficha, como nos temas de seleção da Escalação;
+   - temas: os 18 gerais e mais Noites de Champions.
+3. **Clássicos** (*abrir guerra de clubes clássicos*):
+   - os clubes saem em pares de rivais: Fla-Flu, Grenal, Superclássico, El Clásico...;
+   - com 2 pessoas, a partida é um clássico; com 4, dois clássicos;
+   - **lista:** uns 45 clássicos, nomeados como são conhecidos e só com clubes que já existem na base;
+   - sem liga, entram só os clássicos de clubes grandes e médios;
+   - com liga (*clássicos brasileirão*), entram todos os clássicos da liga.
+4. **Narração:**
+   - cada tema ganha uma chamada própria na abertura da rodada (ex.: Raiz: "Vale lenda das antigas");
+   - a revelação ganha frases sorteadas para atropelo, vitória por pouco, empate e rodada sem ponto;
+   - aviso de **match point** quando o líder fecha a partida se levar a próxima rodada.
+5. **Imagens:**
+   - as seleções de nível 2 e 3 ganham as cores de verdade (hoje são branco e preto);
+   - o sorteio dos Clássicos mostra os pares;
+   - a Guerra de Seleções tem título próprio.
+
+### 40.3 Metas da Maleta
+
+1. **Temas: de 16 para 48** (12 por posição), por volta de 1.000 jogadores, cada tema com 18 a 25 nomes:
+   - **Goleiros:**
+     - do Brasil: brasileiros, Brasileirão, clubes do Rio, clubes de São Paulo, Grêmio/Inter/Cruzeiro/Atlético;
+     - de fora: europeus, sul-americanos, Premier League, Campeonato Italiano, Campeonato Espanhol, Copa do Mundo, África/Ásia/Américas.
+   - **Defensores:**
+     - do Brasil: zagueiros e laterais brasileiros, zagueiros e laterais do Brasileirão, defensores da Seleção em Copas;
+     - de fora: europeus, sul-americanos, Premier League, italianos, laterais de fora do Brasil, La Liga, alemães e holandeses.
+   - **Meias:**
+     - do Brasil: volantes e meias brasileiros, meias e volantes do Brasileirão, meio-campo da Seleção em Copas;
+     - de fora: europeus, sul-americanos, Premier League, Campeonato Italiano, La Liga, volantes de fora do Brasil, África/Ásia/Américas.
+   - **Atacantes:**
+     - do Brasil: brasileiros, centroavantes do Brasileirão, pontas brasileiros, clubes do Rio, clubes de São Paulo, Grêmio/Inter/Cruzeiro/Atlético;
+     - de fora: europeus, sul-americanos, Premier League, Campeonato Italiano, La Liga, África/Ásia/Américas.
+2. **Pacotes:**
+   - *abrir maleta brasil* sorteia só temas do futebol brasileiro;
+   - *abrir maleta gringa* (ou *mundo*) sorteia só temas de fora;
+   - sem pacote, tudo misturado;
+   - cada pacote tem tema para todas as vagas (2 de DEF e 2 de MEI diferentes).
+3. **Reações sorteadas:**
+   - ao abrir uma lenda, um bom ou uma fria, cerca de 6 frases por faixa;
+   - na troca que deu certo, deu errado ou empatou;
+   - na lenda que ficou na maleta.
+
+### 40.4 Fontes e critério
+
+- **Guerra:**
+  - os números vêm da mesma base da Escalação;
+  - jogos e gols pela seleção vêm da Wikipédia; os demais, da ficha conferida;
+  - a nacionalidade vem da ficha (Wikidata).
+- **Clássicos:** os nomes e os pares são fatos conhecidos (Fla-Flu, Gre-Nal, Derby della Madonnina...).
+- **Maleta:**
+  - posição, nacionalidade, clube e liga são fatos da carreira de jogadores conhecidos;
+  - a faixa e a nota são critério do jogo, como o overall do Leilão;
+  - nenhum tema depende de 2026, e quem só tem 2026 na conta não entra.
+- **Critério de exclusão (ajustado):**
+  - fica de fora quem tem condenação ou processo em aberto por crime sexual, violência doméstica ou contra a mulher, homicídio (inclusive no trânsito) ou manipulação de resultado e apostas;
+  - caso fiscal não entra nessa regra;
+  - por isso saem, além de Robinho, Daniel Alves e o goleiro Bruno: Arturo Vidal (investigação aberta em 2025), Edmundo, Jérôme Boateng, Lucas Hernández, Achraf Hakimi, Thomas Partey, Wissam Ben Yedder, Sebastián Villa, Jorge Valdivia, Patrick Kluivert, Bruno Henrique e Eduardo Bauermann;
+  - na dúvida, o nome não entra.
+
+### 40.5 O que fica de fora
+
+- **Temas de um clube só por posição** (ex.: "goleiros do Corinthians"): a lista de frias de um único clube depende de jogador pouco lembrado, e o risco de erro é alto. Os temas por região juntam 4 clubes.
+- **Vitrine Atual na Guerra:** depende do valor de mercado de 2026.
+- **Seleções pequenas na Guerra de Seleções:** quase não há jogador conhecido para todos os 18 temas.
+
+### 40.6 Planejado x entregue
+
+| Item | Planejado | Entregue |
+| --- | --- | --- |
+| Guerra: temas | De 10 para 18 | 18 temas gerais + os de liga. Cada tema tem uma chamada própria com dica ("Pense nos ídolos de 50, 60 anos atrás") |
+| Guerra de Seleções | *abrir guerra de seleções*, 13 seleções grandes | Feito. Nacionalidade conferida pela ficha; sem nacionalidade na ficha, não gasta tentativa. Temas: os 18 + Noites de Champions |
+| Clássicos | ~45 clássicos; sem liga, grandes e médios; com liga, todos | 59 clássicos (21 no Brasil; 40 entram no sorteio sem liga). Numa liga com poucos clássicos (ex.: francês com 6 pessoas), quem sobra recebe um clube da liga sem rival, e ninguém fica de fora |
+| Narração | Frases de atropelo, por um triz, empate e rodada em branco; match point | Feito, com o aviso de última rodada |
+| Imagens da Guerra | Cores das seleções, título das variantes, pares no sorteio | Feito: 38 seleções com cores; "Guerra de Seleções" e "Guerra de Clássicos" na sala e no sorteio; os nomes dos clássicos no subtítulo |
+| Maleta: temas | De 16 para 48, ~1.000 nomes | 48 temas (12 por posição) e 1.418 nomes, de 19 a 43 por tema. Os 16 antigos também ganharam nomes |
+| Maleta: meio-campo brasileiro | "Meio-campo da Seleção em Copas" | **Trocado por "Meias dos 4 grandes do Rio"**: as frias de meio-campo da Seleção em Copas ficariam forçadas |
+| Maleta: títulos | — | Títulos curtos (até 40 letras) e o recorte numa linha de apoio ("fora o Brasil", os 4 clubes...) |
+| Pacotes | *abrir maleta brasil* / *gringa* | Feito. Também *mundo*, *internacional*, *de fora*. Pacote desconhecido: o bot avisa |
+| Reações | Ao abrir, ao trocar, no ok, na lenda esquecida | Feito (6 frases por faixa ao abrir) |
+| Critério de exclusão | Revisado | Aplicado. Saiu Arturo Vidal dos meias sul-americanos (entrou Alexis Mac Allister). O teste confere a lista de quem não entra |
+| Novidades | Entrada | A entrada de 29/11 (ainda não publicada) virou uma só para as rodadas 19 e 20, com 6 itens |
+| Testes | — | `tests/rodada20.test.ts` com 6 testes; os da rodada 19 foram ajustados aos temas novos. 243 testes passam |

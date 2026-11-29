@@ -48,7 +48,8 @@ function fakeLookup(values: Record<string, number>) {
     return {
       exists: true, name, positions: ['ATA'], nationality: 'Brasil', birthDate: `${2026 - (20 + (v % 15))}-01-01`, clubs: [club, ...Array.from({ length: v % 6 }, (_, i) => `Clube ${i}`)],
       heightCm: 160 + (v % 40), careerGoals: v, careerAssists: v, peakValueEurM: v, intlCaps: v, intlGoals: v, worldCupGoals: 1, uclGoals: v, titles: v % 30,
-      careerApps: v * 3, brasileiraoGoals: v, libertadoresGoals: v % 40, worldCupsPlayed: 1, debutYear: 2020 - v, marketValueEurM: v,
+      careerApps: v * 3, brasileiraoGoals: v, libertadoresGoals: v % 40, worldCupsPlayed: 1 + (v % 5), debutYear: 2020 - v, marketValueEurM: v,
+      careerCards: v, freeKickGoals: v % 90, finalGoals: v % 50, penaltyGoals: v,
     } as PlayerProfile;
   };
 }
@@ -58,7 +59,8 @@ test('Guerra de Clubes: comandos, sorteio, temas e "decidido antes do fim"', () 
   assert.deepEqual(parsePartyStart(normalize('abrir guerra de clubes brasileirão')), { game: 'guerra', rest: 'brasileirao' });
   assert.ok(guerraClubPool(null, 8).length >= 8 && guerraClubPool(null, 8).every((t) => t.tier === 1));
   for (const lg of ['br', 'eng', 'esp', 'ita', 'ger', 'fra', 'arg'] as const) assert.ok(guerraClubPool(lg, 8).length >= 8, lg);
-  for (const id of [...GUERRA_THEMES, ...guerraThemePool('br'), ...guerraThemePool('eng')]) assert.equal(getMode(id)?.restriction, 'club', id);
+  // Rodada 20: entram também os temas de seleção (jogos, gols, Copas) aplicados ao clube de cada um.
+  for (const id of [...GUERRA_THEMES, ...guerraThemePool('br'), ...guerraThemePool('eng')]) assert.ok(getMode(id), id);
   const s = { players: [{ score: 3 }, { score: 0 }], round: 2, totalRounds: 5 } as unknown as GuerraParty;
   assert.equal(guerraDecided(s), true, '3 x 0 com 2 rodadas faltando: decidido');
   assert.equal(guerraDecided({ ...s, players: [{ score: 2 }, { score: 1 }] } as unknown as GuerraParty), false);

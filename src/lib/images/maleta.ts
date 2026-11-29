@@ -105,6 +105,7 @@ export function maletaBoard(spec: { state: MaletaParty; focus?: number }): React
       pill(`RODADA ${round + 1} DE ${state.totalRounds} · ${upper(POSITION_LABEL[SLOTS[round]])}`, C.panel, C.lime, 22),
     ),
     txt(upper(theme?.title ?? 'Jogo da Maleta'), { fontFamily: DISPLAY, fontSize: (theme?.title.length ?? 0) > 28 ? 44 : 56, lineHeight: 1.05, marginTop: 16 }),
+    ...(theme?.hint ? [txt(fit(theme.hint, 60), { fontSize: 24, color: C.lime, fontWeight: 700, marginTop: 2 })] : []),
     txt(`${state.cases.length} maletas · ${mix.lendas} lenda${mix.lendas > 1 ? 's' : ''} · ${mix.bons} bo${mix.bons === 1 ? 'm' : 'ns'} · ${mix.frias} fria${mix.frias > 1 ? 's' : ''}`, {
       fontSize: 26, color: C.muted, fontWeight: 500, marginBottom: 16,
     }),

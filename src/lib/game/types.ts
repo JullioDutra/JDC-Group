@@ -641,8 +641,13 @@ export interface GuerraParty extends PartyBase {
   game: 'guerra';
   /** Liga escolhida (todos os clubes dela) ou null (os gigantes). */
   league: 'br' | 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'arg' | null;
-  /** Clube de cada jogador (jid → id do clube). */
+  /** Clube de cada jogador (jid → id do clube; na Guerra de Seleções, id da seleção). */
   clubs: Record<string, string>;
+  /** Rodada 20: 'nation' = Guerra de Seleções (ausente: clubes). */
+  scope?: 'club' | 'nation';
+  /** Rodada 20: sorteio por clássicos (pares de rivais) e quem ficou em cada um. */
+  classico?: boolean;
+  classicos?: Array<{ name: string; jids: string[] }>;
   /** Tema de cada rodada (id do tema da Escalação). */
   themes: string[];
   round: number;
@@ -682,6 +687,10 @@ export interface MaletaParty extends PartyBase {
   phase: 'choose' | 'decide' | 'swap';
   /** Maleta aberta esperando o ok/trocar. */
   opened: number | null;
+  /** Pacote de temas (rodada 20): 'br', 'mundo' ou tudo misturado (null/ausente). */
+  pack?: 'br' | 'mundo' | null;
+  /** Maleta recusada na troca em andamento (para a reação "trocou e se deu bem/mal"). */
+  swapFrom?: number | null;
   /** Time de cada um (6 vagas: GOL, DEF, DEF, MEI, MEI, ATA). */
   teams: Record<string, Array<{ name: string; tier: 1 | 2 | 3; rating: number; theme: string } | null>>;
 }

@@ -67,7 +67,9 @@ import { TOP100_LISTS, dayKey, getTop100 } from './content/top100';
 import { ANAGRAMS, findAnagramTheme } from './content/anagramas';
 import { cravadaChoice, cravadaThemesImage } from './content/cravada';
 import { newCravada } from './cravada';
-import { newGuerra } from './guerra';
+import { guerraTitle, newGuerra } from './guerra';
+import { PACK_LABEL, maletaPackOf } from './content/maletas';
+import { newMaleta } from './maleta';
 import { ONE_X_ONE, freshFirst, freshPick } from './common';
 
 const LOBBY_TTL_MS = 15 * 60_000;
@@ -129,7 +131,8 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (/^(abrir|jogar) (o |a )?(rostos? borrados?|fotos? borradas?|caras? borradas?)$/.test(norm)) return { game: 'rosto', rest: '' };
   const gc = norm.match(/^(abrir|jogar) (a )?guerra( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
   if (gc) return { game: 'guerra', rest: gc[4] ?? '' };
-  if (/^(abrir|jogar) (o )?(jogo da maleta|jogo das maletas|maleta|maletas)$/.test(norm)) return { game: 'maleta', rest: '' };
+  const ml = norm.match(/^(abrir|jogar) (o )?(jogo da maleta|jogo das maletas|maleta|maletas)(?: (.+))?$/);
+  if (ml) return { game: 'maleta', rest: ml[4] ?? '' };
   const cv = norm.match(/^(abrir|jogar) (a |o )?(cravada|crava|posicao|qual a posicao|ranking cego)(?: (.+))?$/);
   if (cv) return { game: 'cravada', rest: cv[4] ?? '' };
   const ana = norm.match(/^(abrir|jogar) (o )?anagramas?(?: (?:de |do |da |dos |das )?(.+))?$/);
@@ -232,10 +235,23 @@ export async function createParty(
     state = { ...base('anagrama', host, nowMs), ...newAnagrama(theme ? theme.category : contentCategory(rest, ANAGRAMS), theme?.theme ?? null) } as PartyState;
   } else if (start.game === 'guerra') {
     // "abrir guerra de clubes brasileirão": todos os clubes da liga.
-    const rest = start.rest.trim();
-    const league = rest ? extractLeague(rest).league : undefined;
-    if (rest && !league) return [text(`Não conheço a liga "${rest}". Ligas: brasileirão, premier, la liga, italiano, alemão, francês, argentino.`)];
-    state = { ...base('guerra', host, nowMs), ...newGuerra(league ?? null) } as PartyState;
+    // "abrir guerra de seleções": uma seleção para cada um.
+    // "abrir guerra de clubes clássicos (liga)": os clubes saem em pares de rivais.
+    let rest = start.rest.trim().replace(/^(de|da|das|do|dos) /, '');
+    if (/^(selecoes|selecao|paises|nacoes)$/.test(rest)) {
+      state = { ...base('guerra', host, nowMs), ...newGuerra(null, 'nation') } as PartyState;
+    } else {
+      const classico = /(^| )(classicos|classico|rivais|rivalidades|rivalidade)( |$)/.test(rest);
+      rest = rest.replace(/(^| )(classicos|classico|rivais|rivalidades|rivalidade)( |$)/, ' ').trim();
+      const league = rest ? extractLeague(rest).league : undefined;
+      if (rest && !league) return [text(`Não conheço a liga "${rest}". Ligas: brasileirão, premier, la liga, italiano, alemão, francês, argentino.`)];
+      state = { ...base('guerra', host, nowMs), ...newGuerra(league ?? null, 'club', classico) } as PartyState;
+    }
+  } else if (start.game === 'maleta') {
+    // "abrir maleta brasil" / "abrir maleta gringa": só os temas do pacote.
+    const pack = maletaPackOf(start.rest);
+    if (pack === undefined) return [text(`Não conheço o pacote "${start.rest.trim()}". Mande *abrir maleta*, *abrir maleta brasil* ou *abrir maleta gringa*.`)];
+    state = { ...base('maleta', host, nowMs), ...newMaleta(pack) } as PartyState;
   } else if (start.game === 'cravada') {
     // "abrir cravada artilheiros": tema; "futebol"/"geral"/"história": a categoria; sem nada: a mistura.
     const choice = cravadaChoice(start.rest);
@@ -297,7 +313,7 @@ function lobbyCaption(state: PartyState): string {
   if (ONE_X_ONE.includes(state.game)) {
     return [`*Desafio: ${cfg.name}*`, `*${state.host.name}* quer jogo. O primeiro que mandar *aceitar* entra e a partida começa.`].join('\n');
   }
-  const lines = [`*Sala aberta: ${cfg.name}*`, `Quem quiser jogar, mande *entrar* (até ${cfg.maxPlayers} pessoas).`];
+  const lines = [`*Sala aberta: ${state.game === 'guerra' ? guerraTitle(state) : cfg.name}*`, `Quem quiser jogar, mande *entrar* (até ${cfg.maxPlayers} pessoas).`];
   if (state.game === 'escalacao') {
     const mode = getMode(state.modeId);
     lines.push(
@@ -320,12 +336,20 @@ function lobbyCaption(state: PartyState): string {
       `${state.host.name}, mande *começar* quando todos entrarem (mínimo ${cfg.minPlayers}).`,
     );
   } else if (state.game === 'guerra') {
-    lines.push(
-      state.league ? `Clubes da liga: *${leagueLabel(state.league)}*.` : 'Clubes: os gigantes. Com liga: *abrir guerra de clubes brasileirão*, *premier*, *la liga*...',
-      `Cada um recebe um clube sorteado no começar. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`,
-    );
+    if (state.scope === 'nation') {
+      lines.push(`Cada um recebe uma seleção sorteada no começar: vale jogador daquele país. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`);
+    } else {
+      lines.push(
+        state.classico ? `🔥 *Clássicos*: os clubes saem em pares de rivais (Fla-Flu, Gre-Nal...).${state.league ? ` Liga: *${leagueLabel(state.league)}*.` : ''}` : state.league ? `Clubes da liga: *${leagueLabel(state.league)}*.` : 'Clubes: os gigantes. Com liga: *abrir guerra de clubes brasileirão*, *premier*, *la liga*...',
+        `Cada um recebe um clube sorteado no começar. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`,
+        ...(state.classico ? [] : ['Variantes: *abrir guerra de seleções* e *abrir guerra de clubes clássicos*.']),
+      );
+    }
   } else if (state.game === 'maleta') {
-    lines.push(`Time de 6 (GOL, 2 DEF, 2 MEI, ATA) tirado das maletas. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`);
+    lines.push(
+      state.pack ? `Pacote: *${PACK_LABEL[state.pack]}*.` : 'Temas misturados. Pacotes: *abrir maleta brasil* ou *abrir maleta gringa*.',
+      `Time de 6 (GOL, 2 DEF, 2 MEI, ATA) tirado das maletas. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`,
+    );
   } else if (state.game === 'cravada') {
     const cat: Record<string, string> = { futebol: 'futebol', geral: 'conhecimentos gerais', historia: 'história', anime: 'animes', politica: 'política' };
     lines.push(

@@ -274,11 +274,25 @@ const nation = (id: string, name: string, colors: [string, string], aliases: str
   tier,
 });
 
-/** Seleção sem cor definida. */
+/** Cores das seleções de nível 2 e 3 (camisa e detalhe), para as imagens (rodada 20). */
+const NATION_COLORS: Record<string, [string, string]> = {
+  mexico: ['#006847', '#FFFFFF'], eua: ['#0A3161', '#FFFFFF'], japao: ['#0B2C80', '#FFFFFF'], 'coreia-sul': ['#C60C30', '#FFFFFF'],
+  nigeria: ['#008751', '#FFFFFF'], camaroes: ['#007A5E', '#FCD116'], gana: ['#006B3F', '#FCD116'], senegal: ['#00853F', '#FDEF42'],
+  'costa-marfim': ['#F77F00', '#FFFFFF'], marrocos: ['#C1272D', '#006233'], egito: ['#C8102E', '#FFFFFF'], argelia: ['#006633', '#FFFFFF'],
+  suecia: ['#FECC00', '#006AA7'], dinamarca: ['#C60C30', '#FFFFFF'], noruega: ['#BA0C2F', '#00205B'], polonia: ['#FFFFFF', '#DC143C'],
+  servia: ['#C6363C', '#FFFFFF'], suica: ['#D52B1E', '#FFFFFF'], austria: ['#ED2939', '#FFFFFF'], turquia: ['#E30A17', '#FFFFFF'],
+  russia: ['#D52B1E', '#FFFFFF'], ucrania: ['#FFD500', '#005BBB'], grecia: ['#0D5EAF', '#FFFFFF'], escocia: ['#0065BF', '#FFFFFF'],
+  gales: ['#C8102E', '#00B140'], irlanda: ['#169B62', '#FFFFFF'], tchequia: ['#D7141A', '#11457E'], chile: ['#D52B1E', '#0039A6'],
+  paraguai: ['#D52B1E', '#FFFFFF'], peru: ['#FFFFFF', '#D91023'], equador: ['#FFD100', '#034EA2'], venezuela: ['#7B1E2D', '#FFFFFF'],
+  bolivia: ['#007934', '#FFFFFF'], 'costa-rica': ['#CE1126', '#002B7F'], australia: ['#FFCD00', '#00843D'], arabia: ['#006C35', '#FFFFFF'],
+  ira: ['#FFFFFF', '#DA0000'], canada: ['#D80621', '#FFFFFF'],
+};
+
+/** Seleção de nível 2 ou 3 (cores na tabela acima). */
 const n = (id: string, name: string, tier: 1 | 2 | 3, aliases: string[] = [], not?: string[]): Team => ({
   id,
   name,
-  colors: ['#FFFFFF', '#111111'],
+  colors: NATION_COLORS[id] ?? ['#FFFFFF', '#111111'],
   aliases: [normalize(name), ...aliases],
   not,
   tier,

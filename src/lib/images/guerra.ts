@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { getTeam } from '../game/teams';
 import { firstName } from '../game/text';
 import type { GuerraParty } from '../game/types';
-import { guerraMode, guerraRuleLine, guerraValue } from '../party/guerra';
+import { guerraMode, guerraRuleLine, guerraTitle, guerraValue, isNationWar } from '../party/guerra';
 import { PLAYER_COLORS } from './party';
 import { BODY, C, DISPLAY, box, brand, fit, pill, stage, txt } from './theme';
 
@@ -40,12 +40,16 @@ export function guerraBoard(spec: { phase: Phase; state: GuerraParty }): ReactEl
   const leader = players[0];
   const champion = phase === 'final' && leader && leader.score > 0 && players.filter((p) => p.score === leader.score).length === 1 ? leader : null;
 
+  const what = isNationWar(state) ? 'SELEÇÕES' : state.classico ? 'CLÁSSICOS' : 'CLUBES';
   const pillLabel =
-    phase === 'sorteio' ? 'SORTEIO DOS CLUBES' : phase === 'rodada' ? `RODADA ${round + 1} DE ${state.totalRounds}` : phase === 'revelacao' ? `RESULTADO · RODADA ${round + 1}` : 'RESULTADO FINAL';
-  const title = phase === 'sorteio' || phase === 'final' ? 'GUERRA DE CLUBES' : upper(mode?.name ?? '');
+    phase === 'sorteio' ? (isNationWar(state) ? 'SORTEIO DAS SELEÇÕES' : `SORTEIO DOS ${what}`) : phase === 'rodada' ? `RODADA ${round + 1} DE ${state.totalRounds}` : phase === 'revelacao' ? `RESULTADO · RODADA ${round + 1}` : 'RESULTADO FINAL';
+  const title = phase === 'sorteio' || phase === 'final' ? upper(guerraTitle(state)) : upper(mode?.name ?? '');
+  const pairs = (state.classicos ?? []).filter((c) => c.jids.length > 1).map((c) => c.name);
   const subtitle =
     phase === 'sorteio'
-      ? `Cada um defende o seu clube até o fim · melhor de ${state.totalRounds}`
+      ? pairs.length
+        ? pairs.join(' · ')
+        : `Cada um defende ${isNationWar(state) ? 'a sua seleção' : 'o seu clube'} até o fim · melhor de ${state.totalRounds}`
       : phase === 'final'
         ? champion
           ? `Campeão: ${firstName(champion.name)} (${getTeam(state.clubs[champion.jid])?.name ?? ''}), com ${champion.score} rodada${champion.score === 1 ? '' : 's'}`
@@ -125,7 +129,7 @@ export function guerraBoard(spec: { phase: Phase; state: GuerraParty }): ReactEl
 
   return stage(
     box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.7), pill(pillLabel, phase === 'final' || phase === 'revelacao' ? C.lime : C.panel, phase === 'final' || phase === 'revelacao' ? C.ink : C.lime, 22)),
-    txt(title, { fontFamily: DISPLAY, fontSize: title.length > 18 ? 60 : 72, lineHeight: 1.05, marginTop: 18 }),
+    txt(title, { fontFamily: DISPLAY, fontSize: title.length > 18 ? 60 : 72, lineHeight: title.includes('Ç') ? 1.25 : 1.05, marginTop: 18 }),
     txt(fit(subtitle, 80), { fontSize: 26, color: C.muted, fontWeight: 500, marginBottom: 16 }),
     box({ flexDirection: 'column', gap: 10, flexGrow: 1 }, ...players.map(row)),
     strip,

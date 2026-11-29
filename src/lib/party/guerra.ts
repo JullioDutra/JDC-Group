@@ -1,19 +1,27 @@
 import { getMode, metricValue, type GameMode } from '../game/modes';
-import { CLUBS, LEAGUES, drawDistinct, getTeam, type LeagueId, type Team } from '../game/teams';
+import { CLUBS, LEAGUES, NATIONS, drawDistinct, getTeam, isFromNation, type LeagueId, type Team } from '../game/teams';
 import { firstName, formatNumber, looksLikePlayerName, normalize } from '../game/text';
 import type { GuerraParty, IncomingMessage, Outgoing, PartyPlayer } from '../game/types';
 import { PICK_TRIES, clubVerdict, playContext } from '../game/validate';
 import { PARTY_CONFIG, PartyDeps, Save, activePlayers, award, finishByScore, pauseBeforeNext, react, schedule, shuffle, text } from './common';
+import { CLASSICOS, RESULT_LINES, THEME_CALLS, type Classico } from './content/guerra';
 
 /**
- * Guerra de Clubes (rodada 19): cada um recebe um clube sorteado, que é dele
- * até o fim. A cada rodada sai um tema da Escalação (Raiz, Artilheiros...):
+ * Guerra de Clubes (rodadas 19 e 20): cada um recebe um clube sorteado, que é
+ * dele até o fim. A cada rodada sai um tema da Escalação (Raiz, Artilheiros...):
  * cada um manda 1 jogador que passou pelo SEU clube. O melhor valor do tema
  * leva a rodada. Melhor de 5; acaba antes se o líder não puder ser alcançado.
+ *
+ * Variantes (rodada 20):
+ * - Guerra de Seleções: cada um recebe uma seleção; vale jogador daquele país.
+ * - Clássicos: os clubes saem em pares de rivais (Fla-Flu, Gre-Nal...).
  */
 
-/** Temas com número confiável na base (os de região entram conforme a liga). */
-export const GUERRA_THEMES = ['raiz', 'artilheiros', 'incansaveis', 'gigantes', 'baixinhos', 'joias', 'rodados', 'garcons', 'milionarios', 'papa-titulos'];
+/** Temas gerais: os de clube da Escalação com número da base (Vitrine Atual fica de fora: depende do valor de 2026). */
+export const GUERRA_THEMES = [
+  'raiz', 'artilheiros', 'incansaveis', 'gigantes', 'baixinhos', 'joias', 'rodados', 'garcons', 'milionarios', 'papa-titulos',
+  'convocados', 'matadores', 'mundialistas', 'copa', 'casca-grossa', 'rei-da-falta', 'decisivo', 'dono-da-marca',
+];
 const REGION_THEMES: Record<LeagueId, string[]> = {
   br: ['brasileirao', 'libertadores'],
   arg: ['libertadores'],
@@ -23,17 +31,44 @@ const REGION_THEMES: Record<LeagueId, string[]> = {
   ger: ['champions'],
   fra: ['champions'],
 };
+/** Guerra de Seleções: os gerais e a Champions (vale para qualquer país). */
+const NATION_THEMES = [...GUERRA_THEMES, 'champions'];
 
 export const GUERRA_RULES = [
   'Cada um recebe um clube sorteado, que é seu até o fim da partida.',
   'A cada rodada sai um tema (Raiz, Artilheiros, Gigantes...). Mande 1 jogador que passou pelo SEU clube, de qualquer época.',
   `O melhor valor do tema leva a rodada (empate: os dois levam). ${PICK_TRIES} tentativas por rodada; o mesmo jogador não vale duas vezes para você.`,
   'Melhor de 5: vence quem levar mais rodadas. Com liga: *abrir guerra de clubes brasileirão*, *premier*, *la liga*...',
+  'Variantes: *abrir guerra de seleções* (uma seleção para cada um) e *abrir guerra de clubes clássicos* (os clubes saem em pares de rivais).',
 ];
 
-export function newGuerra(league: LeagueId | null = null): Pick<GuerraParty, 'game' | 'league' | 'clubs' | 'themes' | 'round' | 'totalRounds' | 'picks' | 'tries' | 'winners' | 'closed'> {
-  return { game: 'guerra', league, clubs: {}, themes: [], round: -1, totalRounds: PARTY_CONFIG.guerra.rounds!, picks: {}, tries: {}, winners: [], closed: false };
+export function newGuerra(
+  league: LeagueId | null = null,
+  scope: 'club' | 'nation' = 'club',
+  classico = false,
+): Pick<GuerraParty, 'game' | 'league' | 'clubs' | 'themes' | 'round' | 'totalRounds' | 'picks' | 'tries' | 'winners' | 'closed' | 'scope' | 'classico'> {
+  return {
+    game: 'guerra', league: scope === 'nation' ? null : league, clubs: {}, themes: [], round: -1, totalRounds: PARTY_CONFIG.guerra.rounds!,
+    picks: {}, tries: {}, winners: [], closed: false, scope, classico: scope === 'club' && classico,
+  };
 }
+
+export const isNationWar = (state: Pick<GuerraParty, 'scope'>) => state.scope === 'nation';
+
+/** Nome da variante (legendas, imagem e "jogar de novo"). */
+export function guerraTitle(state: Pick<GuerraParty, 'scope' | 'classico'>): string {
+  return isNationWar(state) ? 'Guerra de Seleções' : state.classico ? 'Guerra de Clássicos' : 'Guerra de Clubes';
+}
+
+export function guerraAgain(state: Pick<GuerraParty, 'scope' | 'classico' | 'league'>): string {
+  if (isNationWar(state)) return 'abrir guerra de seleções';
+  const words: Record<LeagueId, string> = { br: 'brasileirão', eng: 'premier', esp: 'la liga', ita: 'italiano', ger: 'alemão', fra: 'francês', arg: 'argentino' };
+  const league = state.league ? ` ${words[state.league]}` : '';
+  return `abrir guerra de clubes${state.classico ? ' clássicos' : ''}${league}`;
+}
+
+/** "do Flamengo" / "da seleção do Brasil": o que cada um defende. */
+const sideOf = (state: GuerraParty, team: Team) => (isNationWar(state) ? `da seleção ${team.name}` : `do ${team.name}`);
 
 /** Clubes do sorteio: os gigantes, ou os gigantes e médios da liga (os pequenos só se faltar clube). */
 export function guerraClubPool(league: LeagueId | null, players: number): Team[] {
@@ -43,7 +78,26 @@ export function guerraClubPool(league: LeagueId | null, players: number): Team[]
   return ids.map((id) => getTeam(id)).filter((t): t is Team => Boolean(t));
 }
 
-export function guerraThemePool(league: LeagueId | null): string[] {
+/** Seleções da Guerra de Seleções: as 13 grandes (quase todos os temas têm jogador conhecido). */
+export function guerraNationPool(): Team[] {
+  return NATIONS.filter((t) => t.tier === 1);
+}
+
+const leagueOf = (id: string): LeagueId | undefined =>
+  (Object.keys(LEAGUES) as LeagueId[]).find((lg) => LEAGUES[lg].tiers.some((tier) => tier.includes(id)));
+
+/** Clássicos do sorteio: com liga, todos os da liga; sem liga, os de clubes grandes e médios. */
+export function guerraClassicoPool(league: LeagueId | null): Classico[] {
+  return CLASSICOS.filter((c) => {
+    const teams = c.clubs.map((id) => getTeam(id));
+    if (teams.some((t) => !t)) return false;
+    if (league) return c.clubs.every((id) => leagueOf(id) === league);
+    return teams.every((t) => t!.tier <= 2);
+  });
+}
+
+export function guerraThemePool(league: LeagueId | null, scope: 'club' | 'nation' = 'club'): string[] {
+  if (scope === 'nation') return [...NATION_THEMES];
   return [...GUERRA_THEMES, ...(league ? REGION_THEMES[league] : [])];
 }
 
@@ -62,23 +116,63 @@ export function guerraRuleLine(mode: GameMode): string {
   return `${what}: ${mode.direction === 'high' ? 'o MAIOR número' : 'o MENOR número'} leva a rodada.`;
 }
 
+/** Sorteia uma frase da narração. */
+const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length) % list.length];
+
+/** Clássicos: pares de rivais, um par para cada 2 pessoas (com número ímpar, o último fica sem o rival). */
+function drawClassicos(state: GuerraParty, rng: () => number): Team[] {
+  const pairs = shuffle(guerraClassicoPool(state.league), rng);
+  const used = new Set<string>();
+  const order = shuffle(state.players.map((p) => p.jid), rng);
+  const teams: Team[] = [];
+  state.classicos = [];
+  for (const c of pairs) {
+    if (teams.length >= order.length) break;
+    if (c.clubs.some((id) => used.has(id))) continue;
+    c.clubs.forEach((id) => used.add(id));
+    const sides = shuffle([...c.clubs], rng).map((id) => getTeam(id)!);
+    const jids = order.slice(teams.length, teams.length + 2);
+    state.classicos.push({ name: c.name, jids });
+    teams.push(...sides.slice(0, jids.length));
+  }
+  // Liga com poucos clássicos: quem sobrar recebe um clube da liga, sem rival.
+  const spare = shuffle(guerraClubPool(state.league, order.length), rng).filter((t) => !used.has(t.id));
+  while (teams.length < order.length && spare.length) {
+    const team = spare.shift()!;
+    used.add(team.id);
+    state.classicos.push({ name: '', jids: [order[teams.length]] });
+    teams.push(team);
+  }
+  // A ordem dos jogadores segue a dos clássicos (cada par lado a lado).
+  state.players = order.slice(0, teams.length).map((jid) => state.players.find((p) => p.jid === jid)!);
+  return teams;
+}
+
 export function startGuerra(state: GuerraParty, deps: PartyDeps): Outgoing[] {
-  const clubs = drawDistinct(guerraClubPool(state.league, state.players.length), state.players.length, deps.rng);
-  state.players = state.players.slice(0, clubs.length);
+  const teams = isNationWar(state)
+    ? drawDistinct(guerraNationPool(), state.players.length, deps.rng)
+    : state.classico
+      ? drawClassicos(state, deps.rng)
+      : drawDistinct(guerraClubPool(state.league, state.players.length), state.players.length, deps.rng);
+  state.players = state.players.slice(0, teams.length);
   state.players.forEach((p, i) => {
-    state.clubs[p.jid] = clubs[i].id;
+    state.clubs[p.jid] = teams[i].id;
     state.picks[p.jid] = Array.from({ length: state.totalRounds }, () => null);
   });
-  state.themes = shuffle(guerraThemePool(state.league), deps.rng).slice(0, state.totalRounds);
+  state.themes = shuffle(guerraThemePool(state.league, state.scope ?? 'club'), deps.rng).slice(0, state.totalRounds);
   state.totalRounds = state.themes.length;
   state.status = 'PLAYING';
   state.round = -1;
-  const list = state.players.map((p) => `• *${firstName(p.name)}*: ${clubOf(state, p.jid)!.name}`).join('\n');
+  const line = (jid: string) => `*${firstName(state.players.find((p) => p.jid === jid)!.name)}* (${clubOf(state, jid)!.name})`;
+  const list = state.classico
+    ? (state.classicos ?? []).map((c) => (c.jids.length > 1 ? `🔥 *${c.name}*: ${c.jids.map(line).join(' x ')}` : `• ${line(c.jids[0])}, sem o rival desta vez`)).join('\n')
+    : state.players.map((p) => `• *${firstName(p.name)}*: ${clubOf(state, p.jid)!.name}`).join('\n');
+  const what = isNationWar(state) ? 'As seleções foram sorteadas' : state.classico ? 'Os clássicos foram sorteados' : 'Os clubes foram sorteados';
   return [
     {
       type: 'image',
       image: { kind: 'guerraBoard', phase: 'sorteio', state: structuredClone(state) },
-      caption: `⚔️ *Guerra de Clubes* valendo! Os clubes foram sorteados:\n${list}\n\nMelhor de ${state.totalRounds}: quem levar mais rodadas vence.`,
+      caption: `⚔️ *${guerraTitle(state)}* valendo! ${what}:\n${list}\n\nMelhor de ${state.totalRounds}: quem levar mais rodadas vence.`,
     },
     ...openGuerraRound(state, deps),
   ];
@@ -96,7 +190,8 @@ export function openGuerraRound(state: GuerraParty, deps: PartyDeps): Outgoing[]
       image: { kind: 'guerraBoard', phase: 'rodada', state: structuredClone(state) },
       caption:
         `⚔️ *Rodada ${state.round + 1}/${state.totalRounds}* · *${mode.name}*\n${guerraRuleLine(mode)}\n` +
-        `Mande 1 jogador que passou pelo SEU clube. ${seconds}s.`,
+        `${THEME_CALLS[mode.id] ? `${THEME_CALLS[mode.id]}\n` : ''}` +
+        `${isNationWar(state) ? 'Mande 1 jogador da SUA seleção.' : 'Mande 1 jogador que passou pelo SEU clube.'} ${seconds}s.`,
     },
     schedule(state, seconds, deps.now.getTime(), 'gc'),
   ];
@@ -115,7 +210,7 @@ export async function guerraAnswer(state: GuerraParty, player: PartyPlayer, msg:
   const wrong = async (reason: string): Promise<Outgoing[]> => {
     const k = `${state.round}:${player.jid}`;
     state.tries[k] = (state.tries[k] ?? 0) + 1;
-    if (state.tries[k] < PICK_TRIES) return save([text(`❌ *${who}*: ${reason} Tentativa ${state.tries[k]}/${PICK_TRIES}. Manda outro do ${team.name}.`)]);
+    if (state.tries[k] < PICK_TRIES) return save([text(`❌ *${who}*: ${reason} Tentativa ${state.tries[k]}/${PICK_TRIES}. Manda outro ${sideOf(state, team)}.`)]);
     picks[state.round] = { name: 'Sem acerto', key: `erros-${player.jid}-${state.round}`, value: null };
     player.missed = 0;
     const out: Outgoing[] = [text(`❌ *${who}*: ${reason}\n🚫 *${who}* errou ${PICK_TRIES} vezes e fica sem valor nesta rodada.`)];
@@ -124,7 +219,7 @@ export async function guerraAnswer(state: GuerraParty, player: PartyPlayer, msg:
 
   let profile;
   try {
-    profile = await deps.lookup(msg.text.trim(), playContext(null, { kind: 'club', teamId: team.id }, mode.metric));
+    profile = await deps.lookup(msg.text.trim(), playContext(null, { kind: isNationWar(state) ? 'country' : 'club', teamId: team.id }, mode.metric));
   } catch (error) {
     console.error('lookup failed', error);
     return [text(`*${who}*, a consulta falhou. Manda o nome de novo.`)];
@@ -132,11 +227,17 @@ export async function guerraAnswer(state: GuerraParty, player: PartyPlayer, msg:
   if (!profile) return wrong(`não achei "${msg.text.trim()}".`);
   const key = normalize(profile.name);
   if (picks.some((p, i) => i !== state.round && p?.key === key)) return wrong(`você já usou *${profile.name}* nesta partida.`);
-  const club = clubVerdict(profile, team);
-  if (club) {
-    // Falta de dado não é culpa de quem jogou: não gasta tentativa.
-    if (club.kind === 'data') return [text(`❌ *${who}*: ${club.reason} Manda outro.`)];
-    return wrong(club.reason);
+  if (isNationWar(state)) {
+    // Seleção: vale a nacionalidade da ficha. Sem nacionalidade, não é culpa de quem jogou.
+    if (!profile.nationality) return [text(`❌ *${who}*: não achei a nacionalidade de *${profile.name}*. Manda outro (não gasta tentativa).`)];
+    if (!isFromNation(team, profile.nationality)) return wrong(`*${profile.name}* não é da seleção *${team.name}* (é de ${profile.nationality}).`);
+  } else {
+    const club = clubVerdict(profile, team);
+    if (club) {
+      // Falta de dado não é culpa de quem jogou: não gasta tentativa.
+      if (club.kind === 'data') return [text(`❌ *${who}*: ${club.reason} Manda outro.`)];
+      return wrong(club.reason);
+    }
   }
   const value = metricValue(profile, mode.metric, deps.now);
   if (value === null) return [text(`❌ *${who}*: não tenho um dado confiável de ${mode.tagline.split(' · ')[0].toLowerCase()} para *${profile.name}*. Manda outro.`)];
@@ -168,6 +269,44 @@ export function guerraDecided(state: GuerraParty): boolean {
   return scores.length > 1 && scores[0] - scores[1] > left;
 }
 
+/** Diferença do melhor para o segundo: atropelo, por um triz ou normal. */
+export function marginOf(metric: string, best: number, second: number): 'atropelo' | 'triz' | 'normal' {
+  const diff = Math.abs(best - second);
+  const fixed: Record<string, [number, number]> = { debutYear: [15, 1], age: [6, 1], heightCm: [15, 2], clubsCount: [6, 1], worldCupsPlayed: [3, 0] };
+  if (fixed[metric]) {
+    const [big, close] = fixed[metric];
+    return diff >= big ? 'atropelo' : diff <= close ? 'triz' : 'normal';
+  }
+  if (diff >= 3 && diff >= Math.max(1, Math.abs(second)) * 0.5) return 'atropelo';
+  return diff <= Math.max(1, Math.round(Math.abs(best) * 0.03)) ? 'triz' : 'normal';
+}
+
+/** Frase da revelação: atropelo, por um triz, empate, só um acertou ou rodada em branco. */
+export function narrate(state: GuerraParty, winners: string[], rng: () => number): string {
+  const mode = guerraMode(state);
+  const values = state.players
+    .map((p) => state.picks[p.jid]?.[state.round]?.value ?? null)
+    .filter((v): v is number => v !== null)
+    .sort((a, b) => (mode.direction === 'high' ? b - a : a - b));
+  const w = winners.map((jid) => firstName(state.players.find((p) => p.jid === jid)!.name)).join(' e ');
+  if (!winners.length) return pick(RESULT_LINES.ninguem, rng);
+  if (winners.length > 1) return pick(RESULT_LINES.empate, rng);
+  if (values.length < 2) return pick(RESULT_LINES.solo, rng).replaceAll('{w}', w);
+  return pick(RESULT_LINES[marginOf(mode.metric, values[0], values[1])], rng).replaceAll('{w}', w);
+}
+
+/** Match point (o líder fecha a guerra se levar a próxima) ou aviso de última rodada. */
+export function matchPoint(state: GuerraParty, rng: () => number): string | null {
+  const left = state.totalRounds - (state.round + 1);
+  if (left < 1) return null;
+  const ranked = [...state.players].sort((a, b) => b.score - a.score);
+  const [first, second] = ranked;
+  if (first && second && first.score > second.score && first.score - second.score >= left - 1) {
+    return pick(RESULT_LINES.matchPoint, rng).replaceAll('{w}', firstName(first.name));
+  }
+  return left === 1 ? pick(RESULT_LINES.ultima, rng) : null;
+}
+
 export function closeGuerraRound(state: GuerraParty, deps: PartyDeps, reason: string): Outgoing[] {
   if (state.closed) return [];
   state.closed = true;
@@ -193,19 +332,20 @@ export function closeGuerraRound(state: GuerraParty, deps: PartyDeps, reason: st
   const reveal: Outgoing = {
     type: 'image',
     image: { kind: 'guerraBoard', phase: 'revelacao', state: structuredClone(state) },
-    caption: `${reason} ${headline}`,
+    caption: `${reason} ${headline}\n${narrate(state, winners, deps.rng)}`,
   };
   const last = state.round >= state.totalRounds - 1;
   if (last || guerraDecided(state)) {
     const early = last ? '' : `Decidido antes do fim: ninguém alcança mais o líder.`;
     return [reveal, ...finishGuerra(state, early)];
   }
-  return [reveal, ...pauseBeforeNext(state, deps)];
+  const tension = matchPoint(state, deps.rng);
+  return [reveal, ...(tension ? [text(tension)] : []), ...pauseBeforeNext(state, deps)];
 }
 
 /** Fim: classificação por rodadas vencidas, na imagem da Guerra. */
 export function finishGuerra(state: GuerraParty, reason: string): Outgoing[] {
-  const out = finishByScore(state, reason, 'abrir guerra de clubes', 'rodadas');
+  const out = finishByScore(state, reason, guerraAgain(state), 'rodadas');
   return out.map((o) => (o.type === 'image' ? { ...o, image: { kind: 'guerraBoard', phase: 'final', state: structuredClone(state) } } : o)) as Outgoing[];
 }
 

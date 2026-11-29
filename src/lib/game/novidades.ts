@@ -26,13 +26,16 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    // Rodadas 19 e 20 sobem juntas (a 19 não chegou a ser publicada): uma entrada só.
     id: '2026-11-29',
     date: '29/11',
     items: [
       { head: 'Jogo novo: Guerra de Clubes', lines: ['Mande: abrir guerra de clubes. Cada um', 'recebe um clube; melhor de 5 temas.'] },
-      { head: 'Defenda o seu clube', lines: ['Raiz, Artilheiros, Gigantes...: mande um', 'jogador do SEU clube. O melhor leva.'] },
+      { head: 'Defenda o seu clube', lines: ['18 temas: Raiz, Artilheiros, Convocados,', 'Rei da Falta... O melhor valor leva.'] },
+      { head: 'Guerra de Seleções e Clássicos', lines: ['abrir guerra de seleções: um país para cada um.', 'abrir guerra de clubes clássicos: Fla-Flu...'] },
       { head: 'Jogo novo: Jogo da Maleta', lines: ['Mande: abrir maleta. Abra maletas com', 'lendas, bons e frias e monte o time.'] },
       { head: 'Ok ou trocar?', lines: ['Na maleta: ok fica, trocar abre outra', '(só uma vez). Vence a maior soma.'] },
+      { head: 'Maleta: 48 temas', lines: ['abrir maleta brasil ou abrir maleta gringa:', 'goleiros do Rio, atacantes da Premier...'] },
     ],
   },
   {

@@ -1,7 +1,7 @@
 import { firstName, normalize } from '../game/text';
 import { POSITION_LABEL, SLOTS, type IncomingMessage, type MaletaParty, type Outgoing, type PartyPlayer } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, award, freshFirst, pauseBeforeNext, pendingResults, schedule, shuffle, text } from './common';
-import { MALETA_THEMES, TIER_LABEL, TIER_STARS, getMaletaTheme, maletaMix, type MaletaPlayer } from './content/maletas';
+import { MALETA_REACTIONS, MALETA_THEMES, PACK_LABEL, TIER_LABEL, TIER_STARS, getMaletaTheme, maletaMix, type MaletaPack, type MaletaPlayer } from './content/maletas';
 
 /**
  * Jogo da Maleta (rodada 19): time de 6 (1 GOL, 2 DEF, 2 MEI, 1 ATA), uma
@@ -17,22 +17,31 @@ export const MALETA_RULES = [
   'Cada rodada tem o dobro de maletas do número de jogadores, com LENDAS, BONS e FRIAS escondidos.',
   'Na sua vez, mande o número de uma maleta. O bot abre: mande *ok* para ficar ou *trocar* para abrir outra (só uma vez; a segunda é sua).',
   'A ordem vira a cada rodada (quem foi por último começa). Vence a maior soma de notas do time; empate: quem tem mais lendas.',
+  `Pacotes: *abrir maleta brasil* (só futebol brasileiro) ou *abrir maleta gringa* (só de fora). Sem pacote, tudo misturado (${MALETA_THEMES.length} temas).`,
 ];
 
-export function newMaleta(): Pick<MaletaParty, 'game' | 'round' | 'totalRounds' | 'themes' | 'cases' | 'order' | 'turn' | 'phase' | 'opened' | 'teams'> {
-  return { game: 'maleta', round: -1, totalRounds: SLOTS.length, themes: [], cases: [], order: [], turn: 0, phase: 'choose', opened: null, teams: {} };
+export function newMaleta(
+  pack: MaletaPack | null = null,
+): Pick<MaletaParty, 'game' | 'round' | 'totalRounds' | 'themes' | 'cases' | 'order' | 'turn' | 'phase' | 'opened' | 'teams' | 'pack'> {
+  return { game: 'maleta', round: -1, totalRounds: SLOTS.length, themes: [], cases: [], order: [], turn: 0, phase: 'choose', opened: null, teams: {}, pack };
 }
+
+/** Sorteia uma frase (as reações deixam a abertura das maletas mais viva). */
+const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length) % list.length];
 
 const slotLabel = (round: number) => POSITION_LABEL[SLOTS[round]].toUpperCase();
 const nameOf = (state: MaletaParty, jid: string) => firstName(state.players.find((p) => p.jid === jid)?.name ?? '');
 export const currentJid = (state: MaletaParty): string | undefined => state.order[state.turn];
 export const closedCases = (state: MaletaParty): number[] => state.cases.map((c, i) => (c.status === 'closed' && i !== state.opened ? i : -1)).filter((i) => i >= 0);
 
-/** Um tema por vaga: as 2 de defesa e as 2 de meio com temas diferentes; os que o grupo não viu primeiro. */
-export function planMaletaThemes(rng: () => number, seen?: string[]): string[] {
+/**
+ * Um tema por vaga: as 2 de defesa e as 2 de meio com temas diferentes; os que
+ * o grupo não viu primeiro. Com pacote, só os temas dele.
+ */
+export function planMaletaThemes(rng: () => number, seen?: string[], pack?: MaletaPack | null): string[] {
   const used = new Set<string>();
   return SLOTS.map((pos) => {
-    const ids = MALETA_THEMES.filter((t) => t.position === pos && !used.has(t.id)).map((t) => t.id);
+    const ids = MALETA_THEMES.filter((t) => t.position === pos && !used.has(t.id) && (!pack || t.pack === pack)).map((t) => t.id);
     const id = freshFirst(ids, rng, seen)[0];
     used.add(id);
     return id;
@@ -50,11 +59,12 @@ export function drawCases(players: MaletaPlayer[], total: number, rng: () => num
 }
 
 export function startMaleta(state: MaletaParty, deps: PartyDeps): Outgoing[] {
-  state.themes = planMaletaThemes(deps.rng, deps.seen);
+  state.themes = planMaletaThemes(deps.rng, deps.seen, state.pack);
   for (const p of state.players) state.teams[p.jid] = SLOTS.map(() => null);
   state.status = 'PLAYING';
   state.round = -1;
-  return [text(`🧳 *Jogo da Maleta* valendo! ${state.players.length} jogadores, 6 rodadas: GOL, DEF, DEF, MEI, MEI e ATA.`), ...openMaletaRound(state, deps)];
+  const pack = state.pack ? ` Pacote: ${PACK_LABEL[state.pack]}.` : '';
+  return [text(`🧳 *Jogo da Maleta* valendo! ${state.players.length} jogadores, 6 rodadas: GOL, DEF, DEF, MEI, MEI e ATA.${pack}`), ...openMaletaRound(state, deps)];
 }
 
 function turnPrompt(state: MaletaParty): string {
@@ -73,6 +83,7 @@ export function openMaletaRound(state: MaletaParty, deps: PartyDeps): Outgoing[]
   state.turn = 0;
   state.phase = 'choose';
   state.opened = null;
+  state.swapFrom = null;
   state.warned = [];
   const mix = maletaMix(total);
   return [
@@ -80,7 +91,7 @@ export function openMaletaRound(state: MaletaParty, deps: PartyDeps): Outgoing[]
       type: 'image',
       image: { kind: 'maletaBoard', state: structuredClone(state) },
       caption:
-        `🧳 *Rodada ${state.round + 1}/${state.totalRounds}* · *${slotLabel(state.round)}* · ${theme.title}\n` +
+        `🧳 *Rodada ${state.round + 1}/${state.totalRounds}* · *${slotLabel(state.round)}* · ${theme.title}${theme.hint ? ` (${theme.hint})` : ''}\n` +
         `${total} maletas: ${mix.lendas} lenda${mix.lendas > 1 ? 's' : ''}, ${mix.bons} bo${mix.bons === 1 ? 'm' : 'ns'} e ${mix.frias} fria${mix.frias > 1 ? 's' : ''} escondidos.\n\n${turnPrompt(state)}`,
     },
     schedule(state, PARTY_CONFIG.maleta.seconds, deps.now.getTime(), 'ml'),
@@ -112,6 +123,7 @@ function advance(state: MaletaParty, deps: PartyDeps, before: Outgoing[]): Outgo
   state.turn += 1;
   state.phase = 'choose';
   state.opened = null;
+  state.swapFrom = null;
   if (state.turn < state.order.length) {
     return [...before, text(turnPrompt(state)), schedule(state, PARTY_CONFIG.maleta.seconds, deps.now.getTime(), 'ml')];
   }
@@ -120,7 +132,7 @@ function advance(state: MaletaParty, deps: PartyDeps, before: Outgoing[]): Outgo
   const left = state.cases.map((c, i) => (c.status === 'closed' ? `maleta ${i + 1}: ${c.name} (${TIER_LABEL[c.tier]})` : '')).filter(Boolean);
   const lendaLeft = state.cases.find((c) => c.status === 'closed' && c.tier === 3);
   const note = left.length
-    ? `Ficaram fechadas: ${left.join(' · ')}.${lendaLeft ? ` A lenda *${lendaLeft.name}* ficou na maleta! 😱` : ''}`
+    ? `Ficaram fechadas: ${left.join(' · ')}.${lendaLeft ? ` ${pick(MALETA_REACTIONS.lendaLeft, deps.rng).replace('{n}', lendaLeft.name)}` : ''}`
     : 'Todas as maletas foram abertas.';
   const last = state.round >= state.totalRounds - 1;
   const teams: Outgoing = {
@@ -144,11 +156,12 @@ export function maletaAnswer(state: MaletaParty, player: PartyPlayer, msg: Incom
     const i = state.opened!;
     if (OK_WORDS.includes(norm)) {
       keep(state, i, player.jid, deps);
-      return save(advance(state, deps, [text(`✅ *${who}* fica com ${label(state, i)}.`)]));
+      return save(advance(state, deps, [text(`✅ *${who}* fica com ${label(state, i)}. ${pick(MALETA_REACTIONS.keep[state.cases[i].tier], deps.rng)}`)]));
     }
     if (SWAP_WORDS.includes(norm)) {
       state.cases[i].status = 'discarded';
       state.opened = null;
+      state.swapFrom = i;
       state.phase = 'swap';
       const open = closedCases(state).map((x) => x + 1);
       return save([
@@ -166,8 +179,11 @@ export function maletaAnswer(state: MaletaParty, player: PartyPlayer, msg: Incom
     return [text(`*${who}*, a maleta ${i + 1} já foi aberta. Fechadas: ${closedCases(state).map((x) => x + 1).join(', ')}.`)];
   }
   if (state.phase === 'swap') {
+    const before = state.swapFrom != null ? state.cases[state.swapFrom] : undefined;
     keep(state, i, player.jid, deps);
-    return save(advance(state, deps, [board(state, `🧳 *${who}* trocou e abriu a maleta ${i + 1}: ${label(state, i)}. Fica com ela!`, i)]));
+    const now = state.cases[i];
+    const verdict = !before ? '' : ` ${pick(now.rating > before.rating ? MALETA_REACTIONS.better : now.rating < before.rating ? MALETA_REACTIONS.worse : MALETA_REACTIONS.same, deps.rng)}`;
+    return save(advance(state, deps, [board(state, `🧳 *${who}* trocou e abriu a maleta ${i + 1}: ${label(state, i)}. Fica com ela!${verdict}`, i)]));
   }
   // Escolher: abre e espera o ok/trocar (sem outra maleta fechada, fica com ela).
   state.opened = i;
@@ -177,7 +193,11 @@ export function maletaAnswer(state: MaletaParty, player: PartyPlayer, msg: Incom
   }
   state.phase = 'decide';
   return save([
-    board(state, `🧳 *${who}* abriu a maleta ${i + 1}: ${label(state, i)}\nMande *ok* para ficar ou *trocar* para abrir outra (só uma vez). ${MALETA_DECIDE_SECONDS}s.`, i),
+    board(
+      state,
+      `🧳 *${who}* abriu a maleta ${i + 1}: ${label(state, i)}\n${pick(MALETA_REACTIONS.open[state.cases[i].tier], deps.rng)}\nMande *ok* para ficar ou *trocar* para abrir outra (só uma vez). ${MALETA_DECIDE_SECONDS}s.`,
+      i,
+    ),
     schedule(state, MALETA_DECIDE_SECONDS, deps.now.getTime(), 'ml'),
   ]);
 }
