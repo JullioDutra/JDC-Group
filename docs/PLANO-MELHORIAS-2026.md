@@ -2117,3 +2117,24 @@ Todas vêm da Wikipédia e foram lidas pelo endereço do artigo (`/wiki/...`), 1
   - as amostras (`npm run render:samples`), a Cravada, o Rosto Borrado (foto dentro da imagem) e a bandeira saem iguais às de antes;
   - os 231 testes passam.
 - **Depende do dono:** subir para o Pro (volta na hora) ou esperar o mês fechar. A carga de jogadores em segundo plano (350 chamadas por dia) pode ser reduzida com `IMPORT_DAILY_CALLS` ou parada pela página do admin, se ainda for preciso economizar.
+
+### 38.1 Migração para a VPS (29/11/2026)
+
+- **Primeiro destino:** a VPS do Cadrius. Ficou de fora porque estava sem memória: 391 MB livres de 1,9 GB e 1,4 GB de swap em uso. O bot (cerca de 300 MB rodando e 1,5 GB no build) deixaria o Cadrius lento.
+- **Destino final:** uma VPS só para o bot (Locaweb 2 GB, `vps75152`).
+  - Roda o container `duelo-bot` (Next standalone) e o Caddy com HTTPS em `https://duelo.191-252-92-187.sslip.io`.
+  - Fala com a Evolution da VPS antiga pela porta 8080, como a Vercel fazia.
+- **Feito:**
+  - build na própria VPS;
+  - saúde ok (WhatsApp `open`, banco ok, 194.446 jogadores);
+  - certificado do Let's Encrypt emitido;
+  - webhook da instância `jogos` apontado para a VPS (a de finanças não foi tocada);
+  - cron diário da carga no crontab, com a carga retomada.
+- **Chaves:**
+  - novas, geradas na migração: `ADMIN_KEY`, `CRON_SECRET` e `WEBHOOK_SECRET`;
+  - copiadas da fonte: banco (Neon), QStash, Maritaca e token da instância `jogos`, porque na Vercel estavam como "Sensitive" e não podiam ser lidas.
+- **Pendências do dono:**
+  - trocar as chaves que passaram pela conversa (Neon, QStash, Maritaca);
+  - pausar o projeto na Vercel antes de ~27/12, para não rodarem duas cópias;
+  - apagar o clone e a chave de deploy da VPS do Cadrius.
+
