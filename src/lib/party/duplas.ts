@@ -10,7 +10,7 @@ import { givesAway } from './impostor';
  * recebe o segredo no privado e dá as dicas; o outro adivinha. Os papéis
  * trocam a cada rodada.
  *
- * Na vez da dupla: 1 dica no grupo (até 3 palavras) e 1 palpite do parceiro.
+ * Na vez da dupla: 1 dica no grupo (1 palavra) e 1 palpite do parceiro.
  * Errou, passa para a próxima dupla (que já viu todas as dicas). A dupla que
  * acertar primeiro leva a rodada. Dica com o nome (ou pedaço dele) dá a
  * rodada às outras duplas; fora da vez, as mensagens são ignoradas (a
@@ -18,14 +18,15 @@ import { givesAway } from './impostor';
  */
 export const DUPLAS_GUESS_SECONDS = 30;
 export const DUPLAS_MAX_CLUES = 4;
-export const DUPLAS_MAX_WORDS = 3;
+/** A dica é 1 palavra só (pedido do grupo, 29/11). */
+export const DUPLAS_MAX_WORDS = 1;
 /** Cores das duplas (imagem e legenda). */
 export const DUPLAS_COLORS = ['#38BDF8', '#FB923C', '#C084FC', '#F472B6'];
 
 export const DUPLAS_RULES = [
   'O bot sorteia as duplas (4, 6 ou 8 pessoas). Em cada rodada sai um segredo de futebol: craque, clube, seleção, técnico, estádio...',
   'Em cada dupla, um recebe o segredo no privado e dá as dicas; o outro adivinha. Os papéis trocam a cada rodada.',
-  `Na vez da dupla: 1 dica no grupo (até ${DUPLAS_MAX_WORDS} palavras, ${PARTY_CONFIG.duplas.seconds}s) e 1 palpite do parceiro (${DUPLAS_GUESS_SECONDS}s). Errou: passa para a próxima dupla.`,
+  `Na vez da dupla: 1 dica no grupo (*1 palavra*, ${PARTY_CONFIG.duplas.seconds}s) e 1 palpite do parceiro (${DUPLAS_GUESS_SECONDS}s). Errou: passa para a próxima dupla.`,
   'A dupla que acertar primeiro leva a rodada. Dica com o nome do segredo (ou pedaço dele)? A rodada vai para as outras duplas. Fora da vez, as mensagens são ignoradas.',
   `Até ${DUPLAS_MAX_CLUES} dicas por dupla. ${PARTY_CONFIG.duplas.rounds} rodadas: vence a dupla que levar mais.`,
   'Tema: *abrir duplas geral* (filmes, lugares, artistas...), *abrir duplas tudo* ou qualquer tema do Impostor (*abrir duplas filmes*, *capitais*, *craque brasileiro*...). Sem tema: futebol.',
@@ -56,7 +57,7 @@ export function duplasCard(state: DuplasParty, jid: string): string | null {
   const secret = secretOf(state);
   return (
     `🤫 *Duplas* · rodada ${state.round + 1}/${state.totalRounds}: o segredo é *${secret.name}* (tema: ${secret.theme}).\n\n` +
-    `Você dá as dicas para *${nameOf(state, guesserOf(state, team))}*. Na vez da sua dupla, mande no grupo 1 dica de até ${DUPLAS_MAX_WORDS} palavras. ` +
+    `Você dá as dicas para *${nameOf(state, guesserOf(state, team))}*. Na vez da sua dupla, mande no grupo 1 dica de *1 palavra*. ` +
     'Não fale o nome nem pedaço dele: a rodada vai para as outras duplas.'
   );
 }
@@ -91,7 +92,7 @@ export function startDuplas(state: DuplasParty, deps: PartyDeps): Outgoing[] {
 function turnLine(state: DuplasParty): string {
   const t = state.turn;
   return state.phase === 'clue'
-    ? `Vez da *dupla ${t + 1}*: *${nameOf(state, giverOf(state, t))}*, mande a dica (até ${DUPLAS_MAX_WORDS} palavras). ${PARTY_CONFIG.duplas.seconds}s.`
+    ? `Vez da *dupla ${t + 1}*: *${nameOf(state, giverOf(state, t))}*, mande a dica (*1 palavra*). ${PARTY_CONFIG.duplas.seconds}s.`
     : `*${nameOf(state, guesserOf(state, t))}*, seu palpite (1 chance). ${DUPLAS_GUESS_SECONDS}s.`;
 }
 
@@ -135,7 +136,7 @@ export function duplasAnswer(state: DuplasParty, player: PartyPlayer, msg: Incom
   if (team !== state.turn) return [];
   if (state.phase === 'clue') {
     if (!isGiver) return [];
-    if (wordCount(raw) > DUPLAS_MAX_WORDS) return warnOnce(state, player.jid, `*${nameOf(state, player.jid)}*, a dica tem até ${DUPLAS_MAX_WORDS} palavras. Mande de novo.`, save);
+    if (wordCount(raw) > DUPLAS_MAX_WORDS) return warnOnce(state, player.jid, `*${nameOf(state, player.jid)}*, a dica é *1 palavra* só. Mande de novo.`, save);
     // A dica com o nome (ou pedaço dele): a rodada vai para as outras duplas.
     if (mentionsSecret(state.secrets[state.round], raw)) {
       return save(closeDuplasRound(state, deps, state.teams.map((_, t) => t).filter((t) => t !== team), team, `🚫 A dica de *${nameOf(state, player.jid)}* tinha o segredo!`));

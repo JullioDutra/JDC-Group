@@ -2518,3 +2518,10 @@ As rodadas 20, 21 e 22 sobem juntas na VPS.
 | Jogo da Maleta | 61 temas | 61 temas e 1.744 nomes. Um título encurtado para caber: "Goleiros ibéricos e franceses" (Espanha, Portugal e França na linha de apoio) |
 | Novidades | — | A entrada `2026-11-29c` (rodada 21, ainda não publicada) ganhou o item "Muito mais conteúdo" e os temas novos do Leilão |
 | Testes | — | `tests/rodada22.test.ts` (2 testes) e ajustes nos das rodadas 20 e 21 |
+
+### 42.7 Ajuste nas Duplas (29/11)
+
+> Pedido: "Nas duplas diminua a dica para uma palavra."
+
+- A dica passa a ser **1 palavra**. Mensagem com mais de uma palavra, na vez do dicador, ganha o aviso "a dica é 1 palavra só" (uma vez) e não conta.
+- A regra do nome continua: dica (de 1 palavra) que é o nome ou pedaço dele dá a rodada às outras duplas. Fora da vez, tudo é ignorado.

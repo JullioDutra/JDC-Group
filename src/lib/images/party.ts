@@ -33,7 +33,7 @@ function colorOf(state: PartyState, jid: string): string {
 const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: string[] }>> = {
   duplas: {
     subtitle: `${PARTY_CONFIG.duplas.rounds} rodadas · 4, 6 ou 8 pessoas`,
-    rules: ['O bot sorteia as duplas: um dá a dica, o outro adivinha.', 'Na vez da dupla: 1 dica (até 3 palavras) e 1 palpite.', 'Acertou primeiro, leva a rodada. Falou o nome: ponto dos outros.'],
+    rules: ['O bot sorteia as duplas: um dá a dica, o outro adivinha.', 'Na vez da dupla: 1 dica (1 palavra) e 1 palpite.', 'Acertou primeiro, leva a rodada. Falou o nome: ponto dos outros.'],
   },
   guerra: {
     subtitle: `Melhor de ${PARTY_CONFIG.guerra.rounds} · um clube sorteado para cada um`,

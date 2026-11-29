@@ -211,10 +211,10 @@ test('Duplas: sorteio, segredo no privado do dicador, dica, palpite, nome falado
   // Rodada 1: dica longa não vale; dica, palpite errado, passa a vez; acerto leva.
   const t0 = s.turn;
   const t1 = (t0 + 1) % 2;
-  assert.match(asText(await say(who(giverOf(s, t0)), 'uma dica com palavras demais')), /até 3 palavras/);
-  assert.match(asText(await say(who(giverOf(s, t0)), 'dica curta')), /Dica da dupla \d: \*dica curta\*/);
+  assert.match(asText(await say(who(giverOf(s, t0)), 'dica curta')), /a dica é \*1 palavra\* só/);
+  assert.match(asText(await say(who(giverOf(s, t0)), 'treinador')), /Dica da dupla \d: \*treinador\*/);
   assert.match(asText(await say(who(guesserOf(s, t0)), 'Ninguém Conhecido')), /\[react:❌\][\s\S]*Vez da \*dupla/);
-  await say(who(giverOf(s, t1)), 'outra dica');
+  await say(who(giverOf(s, t1)), 'campeão');
   const won = full(await say(who(guesserOf(s, t1)), secret.name));
   assert.match(won, /acertou! Era \*[\s\S]*Ponto para a \*dupla/);
   s = await state();
@@ -234,7 +234,7 @@ test('Duplas: sorteio, segredo no privado do dicador, dica, palpite, nome falado
   assert.equal(asText(await say(who(giverOf(s, other)), `é o ${secret2.name}`)), '', 'dicador fora da vez: ignorado');
   assert.equal(asText(await say(who(guesserOf(s, other)), secret2.name)), '', 'palpite fora da vez: ignorado');
   assert.equal((await state()).closed, false);
-  const pen = full(await say(who(giverOf(s, giver)), `é o ${secret2.name}`));
+  const pen = full(await say(who(giverOf(s, giver)), secret2.forbidden[0]));
   assert.match(pen, /A dica de \*\w+\* tinha o segredo![\s\S]*Ponto para a \*dupla/);
   s = await state();
   assert.deepEqual(s.winners[1], [(giver + 1) % 2]);
