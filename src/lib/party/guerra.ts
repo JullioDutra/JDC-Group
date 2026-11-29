@@ -165,7 +165,7 @@ export function startGuerra(state: GuerraParty, deps: PartyDeps): Outgoing[] {
   state.round = -1;
   const line = (jid: string) => `*${firstName(state.players.find((p) => p.jid === jid)!.name)}* (${clubOf(state, jid)!.name})`;
   const list = state.classico
-    ? (state.classicos ?? []).map((c) => (c.jids.length > 1 ? `🔥 *${c.name}*: ${c.jids.map(line).join(' x ')}` : `• ${line(c.jids[0])}, sem o rival desta vez`)).join('\n')
+    ? (state.classicos ?? []).map((c) => (c.jids.length > 1 ? `• *${c.name}*: ${c.jids.map(line).join(' x ')}` : `• ${line(c.jids[0])}, sem o rival desta vez`)).join('\n')
     : state.players.map((p) => `• *${firstName(p.name)}*: ${clubOf(state, p.jid)!.name}`).join('\n');
   const what = isNationWar(state) ? 'As seleções foram sorteadas' : state.classico ? 'Os clássicos foram sorteados' : 'Os clubes foram sorteados';
   return [
@@ -289,10 +289,14 @@ export function narrate(state: GuerraParty, winners: string[], rng: () => number
     .filter((v): v is number => v !== null)
     .sort((a, b) => (mode.direction === 'high' ? b - a : a - b));
   const w = winners.map((jid) => firstName(state.players.find((p) => p.jid === jid)!.name)).join(' e ');
-  if (!winners.length) return pick(RESULT_LINES.ninguem, rng);
-  if (winners.length > 1) return pick(RESULT_LINES.empate, rng);
-  if (values.length < 2) return pick(RESULT_LINES.solo, rng).replaceAll('{w}', w);
-  return pick(RESULT_LINES[marginOf(mode.metric, values[0], values[1])], rng).replaceAll('{w}', w);
+  const list: readonly string[] = !winners.length
+    ? RESULT_LINES.ninguem
+    : winners.length > 1
+      ? RESULT_LINES.empate
+      : values.length < 2
+        ? RESULT_LINES.solo
+        : RESULT_LINES[marginOf(mode.metric, values[0], values[1])];
+  return list.length ? pick(list, rng).replaceAll('{w}', w) : '';
 }
 
 /** Match point (o líder fecha a guerra se levar a próxima) ou aviso de última rodada. */
@@ -325,22 +329,25 @@ export function closeGuerraRound(state: GuerraParty, deps: PartyDeps, reason: st
   for (const jid of winners) award(state.players.find((p) => p.jid === jid)!, 1, deps.now.getTime());
   const nameOf = (jid: string) => firstName(state.players.find((p) => p.jid === jid)!.name);
   const headline = winners.length
-    ? `🏆 Rodada ${state.round + 1} (${mode.name}): ${winners
+    ? `Rodada ${state.round + 1} (${mode.name}): ${winners
         .map((jid) => `*${nameOf(jid)}* (${clubOf(state, jid)!.name}) com *${state.picks[jid][state.round]!.name}*, ${guerraValue(mode, state.picks[jid][state.round]!.value)}`)
         .join(' e ')}`
     : `Rodada ${state.round + 1}: ninguém pontuou.`;
+  const last = state.round >= state.totalRounds - 1;
+  const decided = last || guerraDecided(state);
+  // Uma mensagem só: resultado, frase curta e (se houver) o match point.
+  const flavor = narrate(state, winners, deps.rng);
+  const tension = decided ? null : matchPoint(state, deps.rng);
   const reveal: Outgoing = {
     type: 'image',
     image: { kind: 'guerraBoard', phase: 'revelacao', state: structuredClone(state) },
-    caption: `${reason} ${headline}\n${narrate(state, winners, deps.rng)}`,
+    caption: `${reason} ${headline}${headline.endsWith('.') ? '' : '.'}${flavor ? ` ${flavor}` : ''}${tension ? `\n${tension}` : ''}`,
   };
-  const last = state.round >= state.totalRounds - 1;
-  if (last || guerraDecided(state)) {
+  if (decided) {
     const early = last ? '' : `Decidido antes do fim: ninguém alcança mais o líder.`;
     return [reveal, ...finishGuerra(state, early)];
   }
-  const tension = matchPoint(state, deps.rng);
-  return [reveal, ...(tension ? [text(tension)] : []), ...pauseBeforeNext(state, deps)];
+  return [reveal, ...pauseBeforeNext(state, deps)];
 }
 
 /** Fim: classificação por rodadas vencidas, na imagem da Guerra. */

@@ -81,39 +81,43 @@ export const CLASSICOS: Classico[] = [
   { name: 'Clássico Ucraniano', clubs: ['shakhtar', 'dynamo-kiev'] },
 ];
 
-/** Chamada de cada tema na abertura da rodada: o clima e a dica de como pensar. */
+/** Chamada de cada tema na abertura da rodada: o clima e a dica de como pensar (sem emoji: a legenda já abre com ⚔️). */
 export const THEME_CALLS: Record<string, string> = {
-  raiz: '🧓 Vale das antigas! Pense nos ídolos de 50, 60 anos atrás.',
-  artilheiros: '⚽ Hora dos matadores! Conta a carreira inteira.',
-  incansaveis: '🏃 Quem jogou mais? Conta a carreira inteira, não só no clube.',
-  gigantes: '📏 Hora dos grandalhões! Goleiro e zagueiro costumam ajudar.',
-  baixinhos: '🐜 Tamanho não é documento! Pense nos pontas e meias.',
-  joias: '💎 Juventude! Vale a joia mais nova da base.',
-  rodados: '🧳 Rodou o mundo? Pense em quem trocou muito de clube.',
-  garcons: '🍽️ Servindo os companheiros! Meias e pontas costumam liderar.',
-  milionarios: '💰 Quem já valeu mais? O maior valor de mercado da carreira.',
-  'papa-titulos': '🏆 Taça na estante! Títulos oficiais na carreira toda.',
-  convocados: '🎽 Camisa da seleção! Quem mais vestiu a da sua seleção.',
-  matadores: '🎯 Gols pela seleção! O artilheiro da seleção leva.',
-  mundialistas: '🌍 Experiência de Copa! Mais Copas do Mundo disputadas.',
-  copa: '🏟️ Gol em Copa do Mundo! Pense nos artilheiros de Copa.',
-  'casca-grossa': '🟨 Casca-grossa! Volante e zagueiro raçudo costumam liderar.',
-  'rei-da-falta': '🎯 Bola parada! Quem mais fez gol de falta.',
-  decisivo: '🔥 Jogador de final! Gols em finais de campeonato e de copa.',
-  'dono-da-marca': '⚪ Da marca da cal! Gols de pênalti (disputa não conta).',
-  champions: '⭐ Noites de Champions! Gols na Liga dos Campeões.',
-  brasileirao: '🇧🇷 Rei do Brasileirão! Gols no Campeonato Brasileiro.',
-  libertadores: '🏆 Libertadores! Gols na Copa Libertadores.',
+  raiz: 'Vale das antigas: pense nos ídolos de 50, 60 anos atrás.',
+  artilheiros: 'Hora dos matadores. Conta a carreira inteira.',
+  incansaveis: 'Quem jogou mais? Conta a carreira inteira, não só no clube.',
+  gigantes: 'Hora dos grandalhões: goleiro e zagueiro costumam ajudar.',
+  baixinhos: 'Tamanho não é documento: pense nos pontas e meias.',
+  joias: 'Juventude: vale a joia mais nova.',
+  rodados: 'Rodou o mundo? Pense em quem trocou muito de clube.',
+  garcons: 'Servindo os companheiros: meias e pontas costumam liderar.',
+  milionarios: 'Quem já valeu mais? O maior valor de mercado da carreira.',
+  'papa-titulos': 'Taça na estante: títulos oficiais na carreira toda.',
+  convocados: 'Camisa da seleção: quem mais vestiu a da sua seleção.',
+  matadores: 'Gols pela seleção: o artilheiro da seleção leva.',
+  mundialistas: 'Experiência de Copa: mais Copas do Mundo disputadas.',
+  copa: 'Gol em Copa do Mundo: pense nos artilheiros de Copa.',
+  'casca-grossa': 'Volante e zagueiro raçudo costumam liderar.',
+  'rei-da-falta': 'Bola parada: quem mais fez gol de falta.',
+  decisivo: 'Jogador de final: gols em finais de campeonato e de copa.',
+  'dono-da-marca': 'Da marca da cal: gols de pênalti (disputa não conta).',
+  champions: 'Noites de Champions: gols na Liga dos Campeões.',
+  brasileirao: 'Rei do Brasileirão: gols no Campeonato Brasileiro.',
+  libertadores: 'Copa Libertadores: gols na Libertadores.',
 };
 
-/** Frases da revelação ({w}: quem levou). */
+/**
+ * Frases curtas da revelação, sem emoji, no fim da linha do resultado
+ * ({w}: quem levou). Vitória comum e rodada em branco não ganham frase: o
+ * resultado já diz tudo.
+ */
 export const RESULT_LINES = {
-  atropelo: ['🚜 Atropelo de *{w}*!', '💥 *{w}* sobrou na rodada!', '😮 *{w}* nem deu chance!', '🔥 Passeio de *{w}*!'],
-  triz: ['😬 Por um triz! *{w}* levou no detalhe.', '🤏 Foi por pouco: *{w}* levou.', '📸 Decidido no detalhe: *{w}*.'],
-  normal: ['✅ *{w}* levou a rodada.', '👏 Boa, *{w}*!', '⚔️ Ponto para *{w}*.', '💪 *{w}* fez valer a camisa.'],
-  empate: ['🤝 Empate na ponta: os empatados levam.', '🤝 Deu empate! Ponto para quem empatou no topo.'],
-  solo: ['🎯 Só *{w}* acertou um jogador: a rodada é de *{w}*.'],
-  ninguem: ['🫥 Ninguém pontuou nesta rodada.', '😶 Rodada em branco.'],
-  matchPoint: ['⚠️ *Match point*: se *{w}* levar a próxima, a guerra acaba.', '⚠️ *{w}* está a uma rodada do título!'],
-  ultima: ['🏁 Última rodada: vale tudo!', '🏁 Rodada final: decide quem leva a guerra!'],
+  atropelo: ['Atropelo!', 'Nem deu chance!', 'Sobrou na rodada!', 'Passeio!'],
+  triz: ['Por um triz!', 'Decidido no detalhe!', 'Foi por pouco!'],
+  normal: [],
+  empate: ['Empate: quem empatou no topo leva.'],
+  solo: ['Só *{w}* acertou um jogador.'],
+  ninguem: [],
+  matchPoint: ['*Match point*: se *{w}* levar a próxima, a guerra acaba.', '*{w}* está a uma rodada do título.'],
+  ultima: ['Última rodada: vale tudo.', 'Rodada final: decide quem leva a guerra.'],
 } as const;

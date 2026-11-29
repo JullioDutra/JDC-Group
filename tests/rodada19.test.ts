@@ -154,11 +154,12 @@ test('Jogo da Maleta: partida (abre, ok, trocar, prazo, serpente e o melhor time
   assert.equal(asText(await say('Bia', '1')), '');
   const opened = await say('Ana', '1');
   assert.ok(kinds(opened).includes('maletaBoard'));
-  assert.match(full(opened), /Ana\* abriu a maleta 1:[\s\S]*ok\* para ficar ou \*trocar/);
+  assert.match(full(opened), /Ana\* abriu: [\s\S]*\*ok\* fica · \*trocar\* abre outra/);
   assert.match(asText(await say('Ana', 'trocar')), /recusou[\s\S]*Escolha outra maleta/);
   assert.match(asText(await say('Ana', '1')), /já foi aberta/);
   const swapped = await say('Ana', '2');
-  assert.match(full(swapped), /trocou e abriu a maleta 2[\s\S]*Vez de \*Bia\*/);
+  assert.match(full(swapped), /trocou: [\s\S]*Vez de \*Bia\*/);
+  assert.equal(swapped.filter((o) => o.type === 'text').length, 0, 'a vez da Bia vai na legenda, não num balão à parte');
   s = await state();
   assert.equal(s.teams['Ana@s'][0]?.name, s.cases[1].name);
   assert.equal(s.cases[0].status, 'discarded');

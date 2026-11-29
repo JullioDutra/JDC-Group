@@ -1,7 +1,7 @@
 import { firstName, normalize } from '../game/text';
 import { POSITION_LABEL, SLOTS, type IncomingMessage, type MaletaParty, type Outgoing, type PartyPlayer } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, award, freshFirst, pauseBeforeNext, pendingResults, schedule, shuffle, text } from './common';
-import { MALETA_REACTIONS, MALETA_THEMES, PACK_LABEL, TIER_LABEL, TIER_STARS, getMaletaTheme, maletaMix, type MaletaPack, type MaletaPlayer } from './content/maletas';
+import { MALETA_REACTIONS, MALETA_THEMES, PACK_LABEL, TIER_LABEL, getMaletaTheme, maletaMix, type MaletaPack, type MaletaPlayer } from './content/maletas';
 
 /**
  * Jogo da Maleta (rodada 19): time de 6 (1 GOL, 2 DEF, 2 MEI, 1 ATA), uma
@@ -69,7 +69,7 @@ export function startMaleta(state: MaletaParty, deps: PartyDeps): Outgoing[] {
 
 function turnPrompt(state: MaletaParty): string {
   const open = closedCases(state).map((i) => i + 1);
-  return `👉 Vez de *${nameOf(state, currentJid(state)!)}*: mande o número de uma maleta (${open.join(', ')}). ${PARTY_CONFIG.maleta.seconds}s.`;
+  return `Vez de *${nameOf(state, currentJid(state)!)}*: escolha uma maleta (${open.join(', ')}). ${PARTY_CONFIG.maleta.seconds}s.`;
 }
 
 export function openMaletaRound(state: MaletaParty, deps: PartyDeps): Outgoing[] {
@@ -100,7 +100,7 @@ export function openMaletaRound(state: MaletaParty, deps: PartyDeps): Outgoing[]
 
 const label = (state: MaletaParty, i: number) => {
   const c = state.cases[i];
-  return `*${c.name}* — ${TIER_LABEL[c.tier]} ${TIER_STARS[c.tier]}`;
+  return `*${c.name}* (${TIER_LABEL[c.tier]})`;
 };
 
 /** A maleta vira do jogador (vaga da rodada) e soma a nota. */
@@ -110,6 +110,14 @@ function keep(state: MaletaParty, i: number, jid: string, deps: PartyDeps): void
   c.owner = jid;
   state.teams[jid][state.round] = { name: c.name, tier: c.tier, rating: c.rating, theme: getMaletaTheme(state.themes[state.round])!.title };
   award(state.players.find((p) => p.jid === jid)!, c.rating, deps.now.getTime());
+}
+
+/** Junta uma linha à última mensagem (legenda da imagem ou texto); sem mensagem, manda só a linha. */
+function withLine(out: Outgoing[], line: string): Outgoing[] {
+  const last = out[out.length - 1];
+  if (last?.type === 'image') return [...out.slice(0, -1), { ...last, caption: `${last.caption ?? ''}\n\n${line}`.trim() }];
+  if (last?.type === 'text') return [...out.slice(0, -1), { ...last, text: `${last.text}\n\n${line}` }];
+  return [...out, text(line)];
 }
 
 const board = (state: MaletaParty, caption: string, focus?: number): Outgoing => ({
@@ -125,7 +133,8 @@ function advance(state: MaletaParty, deps: PartyDeps, before: Outgoing[]): Outgo
   state.opened = null;
   state.swapFrom = null;
   if (state.turn < state.order.length) {
-    return [...before, text(turnPrompt(state)), schedule(state, PARTY_CONFIG.maleta.seconds, deps.now.getTime(), 'ml')];
+    // A vez do próximo vai na mesma mensagem (menos balões no grupo).
+    return [...withLine(before, turnPrompt(state)), schedule(state, PARTY_CONFIG.maleta.seconds, deps.now.getTime(), 'ml')];
   }
   state.deadline = null;
   state.timerToken = null;
@@ -156,7 +165,7 @@ export function maletaAnswer(state: MaletaParty, player: PartyPlayer, msg: Incom
     const i = state.opened!;
     if (OK_WORDS.includes(norm)) {
       keep(state, i, player.jid, deps);
-      return save(advance(state, deps, [text(`✅ *${who}* fica com ${label(state, i)}. ${pick(MALETA_REACTIONS.keep[state.cases[i].tier], deps.rng)}`)]));
+      return save(advance(state, deps, [text(`*${who}* fica com ${label(state, i)}. ${pick(MALETA_REACTIONS.keep[state.cases[i].tier], deps.rng)}`)]));
     }
     if (SWAP_WORDS.includes(norm)) {
       state.cases[i].status = 'discarded';
@@ -165,7 +174,7 @@ export function maletaAnswer(state: MaletaParty, player: PartyPlayer, msg: Incom
       state.phase = 'swap';
       const open = closedCases(state).map((x) => x + 1);
       return save([
-        text(`🔁 *${who}* recusou ${label(state, i)} (a maleta ${i + 1} sai do jogo).\nEscolha outra maleta: ${open.join(', ')}. Essa é sua, sem volta. ${PARTY_CONFIG.maleta.seconds}s.`),
+        text(`*${who}* recusou ${label(state, i)}. Escolha outra maleta (${open.join(', ')}): essa é sua, sem volta. ${PARTY_CONFIG.maleta.seconds}s.`),
         schedule(state, PARTY_CONFIG.maleta.seconds, deps.now.getTime(), 'ml'),
       ]);
     }
@@ -183,19 +192,19 @@ export function maletaAnswer(state: MaletaParty, player: PartyPlayer, msg: Incom
     keep(state, i, player.jid, deps);
     const now = state.cases[i];
     const verdict = !before ? '' : ` ${pick(now.rating > before.rating ? MALETA_REACTIONS.better : now.rating < before.rating ? MALETA_REACTIONS.worse : MALETA_REACTIONS.same, deps.rng)}`;
-    return save(advance(state, deps, [board(state, `🧳 *${who}* trocou e abriu a maleta ${i + 1}: ${label(state, i)}. Fica com ela!${verdict}`, i)]));
+    return save(advance(state, deps, [board(state, `🧳 *${who}* trocou: ${label(state, i)}.${verdict}`, i)]));
   }
   // Escolher: abre e espera o ok/trocar (sem outra maleta fechada, fica com ela).
   state.opened = i;
   if (!closedCases(state).length) {
     keep(state, i, player.jid, deps);
-    return save(advance(state, deps, [board(state, `🧳 *${who}* abriu a maleta ${i + 1}: ${label(state, i)}. Era a última: fica com ela!`, i)]));
+    return save(advance(state, deps, [board(state, `🧳 *${who}* abriu a última: ${label(state, i)}. Fica com ela.`, i)]));
   }
   state.phase = 'decide';
   return save([
     board(
       state,
-      `🧳 *${who}* abriu a maleta ${i + 1}: ${label(state, i)}\n${pick(MALETA_REACTIONS.open[state.cases[i].tier], deps.rng)}\nMande *ok* para ficar ou *trocar* para abrir outra (só uma vez). ${MALETA_DECIDE_SECONDS}s.`,
+      `🧳 *${who}* abriu: ${label(state, i)}. ${pick(MALETA_REACTIONS.open[state.cases[i].tier], deps.rng)}\n*ok* fica · *trocar* abre outra (só 1 vez). ${MALETA_DECIDE_SECONDS}s.`,
       i,
     ),
     schedule(state, MALETA_DECIDE_SECONDS, deps.now.getTime(), 'ml'),
@@ -210,13 +219,13 @@ export function maletaTimeout(state: MaletaParty, deps: PartyDeps): Outgoing[] {
   if (state.phase === 'decide' && state.opened !== null) {
     const i = state.opened;
     keep(state, i, jid, deps);
-    return advance(state, deps, [text(`⏱️ Tempo! *${who}* fica com ${label(state, i)}.`)]);
+    return advance(state, deps, [text(`⏱️ Tempo: *${who}* fica com ${label(state, i)}.`)]);
   }
   const open = closedCases(state);
   if (!open.length) return advance(state, deps, []);
   const i = open[Math.floor(deps.rng() * open.length)];
   keep(state, i, jid, deps);
-  return advance(state, deps, [board(state, `⏱️ Tempo! O bot abriu a maleta ${i + 1} por *${who}*: ${label(state, i)}. Fica com ela.`, i)]);
+  return advance(state, deps, [board(state, `⏱️ Tempo: o bot abriu por *${who}*: ${label(state, i)}.`, i)]);
 }
 
 /** Lendas no time (desempate). */

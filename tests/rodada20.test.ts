@@ -126,6 +126,15 @@ test('Guerra: temas, chamadas, clássicos, seleções e narração', () => {
   assert.ok((RESULT_LINES.matchPoint as readonly string[]).some((l) => matchPoint(st, () => 0) === l.replaceAll('{w}', 'Ana')), '2 x 1 faltando 2: match point');
   assert.equal(matchPoint({ ...st, players: [p('Ana', 1), p('Bia', 1)] } as unknown as GuerraParty, () => 0), null);
   assert.ok((RESULT_LINES.ultima as readonly string[]).includes(matchPoint({ ...st, round: 3, players: [p('Ana', 2), p('Bia', 2)] } as unknown as GuerraParty, () => 0)!));
+
+  // Pedido do grupo (29/11): narração e reações sem emoji (a legenda já abre com ⚔️ ou 🧳).
+  const emoji = /\p{Extended_Pictographic}/u;
+  const texts = [
+    ...Object.values(THEME_CALLS), ...(Object.values(RESULT_LINES).flat() as string[]),
+    ...[1, 2, 3].flatMap((k) => [...MALETA_REACTIONS.open[k as 1 | 2 | 3], ...MALETA_REACTIONS.keep[k as 1 | 2 | 3]]),
+    ...MALETA_REACTIONS.better, ...MALETA_REACTIONS.worse, ...MALETA_REACTIONS.same, ...MALETA_REACTIONS.lendaLeft,
+  ];
+  for (const line of texts) assert.ok(!emoji.test(line), `emoji em: ${line}`);
 });
 
 /** Busca de mentira: nacionalidade = a seleção pedida (menos os "Gringo ..."); clube = o pedido. */
@@ -167,9 +176,7 @@ test('Guerra de Seleções: cada um com um país; jogador de outro país gasta t
   assert.match(asText(await say('Ana', 'Gringo Fulano')), /não é da seleção[\s\S]*Tentativa 1\/3[\s\S]*da seleção/);
   assert.equal(asText(await say('Ana', 'Alto')), '[react:✅]');
   const reveal = full(await say('Bia', 'Baixo'));
-  assert.match(reveal, /Rodada 1/);
-  const lines = Object.values(RESULT_LINES).flat() as string[];
-  assert.ok(lines.some((l) => reveal.includes(l.split('{w}')[0].trim())), 'frase da revelação');
+  assert.match(reveal, /Todos jogaram\. Rodada 1 \(/, 'resultado sem troféu no meio da partida');
 
   let last: Outgoing[] = [];
   for (let r = 0; r < 6 && (await store.getActiveMatch(G)); r++) {
@@ -191,7 +198,7 @@ test('Guerra de Clássicos: pares de rivais; liga com poucos clássicos não dei
     assert.match(full(await say('P0', cmd)), /Clássicos/);
     for (let k = 1; k < n; k++) await say(`P${k}`, 'entrar');
     const start = full(await say('P0', 'começar'));
-    assert.match(start, /Guerra de Clássicos\* valendo! Os clássicos foram sorteados[\s\S]*🔥/);
+    assert.match(start, /Guerra de Clássicos\* valendo! Os clássicos foram sorteados:\n• \*/);
     const s = (await store.getActiveMatch(G))!.state as GuerraParty;
     assert.equal(s.players.length, n, `${cmd}: ninguém fica de fora`);
     assert.equal(new Set(Object.values(s.clubs)).size, n, 'clubes diferentes');
