@@ -404,7 +404,7 @@ export function lineupQuiz(state: QuizParty, lines: string[][]): ReactElement {
     txt('QUE TIME É ESSE?', { fontFamily: DISPLAY, fontSize: 84, lineHeight: 1.1, marginTop: 18, marginBottom: 18 }),
     box(
       {
-        flexDirection: 'column', height: pitchH, borderRadius: 26, border: `4px solid ${C.line}`, overflow: 'hidden',
+        flexDirection: 'column', height: pitchH, borderRadius: 26, border: `4px solid ${C.line}`,
         backgroundImage: `linear-gradient(180deg, ${stripes})`,
       },
       ...rows.map((names) =>
@@ -443,13 +443,18 @@ export function partyScore(state: PartyState, title: string, final: boolean): Re
       { flexDirection: 'column', gap: 8, flexGrow: 1 },
       ...ranked.map((p, i) => {
         const lead = i === 0 && p.score > 0;
+        const pct = Math.round((p.score / top) * 100);
+        // Sem overflow 'hidden' na linha: no satori ele vira uma máscara por
+        // elemento e o PNG custava segundos. A barra arredonda os próprios cantos
+        // (14 = raio da linha menos a borda).
         return box(
           {
             alignItems: 'center', height: rowH, padding: '0 20px', borderRadius: 16, gap: 18, position: 'relative',
-            backgroundColor: C.panel, border: `2px solid ${lead ? C.lime : C.panelLine}`, overflow: 'hidden',
+            backgroundColor: C.panel, border: `2px solid ${lead ? C.lime : C.panelLine}`,
           },
           box({
-            position: 'absolute', left: 0, top: 0, height: rowH, width: `${Math.round((p.score / top) * 100)}%`,
+            position: 'absolute', left: 0, top: 0, height: rowH - 4, width: `${pct}%`,
+            borderTopLeftRadius: 14, borderBottomLeftRadius: 14, ...(pct >= 100 ? { borderTopRightRadius: 14, borderBottomRightRadius: 14 } : {}),
             backgroundColor: lead ? 'rgba(200,255,62,0.16)' : 'rgba(255,255,255,0.05)',
           }),
           txt(i + 1, {

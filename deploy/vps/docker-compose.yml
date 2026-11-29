@@ -15,9 +15,11 @@ services:
     # Proxy que roda em container (Caddy/Nginx do Docker): BOT_BIND=172.17.0.1 no .env.
     ports:
       - "${BOT_BIND:-127.0.0.1}:${BOT_PORT:-3010}:3000"
-    # Limites para não disputar máquina com a Evolution e o Cadrius.
-    mem_limit: 768m
-    cpus: 1.0
+    # Limites para não disputar máquina com a Evolution e o Cadrius. Numa VPS só
+    # do bot, BOT_CPUS=2 no .env: as imagens (sharp/libvips) usam os 2 núcleos e
+    # o container não é estrangulado no meio de uma rodada.
+    mem_limit: ${BOT_MEM:-768m}
+    cpus: ${BOT_CPUS:-1.0}
     logging:
       driver: json-file
       options: { max-size: "20m", max-file: "3" }

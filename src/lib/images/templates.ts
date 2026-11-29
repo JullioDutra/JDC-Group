@@ -266,12 +266,12 @@ function pitch(state: MatchState): ReactElement {
     box(
       {
         position: 'relative', width: W - 72, height: pitchH + 8, borderRadius: 26, border: `4px solid ${C.line}`,
-        backgroundImage: `linear-gradient(180deg, ${stripes})`, flexDirection: 'column', overflow: 'hidden',
+        backgroundImage: `linear-gradient(180deg, ${stripes})`, flexDirection: 'column',
       },
       // Marcações
       box({ position: 'absolute', left: 0, top: pitchH / 2 - 2, width: W - 80, height: 4, backgroundColor: C.line }),
       box({ position: 'absolute', left: (W - 80) / 2 - 300, top: -4, width: 600, height: 150, border: `4px solid ${C.line}` }),
-      box({ position: 'absolute', left: (W - 80) / 2 - 300, top: pitchH - 142, width: 600, height: 150, border: `4px solid ${C.line}` }),
+      box({ position: 'absolute', left: (W - 80) / 2 - 300, top: pitchH - 142, width: 600, height: 146, borderTop: `4px solid ${C.line}`, borderLeft: `4px solid ${C.line}`, borderRight: `4px solid ${C.line}` }),
       ...HALF_ROWS.map((slots) => pitchRow(state, 0, slots)),
       box({ height: MID_H }),
       ...[...HALF_ROWS].reverse().map((slots) => pitchRow(state, 1, slots)),
