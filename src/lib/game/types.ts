@@ -710,7 +710,7 @@ export interface LeilaoParty extends PartyBase {
    * time) ou um tema (rodada 21: soma de gols, jogos, jogos ou gols pela
    * seleção, escondidos até o fim). Partidas antigas: overall.
    */
-  mode?: 'overall' | 'votacao' | 'gols' | 'jogos' | 'convocados' | 'gols-selecao';
+  mode?: 'overall' | 'votacao' | 'gols' | 'jogos' | 'convocados' | 'gols-selecao' | 'gigantes' | 'rodados';
   /** Leilão rolando ou votação aberta (só no modo votação). */
   phase?: 'auction' | 'voting';
   /** Lote atual (índice em lots). */
@@ -750,6 +750,8 @@ export interface DuplasParty extends PartyBase {
   /** Dupla que entregou o nome em cada rodada (ponto para as outras), ou null. */
   penalty: Array<number | null>;
   closed: boolean;
+  /** Rodada 22: tema dos segredos (um tema do Impostor ou futebol/geral/tudo). Ausente: futebol. */
+  pack?: string | null;
 }
 
 export type PartyState =

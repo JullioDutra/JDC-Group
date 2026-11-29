@@ -1,7 +1,7 @@
 import { firstName, normalize } from '../game/text';
 import type { DuplasParty, IncomingMessage, Outgoing, PartyPlayer } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, answerMatches, award, freshFirst, normalizeAnswer, pauseBeforeNext, pendingResults, react, schedule, shuffle, text, warnOnce } from './common';
-import { IMPOSTOR_FUTEBOL, getImpostorSecret, impostorPool } from './content/impostor';
+import { IMPOSTOR_FUTEBOL, getImpostorSecret, impostorPool, impostorThemeLabel } from './content/impostor';
 import { givesAway } from './impostor';
 
 /**
@@ -12,8 +12,9 @@ import { givesAway } from './impostor';
  *
  * Na vez da dupla: 1 dica no grupo (até 3 palavras) e 1 palpite do parceiro.
  * Errou, passa para a próxima dupla (que já viu todas as dicas). A dupla que
- * acertar primeiro leva a rodada. Quem falar o nome (ou pedaço dele) dá a
- * rodada às outras duplas. Até 4 dicas por dupla; 5 rodadas.
+ * acertar primeiro leva a rodada. Dica com o nome (ou pedaço dele) dá a
+ * rodada às outras duplas; fora da vez, as mensagens são ignoradas (a
+ * pessoa pode estar falando de outra coisa). Até 4 dicas por dupla; 5 rodadas.
  */
 export const DUPLAS_GUESS_SECONDS = 30;
 export const DUPLAS_MAX_CLUES = 4;
@@ -25,13 +26,19 @@ export const DUPLAS_RULES = [
   'O bot sorteia as duplas (4, 6 ou 8 pessoas). Em cada rodada sai um segredo de futebol: craque, clube, seleção, técnico, estádio...',
   'Em cada dupla, um recebe o segredo no privado e dá as dicas; o outro adivinha. Os papéis trocam a cada rodada.',
   `Na vez da dupla: 1 dica no grupo (até ${DUPLAS_MAX_WORDS} palavras, ${PARTY_CONFIG.duplas.seconds}s) e 1 palpite do parceiro (${DUPLAS_GUESS_SECONDS}s). Errou: passa para a próxima dupla.`,
-  'A dupla que acertar primeiro leva a rodada. Falou o nome do segredo (ou pedaço dele)? A rodada vai para as outras duplas.',
+  'A dupla que acertar primeiro leva a rodada. Dica com o nome do segredo (ou pedaço dele)? A rodada vai para as outras duplas. Fora da vez, as mensagens são ignoradas.',
   `Até ${DUPLAS_MAX_CLUES} dicas por dupla. ${PARTY_CONFIG.duplas.rounds} rodadas: vence a dupla que levar mais.`,
+  'Tema: *abrir duplas geral* (filmes, lugares, artistas...), *abrir duplas tudo* ou qualquer tema do Impostor (*abrir duplas filmes*, *capitais*, *craque brasileiro*...). Sem tema: futebol.',
 ];
 
-export function newDuplas(): Pick<DuplasParty, 'game' | 'teams' | 'round' | 'totalRounds' | 'secrets' | 'turn' | 'phase' | 'clues' | 'winners' | 'penalty' | 'closed'> {
-  return { game: 'duplas', teams: [], round: -1, totalRounds: PARTY_CONFIG.duplas.rounds!, secrets: [], turn: 0, phase: 'clue', clues: [], winners: [], penalty: [], closed: false };
+export function newDuplas(
+  pack: string | null = null,
+): Pick<DuplasParty, 'game' | 'teams' | 'round' | 'totalRounds' | 'secrets' | 'turn' | 'phase' | 'clues' | 'winners' | 'penalty' | 'closed' | 'pack'> {
+  return { game: 'duplas', teams: [], round: -1, totalRounds: PARTY_CONFIG.duplas.rounds!, secrets: [], turn: 0, phase: 'clue', clues: [], winners: [], penalty: [], closed: false, pack };
 }
+
+/** Tema da partida para mostrar ("futebol (misturado)", "filme"...). */
+export const duplasPackLabel = (state: Pick<DuplasParty, 'pack'>) => impostorThemeLabel(state.pack ?? IMPOSTOR_FUTEBOL) ?? 'futebol';
 
 const nameOf = (state: DuplasParty, jid: string | undefined) => firstName(state.players.find((p) => p.jid === jid)?.name ?? '?');
 /** Quem dá a dica (recebe o segredo) e quem adivinha, na rodada atual. */
@@ -67,14 +74,17 @@ export function startDuplas(state: DuplasParty, deps: PartyDeps): Outgoing[] {
   }
   const order = shuffle(state.players.map((p) => p.jid), deps.rng);
   state.teams = Array.from({ length: n / 2 }, (_, i) => [order[2 * i], order[2 * i + 1]]);
-  state.secrets = freshFirst(impostorPool(IMPOSTOR_FUTEBOL).map((s) => s.id), deps.rng, deps.seen).slice(0, state.totalRounds);
+  state.secrets = freshFirst(impostorPool(state.pack ?? IMPOSTOR_FUTEBOL).map((s) => s.id), deps.rng, deps.seen).slice(0, state.totalRounds);
   state.totalRounds = state.secrets.length;
   state.winners = [];
   state.penalty = [];
   state.status = 'PLAYING';
   state.round = -1;
   const list = state.teams.map((_, t) => `• *Dupla ${t + 1}*: ${teamLabel(state, t)}`).join('\n');
-  return [board(state, 'sorteio', `👥 *Duplas* valendo! As duplas sorteadas:\n${list}\n\n${state.totalRounds} rodadas: em cada uma, um da dupla dá a dica e o outro adivinha.`), ...openDuplasRound(state, deps)];
+  return [
+    board(state, 'sorteio', `👥 *Duplas* valendo! Tema: *${duplasPackLabel(state)}*. As duplas sorteadas:\n${list}\n\n${state.totalRounds} rodadas: em cada uma, um da dupla dá a dica e o outro adivinha.`),
+    ...openDuplasRound(state, deps),
+  ];
 }
 
 /** Prompt da vez: dica (de quem sabe o segredo) ou palpite (do parceiro). */
@@ -120,16 +130,16 @@ export function duplasAnswer(state: DuplasParty, player: PartyPlayer, msg: Incom
   if (['carta', 'segredo', 'meu segredo', 'minha carta'].includes(normalize(raw))) {
     return isGiver ? save([react(msg, '📩'), { type: 'dm', to: player.jid, name: nameOf(state, player.jid), text: duplasCard(state, player.jid)! }]) : [];
   }
-  const guessingNow = team === state.turn && state.phase === 'guess' && !isGiver;
-  // Falou o nome fora da vez de palpitar (quem dá a dica, ou alguém de outra dupla): a rodada vai para as outras duplas.
-  if (!guessingNow && mentionsSecret(state.secrets[state.round], raw)) {
-    const lead = isGiver ? `🚫 *${nameOf(state, player.jid)}* falou o segredo!` : `🚫 *${nameOf(state, player.jid)}* falou o nome fora da vez!`;
-    return save(closeDuplasRound(state, deps, state.teams.map((_, t) => t).filter((t) => t !== team), team, lead));
-  }
+  // Fora da vez (conversa, palpite de outra dupla, o nome dito por quem não está jogando agora): ignora.
+  // Só vale a dica de quem está na vez e o palpite do parceiro dele.
   if (team !== state.turn) return [];
   if (state.phase === 'clue') {
     if (!isGiver) return [];
     if (wordCount(raw) > DUPLAS_MAX_WORDS) return warnOnce(state, player.jid, `*${nameOf(state, player.jid)}*, a dica tem até ${DUPLAS_MAX_WORDS} palavras. Mande de novo.`, save);
+    // A dica com o nome (ou pedaço dele): a rodada vai para as outras duplas.
+    if (mentionsSecret(state.secrets[state.round], raw)) {
+      return save(closeDuplasRound(state, deps, state.teams.map((_, t) => t).filter((t) => t !== team), team, `🚫 A dica de *${nameOf(state, player.jid)}* tinha o segredo!`));
+    }
     state.clues.push({ team, text: raw.slice(0, 40), guess: null });
     state.phase = 'guess';
     player.missed = 0;

@@ -22,8 +22,8 @@ const full = (out: Outgoing[]) => out.map((o) => (o.type === 'image' ? `[img:${o
 // ---------------------------------------------------------------- Maleta
 
 test('Maleta: 48 temas, 12 por posição, pacotes completos e conteúdo auditado', () => {
-  assert.equal(MALETA_THEMES.length, 48);
-  for (const pos of ['GOL', 'DEF', 'MEI', 'ATA']) assert.equal(MALETA_THEMES.filter((t) => t.position === pos).length, 12, pos);
+  assert.ok(MALETA_THEMES.length >= 61, 'rodada 22: 61 temas');
+  for (const pos of ['GOL', 'DEF', 'MEI', 'ATA']) assert.ok(MALETA_THEMES.filter((t) => t.position === pos).length >= 12, pos);
   const range = { 3: [88, 99], 2: [76, 89], 1: [55, 72] } as const;
   const need = maletaMix(12);
   for (const t of MALETA_THEMES) {

@@ -19,6 +19,8 @@ const ONE_WAY: Array<[string, string]> = [
   ['fiorentina', 'juventus'], ['bologna', 'fiorentina'], ['cruz-azul', 'club-america'], ['pumas', 'club-america'], ['leeds', 'manchester-united'],
   ['chelsea', 'tottenham'], ['psv', 'ajax'], ['besiktas', 'galatasaray'], ['trabzonspor', 'fenerbahce'], ['zenit', 'spartak'],
   ['america-mg', 'atletico-mg'], ['parana', 'coritiba'], ['atletico-go', 'goias'],
+  // Rodada 22: dérbis de Londres e da costa atlântica francesa.
+  ['west-ham', 'tottenham'], ['fulham', 'chelsea'], ['bordeaux', 'nantes'],
 ];
 
 export const RIVALS: Record<string, string> = (() => {

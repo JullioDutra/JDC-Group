@@ -2446,7 +2446,75 @@ A rodada 19 ainda não foi publicada na VPS. As duas rodadas sobem juntas.
 | Perguntas | 100 pares | 102 pares (62 de futebol, 40 gerais) |
 | Carreira Invertida | Clubes trocados pelos rivais, "?" sem rival, mínimo de 3 trocados e 60% | Feito. 149 clubes com rival: primeiro clássico da Guerra + 22 pares e 13 rivais de um só sentido. Revelação com a carreira de verdade |
 | Leilão com temas | Artilheiros, mais jogos, convocados, gols pela seleção | Feito. Craque sem o número não entra no leilão do tema. O resultado mostra a soma (ex.: "312 gols"). Modo desconhecido: o bot lista os modos |
-| Duplas | Sorteio, dicador no privado, dica de até 3 palavras, 1 palpite, 4 dicas por dupla, 5 rodadas | Feito. Os papéis trocam a cada rodada e a dupla que começa também. **Ajuste:** falar o nome fora da sua vez de palpitar (o dicador, ou alguém de outra dupla gritando a resposta) dá a rodada às outras duplas. Mesa ímpar: o bot pede mais uma pessoa ou que alguém saia |
+| Duplas | Sorteio, dicador no privado, dica de até 3 palavras, 1 palpite, 4 dicas por dupla, 5 rodadas | Feito. Os papéis trocam a cada rodada e a dupla que começa também. Só a dica conta: dica com o nome dá a rodada às outras duplas; fora da vez, toda mensagem é ignorada (ajuste de 29/11, ver 42.1). Mesa ímpar: o bot pede mais uma pessoa ou que alguém saia |
 | Imagens | Sorteio, rodada e resultado das Duplas | Feito (sorteio, rodada com as dicas, resultado e final). Respostas do Impostor da Pergunta na imagem da mesa. Leilão com o tema no subtítulo |
 | Ajuda e novidades | — | Ajuda com Duplas e as variantes (27 jogos cabem na imagem); entrada `2026-11-29c` |
 | Testes | — | `tests/rodada21.test.ts`: 5 testes, com partida completa do Leilão por tema, do Impostor da Pergunta e das Duplas |
+
+## 42. Rodada 22: o máximo de conteúdo antes de subir (29/11)
+
+> Pedidos:
+> - "Tem que tomar cuidado na decisão 2, porque a pessoa pode estar falando de outra coisa, então só ignorar as mensagens."
+> - "Agora faça um planejamento e adicione o máximo de conteúdo possível para subir a atualização."
+
+As rodadas 20, 21 e 22 sobem juntas na VPS.
+
+### 42.1 Correção nas Duplas
+
+- Fora da vez, toda mensagem é ignorada, inclusive o nome do segredo dito por quem não está jogando agora.
+- Só a dica do dicador, na vez dele, é conferida: dica com o nome dá a rodada às outras duplas.
+
+### 42.2 Inventário
+
+| Jogo | Hoje |
+| --- | --- |
+| Impostor da Pergunta | 102 pares (62 de futebol, 40 gerais) |
+| Duplas | Só segredos de futebol (635), sem escolher tema |
+| Leilão | 4 temas (artilheiros, mais jogos, convocados, gols pela seleção) |
+| Carreira Invertida | 149 clubes com rival |
+| Jogo da Maleta | 48 temas, 1.418 nomes |
+
+### 42.3 Metas
+
+1. **Impostor da Pergunta: de 102 para 250 pares.**
+   - Futebol: de 62 para 150, com perguntas de opinião e de memória afetiva (time, ídolo, jogo, estádio, camisa, apelido...).
+   - Gerais: de 40 para 100 (comida, viagem, filme, série, música, rotina, infância...).
+   - Mesmo critério: as duas perguntas do par pedem o mesmo tipo de resposta, e nenhuma depende de dado de 2026.
+2. **Duplas com tema:**
+   - *abrir duplas geral* usa os 1.727 segredos gerais do Impostor; *abrir duplas tudo* mistura tudo (2.362);
+   - qualquer tema do Impostor vale (*abrir duplas filmes*, *capitais*, *craque brasileiro*, *seleção*...), mais de 50 temas, todos com as palavras proibidas já conferidas.
+3. **Leilão: mais 2 temas com dado da ficha (Wikidata), que todo craque tem:**
+   - *abrir leilão gigantes*: soma das alturas;
+   - *abrir leilão rodados*: soma dos clubes na carreira.
+4. **Carreira Invertida:** mais rivais para clubes que ainda não têm (West Ham → Tottenham, Fulham → Chelsea, Bordeaux → Nantes).
+5. **Jogo da Maleta: de 48 para 61 temas** (todos no pacote *gringa*), cerca de 260 nomes a mais:
+   - **Goleiros:** argentinos; alemães e holandeses; espanhóis, franceses e portugueses.
+   - **Defensores:** franceses; espanhóis e portugueses.
+   - **Meias:** argentinos; franceses; ingleses; espanhóis e portugueses.
+   - **Atacantes:** argentinos; franceses; ingleses; alemães e holandeses.
+   - Mesmo critério de exclusão da seção 40.4: Kluivert, Gascoigne e afins ficam de fora.
+
+### 42.4 Fontes
+
+- **Perguntas e pares:** opinião, sem dado.
+- **Duplas:** os segredos do Impostor, já auditados nas rodadas 7 e 8.
+- **Leilão:** altura e clubes da ficha do Wikidata.
+- **Maleta:** nacionalidade e posição de jogadores conhecidos. A faixa e a nota são critério do jogo.
+
+### 42.5 O que fica de fora
+
+- **Leilão por assistências, títulos ou Copas:** o número existe para poucos craques da base.
+- **Temas da Maleta de um clube só:** pelo mesmo motivo da seção 40.5.
+
+### 42.6 Planejado x entregue
+
+| Item | Planejado | Entregue |
+| --- | --- | --- |
+| Correção nas Duplas | Ignorar mensagens fora da vez | Feito. Fora da vez, nada vale (nem o nome). Só a dica do dicador, na vez dele, é conferida. Teste cobre o dicador e o parceiro de outra dupla falando o nome |
+| Impostor da Pergunta | 250 pares | 250 pares (150 de futebol, 100 gerais), sem pergunta repetida |
+| Duplas com tema | Geral, tudo e qualquer tema do Impostor | Feito (*abrir duplas geral*, *tudo*, *filmes*, *capitais*, *craque brasileiro*...). Tema desconhecido: o bot lista os temas |
+| Leilão | + gigantes e rodados | Feito (8 modos no total) |
+| Carreira Invertida | + 3 rivais | Feito (West Ham, Fulham, Bordeaux) |
+| Jogo da Maleta | 61 temas | 61 temas e 1.744 nomes. Um título encurtado para caber: "Goleiros ibéricos e franceses" (Espanha, Portugal e França na linha de apoio) |
+| Novidades | — | A entrada `2026-11-29c` (rodada 21, ainda não publicada) ganhou o item "Muito mais conteúdo" e os temas novos do Leilão |
+| Testes | — | `tests/rodada22.test.ts` (2 testes) e ajustes nos das rodadas 20 e 21 |

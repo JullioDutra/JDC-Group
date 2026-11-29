@@ -69,6 +69,7 @@ import { cravadaChoice, cravadaThemesImage } from './content/cravada';
 import { newCravada } from './cravada';
 import { guerraTitle, newGuerra } from './guerra';
 import { CARREIRA_INVERTIDA_RULES, carreiraTitle, newCarreira } from './carreira';
+import { duplasPackLabel, newDuplas } from './duplas';
 import { PACK_LABEL, maletaPackOf } from './content/maletas';
 import { newMaleta } from './maleta';
 import { ONE_X_ONE, freshFirst, freshPick } from './common';
@@ -133,7 +134,8 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (/^(abrir|jogar) (o |a )?(rostos? borrados?|fotos? borradas?|caras? borradas?)$/.test(norm)) return { game: 'rosto', rest: '' };
   const gc = norm.match(/^(abrir|jogar) (a )?guerra( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
   if (gc) return { game: 'guerra', rest: gc[4] ?? '' };
-  if (/^(abrir|jogar) (o |as )?(jogo (das|de) )?duplas$/.test(norm)) return { game: 'duplas', rest: '' };
+  const dp = norm.match(/^(abrir|jogar) (o |as )?(jogo (das|de) )?duplas(?: (?:de |do |da |dos |das )?(.+))?$/);
+  if (dp) return { game: 'duplas', rest: dp[5] ?? '' };
   const ml = norm.match(/^(abrir|jogar) (o )?(jogo da maleta|jogo das maletas|maleta|maletas)(?: (.+))?$/);
   if (ml) return { game: 'maleta', rest: ml[4] ?? '' };
   const cv = norm.match(/^(abrir|jogar) (a |o )?(cravada|crava|posicao|qual a posicao|ranking cego)(?: (.+))?$/);
@@ -260,6 +262,12 @@ export async function createParty(
       if (rest && !league) return [text(`Não conheço a liga "${rest}". Ligas: brasileirão, premier, la liga, italiano, alemão, francês, argentino.`)];
       state = { ...base('guerra', host, nowMs), ...newGuerra(league ?? null, 'club', classico) } as PartyState;
     }
+  } else if (start.game === 'duplas') {
+    // "abrir duplas filmes", "geral", "tudo": os temas do Impostor (rodada 22). Sem tema: futebol.
+    const rest = start.rest.trim();
+    const pack = rest ? findImpostorTheme(rest) : undefined;
+    if (rest && !pack) return [text(impostorThemesText(`Não achei o tema "${rest}". As Duplas usam os temas do Impostor: *abrir duplas* + tema.`))];
+    state = { ...base('duplas', host, nowMs), ...newDuplas(pack ?? null) } as PartyState;
   } else if (start.game === 'carreira') {
     // "abrir carreira invertida": os clubes viram os rivais (rodada 21).
     state = { ...base('carreira', host, nowMs), ...newCarreira(start.rest === 'invertida') } as PartyState;
@@ -366,7 +374,10 @@ function lobbyCaption(state: PartyState): string {
       );
     }
   } else if (state.game === 'duplas') {
-    lines.push(`Número par: 4, 6 ou 8 pessoas. No começar, o bot sorteia as duplas. ${state.host.name}, mande *começar* quando todos entrarem.`);
+    lines.push(
+      state.pack ? `Tema: *${duplasPackLabel(state)}*.` : 'Tema: futebol. Outros: *abrir duplas geral*, *tudo* ou um tema do Impostor (*filmes*, *capitais*...).',
+      `Número par: 4, 6 ou 8 pessoas. No começar, o bot sorteia as duplas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
   } else if (state.game === 'maleta') {
     lines.push(
       state.pack ? `Pacote: *${PACK_LABEL[state.pack]}*.` : 'Temas misturados. Pacotes: *abrir maleta brasil* ou *abrir maleta gringa*.',

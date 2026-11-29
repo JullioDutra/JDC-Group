@@ -26,6 +26,7 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    // Rodadas 21 e 22 sobem juntas: uma entrada só.
     id: '2026-11-29c',
     date: '29/11',
     items: [
@@ -33,7 +34,8 @@ export const NEWS: News[] = [
       { head: 'Impostor da Pergunta', lines: ['Mande: abrir impostor pergunta. O impostor', 'recebe outra pergunta e nem sabe.'] },
       { head: 'Responda no privado', lines: ['No Impostor da Pergunta, a resposta vai no', 'privado do bot; aparecem todas juntas.'] },
       { head: 'Carreira Invertida', lines: ['Mande: abrir carreira invertida. Os clubes', 'viram os rivais: Flamengo vira Fluminense.'] },
-      { head: 'Leilão com temas', lines: ['abrir leilão artilheiros, mais jogos,', 'convocados ou gols pela seleção.'] },
+      { head: 'Leilão com temas', lines: ['abrir leilão artilheiros, mais jogos,', 'convocados, gols pela seleção, gigantes...'] },
+      { head: 'Muito mais conteúdo', lines: ['250 perguntas no Impostor da Pergunta, 61', 'temas na Maleta e Duplas com tema (filmes...).'] },
     ],
   },
   {

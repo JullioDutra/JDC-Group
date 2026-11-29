@@ -364,6 +364,86 @@ export const MALETA_THEMES: MaletaTheme[] = [
     'Nwankwo Kanu:86, Emmanuel Adebayor:82, Pierre-Emerick Aubameyang:87, Victor Osimhen:86, Riyad Mahrez:87, Javier Hernández:84, Carlos Vela:83, Raúl Jiménez:80, Clint Dempsey:82, Christian Pulisic:84, Dwight Yorke:85, Frédéric Kanouté:84, Asamoah Gyan:81, Obafemi Martins:80, Benni McCarthy:80, Shinji Okazaki:80, Kaoru Mitoma:80, Hirving Lozano:80, Patrick Mboma:82, Rashidi Yekini:82, Kalusha Bwalya:82, Mark Viduka:83, Harry Kewell:82, Cuauhtémoc Blanco:86',
     'Freddy Adu:58, Jozy Altidore:68, Marouane Chamakh:64, Park Chu-young:60, Ryo Miyaichi:58, Ali Dia:55',
   ),
+
+  // ======================= Rodada 22: 13 temas gringos =======================
+  theme(
+    'gol-argentinos', 'GOL', 'mundo', 'Goleiros argentinos', '',
+    'Ubaldo Fillol:92, Emiliano Martínez:92, Sergio Goycochea:89, Amadeo Carrizo:90, Nery Pumpido:88',
+    'Roberto Abbondanzieri:84, Sergio Romero:81, Franco Armani:83, Agustín Rossi:82, Esteban Andrada:79, Gerónimo Rulli:80, Hugo Gatti:86, Óscar Ustari:76, Juan Pablo Carrizo:77, Germán Burgos:80, Pablo Cavallero:78',
+    'Willy Caballero:68, Mariano Andújar:66, Agustín Orión:70, Gastón Sessa:64',
+  ),
+  theme(
+    'gol-alemaes-holandeses', 'GOL', 'mundo', 'Goleiros alemães e holandeses', '',
+    'Manuel Neuer:96, Oliver Kahn:93, Sepp Maier:92, Edwin van der Sar:92, Toni Schumacher:88, Marc-André ter Stegen:89',
+    'Jens Lehmann:85, Bodo Illgner:83, Andreas Köpke:83, René Adler:80, Bernd Leno:80, Kevin Trapp:79, Maarten Stekelenburg:81, Jasper Cillessen:80, Tim Krul:79, Hans van Breukelen:85, Jan Jongbloed:80, Bart Verbruggen:77',
+    'Loris Karius:62, Ron-Robert Zieler:66, Tim Wiese:64, Michel Vorm:70, Sander Westerveld:68',
+  ),
+  theme(
+    'gol-iberia-franca', 'GOL', 'mundo', 'Goleiros ibéricos e franceses', 'Espanha, Portugal e França',
+    'Iker Casillas:95, Andoni Zubizarreta:90, Fabien Barthez:89, Hugo Lloris:88, Víctor Valdés:88, José Ángel Iribar:89, Vítor Baía:89',
+    'Pepe Reina:83, Santiago Cañizares:85, David de Gea:86, Unai Simón:84, Rui Patrício:83, Ricardo:80, Mike Maignan:87, Diogo Costa:82, Bernard Lama:80, Grégory Coupet:81, Steve Mandanda:80, David Raya:83',
+    'Kepa Arrizabalaga:70, José Manuel Pinto:70, Antonio Adán:70, Kiko Casilla:66, Alphonse Areola:72',
+  ),
+  theme(
+    'def-franceses', 'DEF', 'mundo', 'Defensores franceses', '',
+    'Lilian Thuram:92, Marcel Desailly:91, Laurent Blanc:90, Bixente Lizarazu:89, Raphaël Varane:88, Marius Trésor:88',
+    'William Gallas:84, Patrice Evra:85, Willy Sagnol:82, Eric Abidal:83, Laurent Koscielny:82, Benjamin Pavard:82, Jules Koundé:85, William Saliba:86, Dayot Upamecano:82, Theo Hernández:85, Lucas Digne:79, Presnel Kimpembe:80, Bacary Sagna:80, Frank Leboeuf:81',
+    'Mathieu Debuchy:68, Jean-Alain Boumsong:62, Pascal Chimbonda:66, Eliaquim Mangala:64, Jérémy Mathieu:70',
+  ),
+  theme(
+    'def-iberia', 'DEF', 'mundo', 'Defensores espanhóis e portugueses', '',
+    'Sergio Ramos:94, Carles Puyol:91, Fernando Hierro:91, Gerard Piqué:89, Pepe:88, Ricardo Carvalho:89, Rúben Dias:88, Jordi Alba:88, Dani Carvajal:88',
+    'Fernando Couto:84, Paulo Ferreira:81, João Cancelo:86, Nuno Mendes:84, Bruno Alves:80, Raphaël Guerreiro:80, César Azpilicueta:85, Aymeric Laporte:83, Carlos Marchena:80, Joan Capdevila:80, Michel Salgado:82, Juanfran:82, Iván Helguera:82, José Fonte:78, Pau Torres:80',
+    'Alberto Moreno:64, José Enrique:66, Jesús Vallejo:64, Álvaro Odriozola:66, Eliseu:70',
+  ),
+  theme(
+    'mei-argentinos', 'MEI', 'mundo', 'Meias argentinos', '',
+    'Diego Maradona:99, Juan Román Riquelme:93, Fernando Redondo:91, Juan Sebastián Verón:89, Ángel Di María:89, Javier Mascherano:88',
+    'Pablo Aimar:87, Ariel Ortega:87, Esteban Cambiasso:86, Andrés D\'Alessandro:85, Éver Banega:83, Giovani Lo Celso:82, Alexis Mac Allister:86, Rodrigo De Paul:84, Enzo Fernández:85, Leandro Paredes:80, Walter Montillo:80, Darío Conca:84, Diego Simeone:86, Marcelo Gallardo:84',
+    'Federico Mancuello:66, Fernando Belluschi:70, Ezequiel Barco:66, Lucas Romero:66',
+  ),
+  theme(
+    'mei-franceses', 'MEI', 'mundo', 'Meias franceses', '',
+    'Zinedine Zidane:98, Michel Platini:95, Patrick Vieira:91, N\'Golo Kanté:89, Claude Makélélé:89, Didier Deschamps:88, Jean Tigana:88',
+    'Paul Pogba:87, Emmanuel Petit:84, Robert Pires:86, Samir Nasri:83, Blaise Matuidi:83, Adrien Rabiot:82, Aurélien Tchouaméni:84, Eduardo Camavinga:84, Yoann Gourcuff:78, Mathieu Valbuena:79, Alain Giresse:87, Youri Djorkaeff:86, Lassana Diarra:80, Moussa Sissoko:78',
+    'Tiémoué Bakayoko:66, Abou Diaby:68, Yann M\'Vila:66, Morgan Schneiderlin:70',
+  ),
+  theme(
+    'mei-ingleses', 'MEI', 'mundo', 'Meias ingleses', '',
+    'Steven Gerrard:92, Frank Lampard:92, Paul Scholes:90, Bobby Charlton:95, David Beckham:89, Jude Bellingham:89, Bryan Robson:88',
+    'Michael Carrick:84, Declan Rice:86, Jordan Henderson:82, Phil Foden:86, Mason Mount:80, Jack Wilshere:78, Jack Grealish:81, Glenn Hoddle:86, Gareth Barry:79, Owen Hargreaves:80, Joe Cole:82, Kalvin Phillips:76, Cole Palmer:84',
+    'Tom Cleverley:66, Jack Rodwell:62, Danny Drinkwater:64, Ravel Morrison:60, Kieran Richardson:66, Jermaine Jenas:70',
+  ),
+  theme(
+    'mei-iberia', 'MEI', 'mundo', 'Meias espanhóis e portugueses', '',
+    'Xavi:95, Andrés Iniesta:96, Rui Costa:90, Xabi Alonso:89, Sergio Busquets:90, Deco:89, David Silva:90, Rodri:90, Bruno Fernandes:88, Bernardo Silva:88',
+    'Cesc Fàbregas:87, Pedri:87, Gavi:84, Koke:84, Santi Cazorla:85, João Moutinho:84, Vitinha:85, Maniche:82, Tiago Mendes:80, Thiago Alcântara:86, Isco:84, Marcos Senna:82, Guti:85',
+    'André Gomes:66, Denis Suárez:66, Bebé:55, Miguel Veloso:70, Renato Sanches:72',
+  ),
+  theme(
+    'ata-argentinos', 'ATA', 'mundo', 'Atacantes argentinos', '',
+    'Lionel Messi:99, Alfredo Di Stéfano:98, Gabriel Batistuta:94, Mario Kempes:92, Sergio Agüero:92, Hernán Crespo:89, Carlos Tevez:88',
+    'Gonzalo Higuaín:87, Lautaro Martínez:88, Julián Álvarez:87, Diego Milito:86, Martín Palermo:85, Claudio Caniggia:86, Javier Saviola:84, Paulo Dybala:86, Ezequiel Lavezzi:82, Germán Cano:80, Darío Benedetto:79, Hernán Barcos:76, Rodrigo Palacio:80, Ramón Díaz:84',
+    'Pablo Mouche:62, Brian Fernández:61, Facundo Ferreyra:64, Mauro Zárate:68, Mauro Boselli:70',
+  ),
+  theme(
+    'ata-franceses', 'ATA', 'mundo', 'Atacantes franceses', '',
+    'Thierry Henry:95, Kylian Mbappé:94, Karim Benzema:92, Just Fontaine:90, Jean-Pierre Papin:89, Antoine Griezmann:89, David Trezeguet:88',
+    'Olivier Giroud:84, Franck Ribéry:88, Nicolas Anelka:84, Louis Saha:80, Sylvain Wiltord:81, Djibril Cissé:78, Ousmane Dembélé:86, Alexandre Lacazette:81, Kingsley Coman:83, Marcus Thuram:82, Randal Kolo Muani:80, André-Pierre Gignac:80, Kevin Gameiro:79',
+    'Jérémy Ménez:66, Hatem Ben Arfa:72, Florian Thauvin:70, Florian Sinama-Pongolle:64',
+  ),
+  theme(
+    'ata-ingleses', 'ATA', 'mundo', 'Atacantes ingleses', '',
+    'Alan Shearer:92, Gary Lineker:90, Wayne Rooney:91, Michael Owen:89, Harry Kane:91, Jimmy Greaves:90, Geoff Hurst:88, Kevin Keegan:89',
+    'Robbie Fowler:86, Teddy Sheringham:84, Ian Wright:85, Jermain Defoe:82, Peter Crouch:79, Jamie Vardy:84, Raheem Sterling:85, Marcus Rashford:82, Bukayo Saka:86, Andy Cole:85, Les Ferdinand:82, Darren Bent:78',
+    'Andy Carroll:66, Emile Heskey:67, Francis Jeffers:62, Michael Ricketts:60, Jay Bothroyd:62, David Nugent:64',
+  ),
+  theme(
+    'ata-alemaes-holandeses', 'ATA', 'mundo', 'Atacantes alemães e holandeses', '',
+    'Gerd Müller:96, Marco van Basten:96, Dennis Bergkamp:92, Jürgen Klinsmann:90, Miroslav Klose:90, Karl-Heinz Rummenigge:91, Rudi Völler:88, Ruud van Nistelrooy:90, Robin van Persie:89, Arjen Robben:91, Uwe Seeler:88',
+    'Thomas Müller:87, Lukas Podolski:82, Mario Gómez:82, Klaas-Jan Huntelaar:83, Dirk Kuyt:82, Memphis Depay:82, Cody Gakpo:82, Kevin Kurányi:78, Oliver Bierhoff:82, Marc Overmars:85, Rob Rensenbrink:86',
+    'Ricky van Wolfswinkel:60, Vincent Janssen:64, Pierre-Michel Lasogga:64, Patrick Helmes:68',
+  ),
 ];
 
 export function getMaletaTheme(id: string): MaletaTheme | undefined {

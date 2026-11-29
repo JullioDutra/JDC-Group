@@ -72,7 +72,7 @@ test('Leilão: temas (artilheiros, mais jogos, convocados, gols pela seleção) 
     out = full(await handleTick('lt@g.us', null, deps, true));
   }
   assert.match(out, /montou o melhor time: \d+ gols[\s\S]*abrir leilão artilheiros/);
-  assert.equal(Object.keys(LEILAO_THEMES).length, 4);
+  assert.equal(Object.keys(LEILAO_THEMES).length, 6, 'rodada 22: + gigantes e rodados');
 });
 
 // ---------------------------------------------------------------- Carreira Invertida
@@ -229,8 +229,13 @@ test('Duplas: sorteio, segredo no privado do dicador, dica, palpite, nome falado
   const secret2 = getImpostorSecret(s.secrets[1])!;
   assert.ok(mentionsSecret(s.secrets[1], `é o ${secret2.name}`));
   const giver = s.turn;
+  // Fora da vez, nada vale (nem o nome): a pessoa pode estar falando de outra coisa.
+  const other = (giver + 1) % 2;
+  assert.equal(asText(await say(who(giverOf(s, other)), `é o ${secret2.name}`)), '', 'dicador fora da vez: ignorado');
+  assert.equal(asText(await say(who(guesserOf(s, other)), secret2.name)), '', 'palpite fora da vez: ignorado');
+  assert.equal((await state()).closed, false);
   const pen = full(await say(who(giverOf(s, giver)), `é o ${secret2.name}`));
-  assert.match(pen, /falou o segredo![\s\S]*Ponto para a \*dupla/);
+  assert.match(pen, /A dica de \*\w+\* tinha o segredo![\s\S]*Ponto para a \*dupla/);
   s = await state();
   assert.deepEqual(s.winners[1], [(giver + 1) % 2]);
   assert.equal(s.penalty[1], giver);

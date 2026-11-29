@@ -8,6 +8,7 @@ import { ONE_X_ONE } from '../party/common';
 import { impostorThemeLabel } from '../party/content/impostor';
 import { PACK_LABEL } from '../party/content/maletas';
 import { guerraTitle } from '../party/guerra';
+import { duplasPackLabel } from '../party/duplas';
 import { carreiraTitle } from '../party/carreira';
 import { LEILAO_THEMES } from '../party/leilao';
 import { BODY, C, DISPLAY, H, W, box, brand, fit, pill, stage, txt } from './theme';
@@ -167,6 +168,8 @@ export function partyLobby(state: PartyState): ReactElement {
         ? `4 a 10 pessoas · resposta no privado · perguntas de ${state.theme === 'geral' ? 'temas gerais' : state.theme === 'tudo' ? 'futebol e gerais' : 'futebol'}`
         : state.game === 'impostor'
         ? `${impSub}${state.theme ? ` · tema: ${impostorThemeLabel(state.theme)}` : ''}`
+        : state.game === 'duplas' && state.pack
+        ? `${info.subtitle} · tema: ${duplasPackLabel(state)}`
         : state.game === 'maleta' && state.pack
         ? `${info.subtitle} · ${PACK_LABEL[state.pack]}`
         : state.game === 'guerra' && state.scope === 'nation'

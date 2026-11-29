@@ -32,12 +32,19 @@ const TEAM_SHAPE = '1 GOL, 2 DEF, 2 MEI e 1 ATA';
 export type LeilaoMode = NonNullable<LeilaoParty['mode']>;
 
 /** Temas do leilão (rodada 21): vence a maior soma do número, escondido até o fim. */
-export const LEILAO_THEMES: Record<'gols' | 'jogos' | 'convocados' | 'gols-selecao', { metric: StatKey; label: string; unit: string; command: string }> = {
+type LeilaoTheme = { metric?: StatKey; read?: (r: PlayerRecord) => number | null; label: string; unit: string; command: string };
+export const LEILAO_THEMES: Record<'gols' | 'jogos' | 'convocados' | 'gols-selecao' | 'gigantes' | 'rodados', LeilaoTheme> = {
   gols: { metric: 'careerGoals', label: 'Artilheiros', unit: 'gols', command: 'abrir leilão artilheiros' },
   jogos: { metric: 'careerApps', label: 'Mais jogos', unit: 'jogos', command: 'abrir leilão mais jogos' },
   convocados: { metric: 'intlCaps', label: 'Convocados', unit: 'jogos pela seleção', command: 'abrir leilão convocados' },
   'gols-selecao': { metric: 'intlGoals', label: 'Gols pela seleção', unit: 'gols pela seleção', command: 'abrir leilão gols pela seleção' },
+  // Rodada 22: dado da ficha (Wikidata) que todo craque tem.
+  gigantes: { read: (r) => (r.heightCm && r.heightCm >= 150 && r.heightCm <= 215 ? r.heightCm : null), label: 'Gigantes', unit: 'cm', command: 'abrir leilão gigantes' },
+  rodados: { read: (r) => careerPath(r).length || null, label: 'Rodados', unit: 'clubes', command: 'abrir leilão rodados' },
 };
+
+/** O número do craque no tema da partida (ou null: não entra no leilão do tema). */
+export const leilaoValueFor = (theme: LeilaoTheme, r: PlayerRecord): number | null => (theme.read ? theme.read(r) : leilaoThemeValue(r, theme.metric!));
 export const isThemeMode = (mode: LeilaoMode): mode is keyof typeof LEILAO_THEMES => mode in LEILAO_THEMES;
 
 /** O número do craque no tema: o da ficha (Wikipédia/Wikidata) ou a soma por clube; sem número, não entra. */
@@ -52,7 +59,7 @@ export const LEILAO_RULES = [
   `O bot leiloa um craque por vez (${PARTY_CONFIG.leilao.seconds}s). Para dar lance, mande só o número: *15*. Tem que cobrir o lance anterior.`,
   'Posição completa (ex.: já tem 2 defensores)? Não pode dar lance em outro dela.',
   'Modo *overall*: cada craque tem um overall (70 a 99) escondido; vence a maior soma. Modo *votação*: no fim o grupo vota no melhor time.',
-  'Temas: *abrir leilão artilheiros* (gols na carreira), *mais jogos*, *convocados* (jogos pela seleção) ou *gols pela seleção*. O número fica escondido até o fim; vence a maior soma.',
+  'Temas: *abrir leilão artilheiros* (gols na carreira), *mais jogos*, *convocados* (jogos pela seleção), *gols pela seleção*, *gigantes* (altura) ou *rodados* (clubes na carreira). O número fica escondido até o fim; vence a maior soma.',
   'Guarde moedas: cada vaga que falta precisa de pelo menos 1 moeda.',
 ];
 
@@ -65,12 +72,14 @@ export function leilaoModeOf(raw: string): LeilaoMode | null {
   if (['mais jogos', 'jogos', 'incansaveis', 'partidas', 'jogos na carreira'].includes(w)) return 'jogos';
   if (['convocados', 'selecao', 'jogos pela selecao', 'mais convocados'].includes(w)) return 'convocados';
   if (['gols pela selecao', 'gols selecao', 'matadores', 'matadores da selecao', 'artilheiros da selecao'].includes(w)) return 'gols-selecao';
+  if (['gigantes', 'altura', 'mais altos', 'altos'].includes(w)) return 'gigantes';
+  if (['rodados', 'clubes', 'mais clubes', 'clubes na carreira'].includes(w)) return 'rodados';
   return null;
 }
 
 /** Lista de modos (resposta a um modo desconhecido). */
 export const LEILAO_MODES_TEXT =
-  'Modos do leilão: *abrir leilão* (overall), *abrir leilão votação*, *abrir leilão artilheiros*, *abrir leilão mais jogos*, *abrir leilão convocados* e *abrir leilão gols pela seleção*.';
+  'Modos do leilão: *abrir leilão* (overall), *votação*, *artilheiros*, *mais jogos*, *convocados*, *gols pela seleção*, *gigantes* (altura) e *rodados* (clubes na carreira).';
 
 /**
  * Quem entra no leilão: jogador conhecido (artigo em 30+ Wikipédias), que
@@ -115,7 +124,7 @@ export async function startLeilao(state: LeilaoParty, deps: PartyDeps): Promise<
   ]);
   // Com tema: só entra quem tem o número do tema.
   const theme = isThemeMode(modeOf(state)) ? LEILAO_THEMES[modeOf(state) as keyof typeof LEILAO_THEMES] : null;
-  const valueOf = (r: PlayerRecord) => (theme ? leilaoThemeValue(r, theme.metric) : null);
+  const valueOf = (r: PlayerRecord) => (theme ? leilaoValueFor(theme, r) : null);
   const byId = new Map<string, PlayerRecord>([...stars, ...known].filter((r) => leilaoEligible(r) && (!theme || valueOf(r) !== null)).map((r) => [r.id, r]));
   const fresh = freshFirst([...byId.keys()], deps.rng, deps.seen).map((id) => byId.get(id)!);
   // Craques de sobra em cada posição (todo mundo consegue fechar o time): metade estrelas, metade bons jogadores.
