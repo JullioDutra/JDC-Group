@@ -1,7 +1,7 @@
 import { createElement, type ReactElement } from 'react';
 import { firstName } from '../game/text';
 import { POSITION_LABEL, SLOTS, type MaletaParty } from '../game/types';
-import { TIER_LABEL, getMaletaTheme, maletaMix } from '../party/content/maletas';
+import { getMaletaTheme, maletaMix } from '../party/content/maletas';
 import { lendasOf, maletaRanking } from '../party/maleta';
 import { PLAYER_COLORS } from './party';
 import { BODY, C, DISPLAY, box, brand, fit, pill, stage, txt } from './theme';
@@ -22,7 +22,6 @@ function star(size: number, color: string): ReactElement {
   );
 }
 
-const stars = (tier: 1 | 2 | 3, size: number, color: string) => box({ gap: 2 }, ...Array.from({ length: tier }, () => star(size, color)));
 
 /** Maleta fechada: alça, corpo de couro e o número. */
 function closedCase(n: number, w: number, h: number, highlight = false): ReactElement {
@@ -41,22 +40,27 @@ function closedCase(n: number, w: number, h: number, highlight = false): ReactEl
   );
 }
 
+/**
+ * Maleta aberta durante a rodada: só o nome, sem a cor da faixa nem estrelas
+ * (quem decide se troca é o conhecimento de cada um; a faixa sai no fim).
+ */
 function openCase(state: MaletaParty, i: number, w: number, h: number): ReactElement {
   const c = state.cases[i];
   const kept = c.status === 'kept';
   const opened = state.opened === i;
-  const bg = c.status === 'discarded' ? 'rgba(255,255,255,0.04)' : TIER_COLOR[c.tier];
-  const ink = c.status === 'discarded' ? C.muted : C.ink;
+  const discarded = c.status === 'discarded';
+  const ink = discarded ? C.muted : C.white;
   return box(
     {
       flexDirection: 'column', justifyContent: 'space-between', width: w, height: h, borderRadius: 16, padding: '10px 12px',
-      backgroundColor: bg, border: `4px solid ${opened ? C.lime : c.status === 'discarded' ? C.panelLine : TIER_COLOR[c.tier]}`,
+      backgroundColor: discarded ? 'rgba(255,255,255,0.03)' : opened ? 'rgba(200,255,62,0.12)' : 'rgba(255,255,255,0.10)',
+      border: `4px solid ${opened ? C.lime : discarded ? C.panelLine : 'rgba(255,255,255,0.28)'}`,
     },
-    box({ justifyContent: 'space-between', alignItems: 'center' }, txt(String(i + 1), { fontFamily: DISPLAY, fontSize: 24, color: ink }), stars(c.tier, 16, c.status === 'discarded' ? C.muted : C.ink)),
+    txt(String(i + 1), { fontFamily: DISPLAY, fontSize: 24, color: ink }),
     txt(fit(c.name, 18), { fontFamily: DISPLAY, fontSize: 24, lineHeight: 1.05, color: ink }),
     txt(
       c.status === 'discarded' ? 'RECUSADA' : kept ? upper(fit(firstName(state.players.find((p) => p.jid === c.owner)?.name ?? ''), 12)) : 'ABERTA',
-      { fontSize: 15, fontWeight: 700, letterSpacing: 1.5, color: ink },
+      { fontSize: 15, fontWeight: 700, letterSpacing: 1.5, color: discarded ? C.muted : opened ? C.lime : C.muted },
     ),
   );
 }
@@ -75,25 +79,24 @@ export function maletaBoard(spec: { state: MaletaParty; focus?: number }): React
   const h = Math.min(focusCase ? 220 : 260, Math.floor((gridH - gap * (rows - 1)) / rows));
   const turnJid = state.order[state.turn];
 
+  // Destaque da maleta aberta: o nome grande e a situação, sem a faixa.
+  const ownerName = focusCase?.owner ? firstName(state.players.find((p) => p.jid === focusCase.owner)?.name ?? '') : '';
+  const status = !focusCase ? '' : focusCase.status === 'kept' ? `FICOU COM ${upper(fit(ownerName, 14))}` : 'OK OU TROCAR?';
   const hero = focusCase
     ? box(
         {
           alignItems: 'center', gap: 28, padding: '20px 28px', borderRadius: 22, marginBottom: 16,
-          backgroundColor: 'rgba(255,255,255,0.04)', border: `4px solid ${TIER_COLOR[focusCase.tier]}`,
+          backgroundColor: 'rgba(255,255,255,0.04)', border: `4px solid ${C.lime}`,
         },
         box(
-          { width: 150, height: 150, borderRadius: 75, backgroundColor: TIER_COLOR[focusCase.tier], alignItems: 'center', justifyContent: 'center', flexShrink: 0, flexDirection: 'column' },
+          { width: 150, height: 150, borderRadius: 75, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', flexShrink: 0, flexDirection: 'column' },
           txt('MALETA', { fontSize: 16, fontWeight: 700, letterSpacing: 2, color: C.ink }),
           txt(String(focus! + 1), { fontFamily: DISPLAY, fontSize: 64, color: C.ink, lineHeight: 1 }),
         ),
         box(
           { flexDirection: 'column', gap: 8, flexGrow: 1, width: 600 },
           txt(upper(fit(focusCase.name, 22)), { fontFamily: DISPLAY, fontSize: 58, lineHeight: 1 }),
-          box(
-            { alignItems: 'center', gap: 12 },
-            txt(TIER_LABEL[focusCase.tier], { fontFamily: DISPLAY, fontSize: 30, color: C.ink, backgroundColor: TIER_COLOR[focusCase.tier], padding: '2px 16px', borderRadius: 10 }),
-            stars(focusCase.tier, 30, TIER_COLOR[focusCase.tier]),
-          ),
+          txt(status, { fontSize: 26, fontWeight: 700, letterSpacing: 2, color: C.lime }),
         ),
       )
     : null;

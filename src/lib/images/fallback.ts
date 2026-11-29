@@ -8,7 +8,6 @@ import { getTop100 } from '../party/content/top100';
 import { cravadaThemesText } from '../party/content/cravada';
 import { cravadaRevealText, cravadaRoundText } from '../party/cravada';
 import { guerraMode, guerraValue } from '../party/guerra';
-import { TIER_LABEL } from '../party/content/maletas';
 import { criterionLabel, parseCriterion } from '../party/gridCriteria';
 import { aproveitamentoText } from '../game/season';
 
@@ -136,7 +135,7 @@ export function imageAsText(spec: ImageSpec): string | null {
     }
     case 'maletaBoard':
       return spec.state.cases
-        .map((c, i) => `${i + 1}: ${c.status === 'closed' && spec.state.opened !== i ? '🧳' : `${c.name} (${TIER_LABEL[c.tier]})${c.status === 'discarded' ? ' recusada' : ''}`}`)
+        .map((c, i) => `${i + 1}: ${c.status === 'closed' && spec.state.opened !== i ? '🧳' : `${c.name}${c.status === 'discarded' ? ' (recusada)' : ''}`}`)
         .join(' · ');
     case 'maletaTeams':
       return spec.state.players

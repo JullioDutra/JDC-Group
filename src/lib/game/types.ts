@@ -670,6 +670,8 @@ export interface MaletaCase {
   /** fechada, aberta e recusada, ou aberta e de alguém. */
   status: 'closed' | 'discarded' | 'kept';
   owner?: string;
+  /** Quem recusou (na troca): a faixa só é revelada no fim da rodada, com o "trocou e se deu bem/mal". */
+  discardedBy?: string;
 }
 
 export interface MaletaParty extends PartyBase {
@@ -689,8 +691,6 @@ export interface MaletaParty extends PartyBase {
   opened: number | null;
   /** Pacote de temas (rodada 20): 'br', 'mundo' ou tudo misturado (null/ausente). */
   pack?: 'br' | 'mundo' | null;
-  /** Maleta recusada na troca em andamento (para a reação "trocou e se deu bem/mal"). */
-  swapFrom?: number | null;
   /** Time de cada um (6 vagas: GOL, DEF, DEF, MEI, MEI, ATA). */
   teams: Record<string, Array<{ name: string; tier: 1 | 2 | 3; rating: number; theme: string } | null>>;
 }

@@ -2358,3 +2358,18 @@ A rodada 19 ainda não foi publicada na VPS. As duas rodadas sobem juntas.
 | Critério de exclusão | Revisado | Aplicado. Saiu Arturo Vidal dos meias sul-americanos (entrou Alexis Mac Allister). O teste confere a lista de quem não entra |
 | Novidades | Entrada | A entrada de 29/11 (ainda não publicada) virou uma só para as rodadas 19 e 20, com 6 itens |
 | Testes | — | `tests/rodada20.test.ts` com 6 testes; os da rodada 19 foram ajustados aos temas novos. 243 testes passam |
+
+### 40.7 Ajustes depois da primeira partida (29/11)
+
+> Pedidos do grupo:
+> - "Achei meio poluída de emojis." / "Esse também, precisa ser mais limpo."
+> - "Também não pode falar o nível do jogador, tem que ser de acordo com o senso da pessoa, se não ela vai saber quando trocar. E o número mínimo de malas tem que ser 5."
+
+| Item | Entregue |
+| --- | --- |
+| Menos emoji | Cada mensagem abre com um emoji só (⚔️ ou 🧳). As frases de narração e de revelação não têm emoji, e um teste barra a volta. Vitória comum não ganha frase. Os clássicos vêm listados com "•" |
+| Menos balões | O match point vai na legenda do resultado. Na Maleta, a vez do próximo vai na mesma mensagem da jogada, e o "fica com" entra no topo da revelação |
+| Faixa escondida | Durante a rodada, a maleta aberta mostra só o nome, no texto e na imagem: sem cor de faixa, estrelas, rótulo ou reação ("lenda!") que entregue o nível. O "trocou e se deu bem" saiu do meio da rodada, porque contaria aos próximos o que já foi tirado |
+| Revelação no fim da rodada | A faixa de cada escolha, quem trocou e se valeu a pena, e o que ficou nas maletas fechadas (com a lenda esquecida) |
+| Mínimo de 5 maletas | O dobro do número de jogadores, com mínimo de 5. Com 2 jogadores: 5 maletas (1 lenda, 3 bons, 1 fria) |
+| Novidades | Entrada `2026-11-29b`, que repete os jogos novos (a anterior ficou poucos minutos no ar) e traz os ajustes |

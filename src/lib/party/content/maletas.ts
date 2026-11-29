@@ -395,18 +395,12 @@ export function maletaMix(total: number): { lendas: number; bons: number; frias:
 export const TIER_LABEL: Record<1 | 2 | 3, string> = { 3: 'LENDA', 2: 'BOM', 1: 'FRIA' };
 export const TIER_STARS: Record<1 | 2 | 3, string> = { 3: '⭐⭐⭐', 2: '⭐⭐', 1: '⭐' };
 
-/** Reações sorteadas (rodada 20), curtas e sem emoji: a legenda já abre com 🧳. */
+/**
+ * Frases da revelação no fim da rodada (rodada 20), curtas e sem emoji. Durante
+ * a rodada não há reação: dizer "lenda!" ou "fria!" entregaria a faixa, e quem
+ * decide se troca é o conhecimento de cada um.
+ */
 export const MALETA_REACTIONS = {
-  open: {
-    3: ['Lenda na maleta!', 'Que maleta! Saiu lenda.', 'Tirou uma lenda!', 'Lenda! Vai trocar? Nem pensar...', 'Isso é time de campeão!', 'Maleta de ouro!'],
-    2: ['Jogador bom. Fica ou arrisca?', 'Nada mal! Mas pode ter lenda aí...', 'Bom jogador. Troca ou segura?', 'Dá pro gasto. E aí?', 'Boa maleta. Vale o risco de trocar?', 'Jogador sólido. Arrisca?'],
-    1: ['Maleta fria!', 'Ih... maleta fria.', 'Gelou! Essa é das frias.', 'Vai trocar, né?', 'Fria! Ainda dá para trocar.', 'Frio de doer.'],
-  },
-  keep: {
-    3: ['Óbvio!', 'Nem pensou duas vezes.', 'Lenda guardada.'],
-    2: ['Sem arriscar.', 'Jogou seguro.', 'Fechado.'],
-    1: ['Corajoso! Ficou com a fria.', 'Ficou com a fria mesmo...', 'Confia no taco.'],
-  },
   better: ['Trocou e se deu bem!', 'Troca certeira!', 'Valeu o risco!', 'Que troca!'],
   worse: ['Trocou e se deu mal...', 'Era melhor ter ficado!', 'A troca saiu cara.', 'Piorou!'],
   same: ['Trocou seis por meia dúzia.', 'Deu no mesmo.', 'Nem melhor, nem pior.'],

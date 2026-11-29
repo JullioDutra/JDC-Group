@@ -146,9 +146,9 @@ test('Jogo da Maleta: partida (abre, ok, trocar, prazo, serpente e o melhor time
   await say('Bia', 'entrar');
   const start = await say('Ana', 'começar');
   assert.ok(kinds(start).includes('maletaBoard'));
-  assert.match(full(start), /4 maletas: 1 lenda, 2 bons e 1 fria[\s\S]*Vez de \*Ana\*/);
+  assert.match(full(start), /5 maletas: 1 lenda, 3 bons e 1 fria[\s\S]*Vez de \*Ana\*/);
   let s = await state();
-  assert.equal(s.cases.length, 4);
+  assert.equal(s.cases.length, 5, 'mínimo de 5 maletas');
 
   // Fora da vez: ignorado. Na vez: abre, e "trocar" abre outra (que fica).
   assert.equal(asText(await say('Bia', '1')), '');

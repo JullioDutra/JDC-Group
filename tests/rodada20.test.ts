@@ -58,7 +58,7 @@ test('Maleta: 48 temas, 12 por posição, pacotes completos e conteúdo auditado
   assert.deepEqual(parsePartyStart(normalize('abrir jogo da maleta gringa')), { game: 'maleta', rest: 'gringa' });
 });
 
-test('Maleta: pacote na sala, reações ao abrir e na troca', async () => {
+test('Maleta: pacote, mínimo de 5 maletas, faixa escondida na rodada e revelada no fim', async () => {
   const G = 'maleta20@g.us';
   const store = new MemoryStore();
   let id = 0;
@@ -66,6 +66,7 @@ test('Maleta: pacote na sala, reações ao abrir e na troca', async () => {
   const deps = { store, lookup: async () => null, rng: () => 0.42, now: () => new Date(clock) };
   const say = (who: string, text: string) => handleMessage({ id: `m${++id}`, groupJid: G, senderJid: `${who}@s`, senderName: who, text }, deps);
   const state = async () => (await store.getActiveMatch(G))!.state as MaletaParty;
+  const TIER = /\b(LENDA|BOM|FRIA)\b/;
 
   await say('Ana', 'ativar jogos');
   assert.match(asText(await say('Ana', 'abrir maleta xyz')), /Não conheço o pacote/);
@@ -73,20 +74,28 @@ test('Maleta: pacote na sala, reações ao abrir e na troca', async () => {
   await say('Bia', 'entrar');
   const start = await say('Ana', 'começar');
   assert.match(full(start), /Pacote: só futebol brasileiro/);
+  assert.match(full(start), /5 maletas: 1 lenda, 3 bons e 1 fria/, 'com 2 jogadores: mínimo de 5 maletas');
   const s = await state();
+  assert.equal(s.cases.length, 5);
   assert.ok(s.themes.every((t) => MALETA_THEMES.find((x) => x.id === t)!.pack === 'br'));
 
+  // Durante a rodada, ninguém vê a faixa: decide quem conhece.
   const opened = full(await say('Ana', '1'));
-  const allOpen = [...MALETA_REACTIONS.open[1], ...MALETA_REACTIONS.open[2], ...MALETA_REACTIONS.open[3]];
-  assert.ok(allOpen.some((line) => opened.includes(line)), 'reação ao abrir');
-  await say('Ana', 'trocar');
+  assert.match(opened, /Ana\* abriu: \*/);
+  assert.doesNotMatch(opened, TIER, 'abrir não revela a faixa');
+  const refused = full(await say('Ana', 'trocar'));
+  assert.doesNotMatch(refused, TIER, 'recusar não revela a faixa');
   const swapped = full(await say('Ana', '2'));
-  const verdicts = [...MALETA_REACTIONS.better, ...MALETA_REACTIONS.worse, ...MALETA_REACTIONS.same];
-  assert.ok(verdicts.some((line) => swapped.includes(line)), 'reação da troca');
+  assert.doesNotMatch(swapped, TIER, 'trocar não revela a faixa');
+  assert.match(swapped, /só no fim da rodada[\s\S]*Vez de \*Bia\*/);
   await say('Bia', '3');
-  const kept = full(await say('Bia', 'ok'));
-  const keeps = [...MALETA_REACTIONS.keep[1], ...MALETA_REACTIONS.keep[2], ...MALETA_REACTIONS.keep[3]];
-  assert.ok(keeps.some((line) => kept.includes(line)), 'reação do ok');
+  const end = full(await say('Bia', 'ok'));
+  // Fim da rodada: a faixa de cada escolha, a troca e o que ficou fechado.
+  assert.match(end, /Fim da rodada 1 \(GOLEIRO\):\n• \*Ana\*: .+ \((LENDA|BOM|FRIA)\)\. Trocou .+ \((LENDA|BOM|FRIA)\): /);
+  assert.match(end, /• \*Bia\*: .+ \((LENDA|BOM|FRIA)\)\./);
+  assert.match(end, /Ficaram fechadas: .+ \((LENDA|BOM|FRIA)\), .+ \((LENDA|BOM|FRIA)\)/);
+  const verdicts = [...MALETA_REACTIONS.better, ...MALETA_REACTIONS.worse, ...MALETA_REACTIONS.same].map((l) => l.toLocaleLowerCase('pt-BR'));
+  assert.ok(verdicts.some((line) => end.includes(line)), 'veredito da troca no fim');
 });
 
 // ---------------------------------------------------------------- Guerra
@@ -131,7 +140,6 @@ test('Guerra: temas, chamadas, clássicos, seleções e narração', () => {
   const emoji = /\p{Extended_Pictographic}/u;
   const texts = [
     ...Object.values(THEME_CALLS), ...(Object.values(RESULT_LINES).flat() as string[]),
-    ...[1, 2, 3].flatMap((k) => [...MALETA_REACTIONS.open[k as 1 | 2 | 3], ...MALETA_REACTIONS.keep[k as 1 | 2 | 3]]),
     ...MALETA_REACTIONS.better, ...MALETA_REACTIONS.worse, ...MALETA_REACTIONS.same, ...MALETA_REACTIONS.lendaLeft,
   ];
   for (const line of texts) assert.ok(!emoji.test(line), `emoji em: ${line}`);

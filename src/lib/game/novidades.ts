@@ -26,6 +26,19 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    // Ajustes do mesmo dia; repete os jogos novos, porque a versão anterior ficou no ar poucos minutos.
+    id: '2026-11-29b',
+    date: '29/11',
+    items: [
+      { head: 'Jogo novo: Guerra de Clubes', lines: ['Mande: abrir guerra de clubes. Cada um', 'recebe um clube; melhor de 5 temas.'] },
+      { head: 'Guerra de Seleções e Clássicos', lines: ['abrir guerra de seleções: um país para cada um.', 'abrir guerra de clubes clássicos: Fla-Flu...'] },
+      { head: 'Jogo novo: Jogo da Maleta', lines: ['Mande: abrir maleta (ou maleta brasil,', 'maleta gringa). 48 temas, time de 6.'] },
+      { head: 'Ok ou trocar? Você decide', lines: ['A faixa (lenda, bom, fria) só aparece no fim', 'da rodada: vale o seu conhecimento.'] },
+      { head: 'Maleta: no mínimo 5 maletas', lines: ['Com 2 jogadores, 5 maletas por rodada.', 'Vence a maior soma de notas.'] },
+      { head: 'Mensagens mais limpas', lines: ['Guerra e Maleta com menos emoji e', 'menos mensagens por rodada.'] },
+    ],
+  },
+  {
     // Rodadas 19 e 20 sobem juntas (a 19 não chegou a ser publicada): uma entrada só.
     id: '2026-11-29',
     date: '29/11',

@@ -34,7 +34,7 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
   },
   maleta: {
     subtitle: '6 rodadas · GOL, 2 DEF, 2 MEI e ATA',
-    rules: ['O dobro de maletas do número de jogadores: lendas, bons e frias.', 'Na sua vez, abra uma: *ok* fica, *trocar* abre outra (1 vez).', 'Vence o time com a maior soma de notas.'],
+    rules: ['O dobro de maletas dos jogadores (mínimo 5): lendas, bons e frias.', 'Abriu? *ok* fica, *trocar* abre outra (1 vez).', 'A faixa só aparece no fim da rodada: vale o seu conhecimento.'],
   },
   cravada: {
     subtitle: `${PARTY_CONFIG.cravada.rounds} rodadas · um ranking e uma posição`,
