@@ -25,6 +25,7 @@ import { NEWS, NEWS_COMMAND, NEWS_SEEN_KIND, latestNewsFor, newsOutgoing } from 
 import { LIGAS_COMMAND, ligasOutgoing } from './ligas';
 import { SNAPSHOT_2026 } from '../sim/snapshot-2026';
 import { siteUrl } from '../sim/data';
+import { ADMIN_HELP, adminHelpText } from './adminHelp';
 import {
   ImpostorParty,
   IncomingMessage,
@@ -408,6 +409,12 @@ const DEACTIVATE = ['desativar jogos', 'desativar jogo', 'desativar duelo'];
  */
 async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Outgoing[]> {
   const norm = normalize(msg.text);
+  // "ajuda adm": só o admin recebe a lista (quem não é admin não recebe resposta).
+  if (ADMIN_HELP.test(norm)) {
+    const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
+    const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
+    return admin ? [text(adminHelpText(siteUrl()))] : [];
+  }
   if (!['oi', 'ola', 'oi bot', 'carta', 'minha carta', 'segredo', 'meu segredo'].includes(norm)) return [];
   const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
   const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
@@ -493,6 +500,13 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
       const open = await store.getActiveMatch(msg.groupJid);
       if (!open || !isParty(open.state)) return [text(['🕵️ *Regras do Impostor*', ...IMPOSTOR_RULES.map((r) => `• ${r}`)].join('\n'))];
     }
+  }
+  if (ADMIN_HELP.test(norm)) {
+    if (!manager) return [text('A *ajuda adm* é só do admin do bot.')];
+    return [
+      { type: 'dm', to: msg.senderJid, name: msg.senderName, text: adminHelpText(siteUrl()) },
+      text('📩 Mandei a ajuda do admin no seu privado.'),
+    ];
   }
   if (HELP_WORDS.includes(norm)) {
     return [{ type: 'image', image: { kind: 'help' }, caption: 'Mande o comando do jogo. Dúvida sobre um jogo? Abra a sala e mande *regras*.' }];

@@ -1,5 +1,5 @@
 import { ConflictError } from '../game/conflict';
-import { FAST_TURN_SECONDS, GameMode, MODES, getMode, ignoredLeagueNote, leagueFits, leagueLabel, parseModeChoice, randomMode } from '../game/modes';
+import { FAST_TURN_SECONDS, GameMode, MODES, extractLeague, getMode, ignoredLeagueNote, leagueFits, leagueLabel, parseModeChoice, randomMode } from '../game/modes';
 import { firstName, formatNumber, isChatter as isChatterText, looksLikePlayerName, normalize } from '../game/text';
 import {
   EscalacaoParty,
@@ -67,6 +67,7 @@ import { TOP100_LISTS, dayKey, getTop100 } from './content/top100';
 import { ANAGRAMS, findAnagramTheme } from './content/anagramas';
 import { cravadaChoice, cravadaThemesImage } from './content/cravada';
 import { newCravada } from './cravada';
+import { newGuerra } from './guerra';
 import { ONE_X_ONE, freshFirst, freshPick } from './common';
 
 const LOBBY_TTL_MS = 15 * 60_000;
@@ -126,6 +127,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   // "abrir impostor do futebol" sem outro tema = tema futebol.
   if (imp) return { game: 'impostor', rest: imp[4] ?? (imp[3] ? 'futebol' : '') };
   if (/^(abrir|jogar) (o |a )?(rostos? borrados?|fotos? borradas?|caras? borradas?)$/.test(norm)) return { game: 'rosto', rest: '' };
+  const gc = norm.match(/^(abrir|jogar) (a )?guerra( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
+  if (gc) return { game: 'guerra', rest: gc[4] ?? '' };
+  if (/^(abrir|jogar) (o )?(jogo da maleta|jogo das maletas|maleta|maletas)$/.test(norm)) return { game: 'maleta', rest: '' };
   const cv = norm.match(/^(abrir|jogar) (a |o )?(cravada|crava|posicao|qual a posicao|ranking cego)(?: (.+))?$/);
   if (cv) return { game: 'cravada', rest: cv[4] ?? '' };
   const ana = norm.match(/^(abrir|jogar) (o )?anagramas?(?: (?:de |do |da |dos |das )?(.+))?$/);
@@ -226,6 +230,12 @@ export async function createParty(
     const theme = rest && !['futebol', 'geral'].includes(rest) ? findAnagramTheme(rest) : undefined;
     if (rest && !['futebol', 'geral'].includes(rest) && !theme) return [text(anagramThemesText(`Não achei o tema "${rest}".`))];
     state = { ...base('anagrama', host, nowMs), ...newAnagrama(theme ? theme.category : contentCategory(rest, ANAGRAMS), theme?.theme ?? null) } as PartyState;
+  } else if (start.game === 'guerra') {
+    // "abrir guerra de clubes brasileirão": todos os clubes da liga.
+    const rest = start.rest.trim();
+    const league = rest ? extractLeague(rest).league : undefined;
+    if (rest && !league) return [text(`Não conheço a liga "${rest}". Ligas: brasileirão, premier, la liga, italiano, alemão, francês, argentino.`)];
+    state = { ...base('guerra', host, nowMs), ...newGuerra(league ?? null) } as PartyState;
   } else if (start.game === 'cravada') {
     // "abrir cravada artilheiros": tema; "futebol"/"geral"/"história": a categoria; sem nada: a mistura.
     const choice = cravadaChoice(start.rest);
@@ -309,6 +319,13 @@ function lobbyCaption(state: PartyState): string {
         : `Com ${IMPOSTOR_TWO_MIN} ou mais na mesa, o anfitrião pode mandar *2 impostores*.`,
       `${state.host.name}, mande *começar* quando todos entrarem (mínimo ${cfg.minPlayers}).`,
     );
+  } else if (state.game === 'guerra') {
+    lines.push(
+      state.league ? `Clubes da liga: *${leagueLabel(state.league)}*.` : 'Clubes: os gigantes. Com liga: *abrir guerra de clubes brasileirão*, *premier*, *la liga*...',
+      `Cada um recebe um clube sorteado no começar. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`,
+    );
+  } else if (state.game === 'maleta') {
+    lines.push(`Time de 6 (GOL, 2 DEF, 2 MEI, ATA) tirado das maletas. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`);
   } else if (state.game === 'cravada') {
     const cat: Record<string, string> = { futebol: 'futebol', geral: 'conhecimentos gerais', historia: 'história', anime: 'animes', politica: 'política' };
     lines.push(

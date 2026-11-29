@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { getMode } from '../game/modes';
+import { getMode, leagueLabel } from '../game/modes';
 import { getTeam } from '../game/teams';
 import { firstName, formatNumber } from '../game/text';
 import { EscalacaoParty, IntrusoParty, MelhorTimeParty, PartyState, QuizParty, SLOTS, Top10List, Top10Party } from '../game/types';
@@ -26,6 +26,14 @@ function colorOf(state: PartyState, jid: string): string {
 // ---------- Sala aberta ----------
 
 const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: string[] }>> = {
+  guerra: {
+    subtitle: `Melhor de ${PARTY_CONFIG.guerra.rounds} · um clube sorteado para cada um`,
+    rules: ['Cada um recebe um clube, que é seu até o fim.', 'A cada rodada, um tema: mande 1 jogador do SEU clube.', 'O melhor valor leva a rodada. Quem levar mais vence.'],
+  },
+  maleta: {
+    subtitle: '6 rodadas · GOL, 2 DEF, 2 MEI e ATA',
+    rules: ['O dobro de maletas do número de jogadores: lendas, bons e frias.', 'Na sua vez, abra uma: *ok* fica, *trocar* abre outra (1 vez).', 'Vence o time com a maior soma de notas.'],
+  },
   cravada: {
     subtitle: `${PARTY_CONFIG.cravada.rounds} rodadas · um ranking e uma posição`,
     rules: ['O bot dá um ranking e pede uma posição: quem é o 35º?', '1 palpite por pessoa. Cravou: 100; perto vale mais.', 'Fora da lista: 0. No fim, a posição de cada palpite.'],
@@ -147,6 +155,8 @@ export function partyLobby(state: PartyState): ReactElement {
     subtitle =
       state.game === 'impostor'
         ? `${impSub}${state.theme ? ` · tema: ${impostorThemeLabel(state.theme)}` : ''}`
+        : state.game === 'guerra' && state.league
+        ? `Melhor de ${PARTY_CONFIG.guerra.rounds} · clubes da liga: ${leagueLabel(state.league)}`
         : state.game === 'cravada' && state.theme
         ? `${PARTY_CONFIG.cravada.rounds} rodadas · tema: ${state.theme}`
         : state.game === 'anagrama' && state.theme

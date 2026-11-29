@@ -1,0 +1,42 @@
+/**
+ * Ajuda do admin (rodada 19): "ajuda adm" no privado do bot lista todos os
+ * comandos que só o admin (ADMIN_NUMBERS) pode usar. No grupo, o admin recebe
+ * a lista no privado; quem não é admin não recebe a lista.
+ */
+export const ADMIN_HELP = /^(ajuda (adm|admin|do adm|do admin|administrador)|comandos (do )?(adm|admin)|admin ajuda|adm ajuda)$/;
+
+export function adminHelpText(site: string): string {
+  const url = site.replace(/\/$/, '');
+  return [
+    '🛠️ *Ajuda do admin* — comandos que só você usa',
+    '',
+    '*Grupo*',
+    '• *ativar jogos* · *desativar jogos* — liga ou desliga o bot no grupo',
+    '• *ativar impostor* — grupo só com o Impostor (temas gerais)',
+    '• *virada de temporada* — fecha a temporada, guarda o campeão e zera o ranking',
+    '',
+    '*Partidas* (em qualquer sala você age como anfitrião)',
+    '• *começar* · *pular* · *próxima* · *encerrar* · *cancelar*',
+    '• *bloquear próxima @pessoa* · *liberar próxima @pessoa* · *bloqueados*',
+    '• *liberar top 100* — o grupo joga o Top 100 de novo hoje (vem outra lista)',
+    '',
+    '*Dados dos jogadores*',
+    '• *corrigir <jogador> <dado> <valor>* — ex.: corrigir Rogério Ceni gols 131',
+    '   dados: gols, jogos, assistências, valor atual, valor máximo, títulos, gols seleção, jogos seleção, gols copa, copas, gols champions, gols libertadores, gols brasileirão, altura, estreia',
+    '• *corrigir <jogador> clube <clube> fonte <fonte>* — passagem que falta',
+    '• *tm <jogador>: gols 439, jogos 717, assistências 252* — vários números de uma vez',
+    '• *nome famoso <apelido> = <jogador>* — ex.: nome famoso Gabigol = Gabriel Barbosa',
+    '• *ficha <jogador>* — mostra os números e de onde vêm (todos podem usar)',
+    '',
+    '*Melhores do Ano*',
+    '• *ativar melhores do ano* · *desativar melhores do ano*',
+    '• *classificar indicação <id> categoria <n>* · *indicações melhores do ano*',
+    '',
+    '*Páginas* (pedem a ADMIN_KEY)',
+    ...(url
+      ? [`• Correções: ${url}/admin`, `• Jogadores: ${url}/admin/jogadores`, `• Fotos do Rosto Borrado: ${url}/admin/rostos`]
+      : ['• /admin · /admin/jogadores · /admin/rostos']),
+    '',
+    'No privado: *ajuda adm* mostra esta lista de novo.',
+  ].join('\n');
+}

@@ -26,6 +26,8 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir impostor', 'blefe: achem o impostor'],
   ['abrir rosto borrado', 'quem é o craque da foto?'],
   ['abrir cravada', 'quem é o 35º do ranking?'],
+  ['abrir guerra de clubes', 'cada um com um clube, melhor de 5'],
+  ['abrir maleta', 'monte o time abrindo maletas'],
   ['top 100', 'a lista do dia (1 vez por dia)'],
 ];
 

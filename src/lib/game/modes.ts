@@ -248,7 +248,7 @@ export function leagueFits(mode: GameMode, league: LeagueId): boolean {
 }
 
 /** Tira a liga do texto: "1 brasileirao" → { rest: "1", league: "br" }. */
-function extractLeague(text: string): { rest: string; league?: LeagueId } {
+export function extractLeague(text: string): { rest: string; league?: LeagueId } {
   for (const [phrase, league] of LEAGUE_WORDS) {
     const re = new RegExp(`(^| )${phrase}( |$)`);
     if (re.test(text)) return { rest: text.replace(re, ' ').replace(/\s+/g, ' ').trim(), league };

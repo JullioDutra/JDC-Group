@@ -26,6 +26,16 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-11-29',
+    date: '29/11',
+    items: [
+      { head: 'Jogo novo: Guerra de Clubes', lines: ['Mande: abrir guerra de clubes. Cada um', 'recebe um clube; melhor de 5 temas.'] },
+      { head: 'Defenda o seu clube', lines: ['Raiz, Artilheiros, Gigantes...: mande um', 'jogador do SEU clube. O melhor leva.'] },
+      { head: 'Jogo novo: Jogo da Maleta', lines: ['Mande: abrir maleta. Abra maletas com', 'lendas, bons e frias e monte o time.'] },
+      { head: 'Ok ou trocar?', lines: ['Na maleta: ok fica, trocar abre outra', '(só uma vez). Vence a maior soma.'] },
+    ],
+  },
+  {
     // Repete a Cravada de 27/11: a versão anterior durou pouco e quase nenhum grupo viu.
     id: '2026-11-27b',
     date: '27/11',

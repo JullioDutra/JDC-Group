@@ -58,6 +58,10 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   rosto: { name: 'Rosto Borrado', maxPlayers: 15, minPlayers: 2, joinUntil: 2, seconds: 15, rounds: 8 },
   // Cravada: 60 s por rodada (fecha antes se todos palpitarem), 5 rodadas.
   cravada: { name: 'Cravada', maxPlayers: 15, minPlayers: 2, joinUntil: 2, seconds: 60, rounds: 5 },
+  // Guerra de Clubes: 75 s por rodada, melhor de 5; ninguém entra depois (cada um tem um clube).
+  guerra: { name: 'Guerra de Clubes', maxPlayers: 8, minPlayers: 2, joinUntil: 0, seconds: 75, rounds: 5 },
+  // Jogo da Maleta: 45 s para escolher a maleta, 6 rodadas (uma por vaga); ninguém entra depois.
+  maleta: { name: 'Jogo da Maleta', maxPlayers: 6, minPlayers: 2, joinUntil: 0, seconds: 45, rounds: 6 },
 };
 
 /** Jogos 1 x 1: quem aceitar entra e a partida começa sozinha. */

@@ -7,7 +7,9 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
-import type { AnagramaParty, CravadaParty, ImpostorParty, LeilaoParty, RostoParty, Top100Party } from '../game/types';
+import type { AnagramaParty, CravadaParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
+import { GUERRA_RULES, finishGuerra, guerraAnswer, guerraTimeout, newGuerra, openGuerraRound, skipGuerra, startGuerra } from './guerra';
+import { MALETA_RULES, finishMaleta, maletaAnswer, maletaTimeout, newMaleta, openMaletaRound, skipMaleta, startMaleta } from './maleta';
 import { CRAVADA_RULES, cravadaAnswer, cravadaTimeout, newCravada, openCravadaRound, skipCravada, startCravada } from './cravada';
 import { ROSTO_RULES, newRosto, openRostoRound, rostoAnswer, rostoTimeout, skipRosto, startRosto } from './rosto';
 import { IMPOSTOR_RULES, endImpostor, impostorAnswer, impostorBoard, impostorSkip, impostorTimeout, newImpostor, startImpostor } from './impostor';
@@ -18,7 +20,7 @@ import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagr
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty;
 
 export interface PartyModule {
   rules: string[];
@@ -164,7 +166,33 @@ const cravada: PartyModule = {
   seenItems: (s) => [...new Set((s as CravadaParty).rounds.map((r) => r.listId))],
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada };
+const guerra: PartyModule = {
+  rules: GUERRA_RULES,
+  create: () => newGuerra(),
+  start: async (s, d) => startGuerra(s as GuerraParty, d),
+  answer: (s, p, m, d, save) => guerraAnswer(s as GuerraParty, p, m, d, save),
+  timeout: (s, d) => guerraTimeout(s as GuerraParty, d),
+  skip: (s, d) => skipGuerra(s as GuerraParty, d),
+  resume: (s, d) => openGuerraRound(s as GuerraParty, d),
+  finish: (s, reason) => finishGuerra(s as GuerraParty, reason),
+  board: (s, final) => ({ type: 'image', image: { kind: 'guerraBoard', phase: final ? 'final' : 'revelacao', state: structuredClone(s as GuerraParty) } }),
+  seenItems: (s) => (s as GuerraParty).themes,
+};
+
+const maleta: PartyModule = {
+  rules: MALETA_RULES,
+  create: () => newMaleta(),
+  start: async (s, d) => startMaleta(s as MaletaParty, d),
+  answer: (s, p, m, d, save) => maletaAnswer(s as MaletaParty, p, m, d, save),
+  timeout: (s, d) => maletaTimeout(s as MaletaParty, d),
+  skip: (s, d) => skipMaleta(s as MaletaParty, d),
+  resume: (s, d) => openMaletaRound(s as MaletaParty, d),
+  finish: (s, reason) => finishMaleta(s as MaletaParty, reason),
+  board: (s, final) => ({ type: 'image', image: { kind: 'maletaTeams', state: structuredClone(s as MaletaParty), final } }),
+  seenItems: (s) => (s as MaletaParty).themes,
+};
+
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

@@ -182,7 +182,9 @@ export type PartyGame =
   | 'top100'
   | 'impostor'
   | 'rosto'
-  | 'cravada';
+  | 'cravada'
+  | 'guerra'
+  | 'maleta';
 
 export interface PartyPlayer {
   jid: string;
@@ -630,6 +632,60 @@ export interface CravadaParty extends PartyBase {
   closed: boolean;
 }
 
+/**
+ * Guerra de Clubes: cada um recebe um clube sorteado (dele até o fim). A cada
+ * rodada, um tema (Raiz, Artilheiros...): cada um manda 1 jogador do SEU
+ * clube; o melhor valor leva a rodada. Melhor de 5.
+ */
+export interface GuerraParty extends PartyBase {
+  game: 'guerra';
+  /** Liga escolhida (todos os clubes dela) ou null (os gigantes). */
+  league: 'br' | 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'arg' | null;
+  /** Clube de cada jogador (jid → id do clube). */
+  clubs: Record<string, string>;
+  /** Tema de cada rodada (id do tema da Escalação). */
+  themes: string[];
+  round: number;
+  totalRounds: number;
+  /** Jogada de cada um por rodada (null = ainda não jogou; value null = sem valor). */
+  picks: Record<string, Array<{ name: string; key: string; value: number | null } | null>>;
+  /** Tentativas erradas ("rodada:jid"). */
+  tries: Record<string, number>;
+  /** Quem levou cada rodada (jids; empate: todos os empatados). */
+  winners: string[][];
+  closed: boolean;
+}
+
+/** Jogo da Maleta: maleta com jogador (lenda, bom ou fria) para montar o time. */
+export interface MaletaCase {
+  name: string;
+  /** 3 = lenda, 2 = bom, 1 = fria. */
+  tier: 1 | 2 | 3;
+  rating: number;
+  /** fechada, aberta e recusada, ou aberta e de alguém. */
+  status: 'closed' | 'discarded' | 'kept';
+  owner?: string;
+}
+
+export interface MaletaParty extends PartyBase {
+  game: 'maleta';
+  round: number;
+  totalRounds: number;
+  /** Tema de cada rodada (id do tema da maleta; a posição vem da rodada). */
+  themes: string[];
+  /** Maletas da rodada atual. */
+  cases: MaletaCase[];
+  /** Ordem da rodada (serpente) e de quem é a vez. */
+  order: string[];
+  turn: number;
+  /** choose: escolher maleta · decide: ok ou trocar · swap: escolher a segunda (fica com ela). */
+  phase: 'choose' | 'decide' | 'swap';
+  /** Maleta aberta esperando o ok/trocar. */
+  opened: number | null;
+  /** Time de cada um (6 vagas: GOL, DEF, DEF, MEI, MEI, ATA). */
+  teams: Record<string, Array<{ name: string; tier: 1 | 2 | 3; rating: number; theme: string } | null>>;
+}
+
 /** Leilão de Craques: orçamento, lances no chat, overall escondido até o fim. */
 export interface LeilaoParty extends PartyBase {
   game: 'leilao';
@@ -672,7 +728,9 @@ export type PartyState =
   | Top100Party
   | ImpostorParty
   | RostoParty
-  | CravadaParty;
+  | CravadaParty
+  | GuerraParty
+  | MaletaParty;
 
 export type SessionState = MatchState | PartyState;
 
@@ -774,6 +832,11 @@ export type ImageSpec =
   | { kind: 'cravadaReveal'; listId: string; rank: number; round: number; total: number; reason: string; guesses: CravadaGuessView[] }
   /** Cravada: os temas ("temas da cravada"). */
   | { kind: 'cravadaThemes' }
+  /** Guerra de Clubes: sorteio dos clubes, rodada, revelação e final. */
+  | { kind: 'guerraBoard'; phase: 'sorteio' | 'rodada' | 'revelacao' | 'final'; state: GuerraParty }
+  /** Jogo da Maleta: quadro das maletas (focus = maleta aberta em destaque) e os times. */
+  | { kind: 'maletaBoard'; state: MaletaParty; focus?: number }
+  | { kind: 'maletaTeams'; state: MaletaParty; final: boolean }
   /** Rosto Borrado: level 0 a 2 = borrão (forte a leve), 3 = foto limpa (revelação, com o nome em `answer`). */
   | { kind: 'faceQuiz'; photoId: string; level: number; round: number; total: number; answer?: string; /** Rostos e crédito da foto sorteada (fotos do admin não estão no código). */ faces?: Array<[number, number, number, number]>; credit?: string; /** Preenchidos na hora de renderizar: a foto (data URI) e o tamanho dela. */ photo?: string; photoW?: number; photoH?: number };
 

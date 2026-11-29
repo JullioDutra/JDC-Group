@@ -7,6 +7,8 @@ import { helpText } from '../game/commands';
 import { getTop100 } from '../party/content/top100';
 import { cravadaThemesText } from '../party/content/cravada';
 import { cravadaRevealText, cravadaRoundText } from '../party/cravada';
+import { guerraMode, guerraValue } from '../party/guerra';
+import { TIER_LABEL } from '../party/content/maletas';
 import { criterionLabel, parseCriterion } from '../party/gridCriteria';
 import { aproveitamentoText } from '../game/season';
 
@@ -119,6 +121,27 @@ export function imageAsText(spec: ImageSpec): string | null {
       return cravadaRevealText(spec);
     case 'cravadaThemes':
       return cravadaThemesText();
+    case 'guerraBoard': {
+      const st = spec.state;
+      const r = Math.max(0, st.round);
+      const mode = st.themes[r] ? guerraMode(st, r) : null;
+      return st.players
+        .map((p) => {
+          const club = getTeam(st.clubs[p.jid])?.name ?? '';
+          const pick = st.picks[p.jid]?.[r];
+          const what = spec.phase === 'revelacao' && mode ? ` — ${pick?.name ?? 'Sem resposta'} (${guerraValue(mode, pick?.value ?? null)})` : '';
+          return `*${firstName(p.name)}* (${club})${what} · ${p.score} rodada${p.score === 1 ? '' : 's'}`;
+        })
+        .join('\n');
+    }
+    case 'maletaBoard':
+      return spec.state.cases
+        .map((c, i) => `${i + 1}: ${c.status === 'closed' && spec.state.opened !== i ? '🧳' : `${c.name} (${TIER_LABEL[c.tier]})${c.status === 'discarded' ? ' recusada' : ''}`}`)
+        .join(' · ');
+    case 'maletaTeams':
+      return spec.state.players
+        .map((p) => `*${firstName(p.name)}*${spec.final ? ` — ${p.score} pts` : ''}: ${(spec.state.teams[p.jid] ?? []).map((x) => x?.name ?? '—').join(', ')}`)
+        .join('\n');
     case 'textBoard':
       return [`*${spec.title}*`, ...spec.rows.map((r) => [`*${r.head}*`, ...r.lines].join('\n'))].join('\n\n');
     default:

@@ -2138,3 +2138,120 @@ Todas vêm da Wikipédia e foram lidas pelo endereço do artigo (`/wiki/...`), 1
   - pausar o projeto na Vercel antes de ~27/12, para não rodarem duas cópias;
   - apagar o clone e a chave de deploy da VPS do Cadrius.
 
+
+## 39. Rodada 19: Guerra de Clubes, Jogo da Maleta e ajuda do admin no privado (29/11)
+
+> Pedidos:
+> - (a partir de um vídeo de "corrida de times"): "Dos jogadores que entraram, cada um vai receber um time aleatório, e esse time vai ser o dele até o final. Primeira rodada raiz: quem falar o melhor valor leva a rodada. Rodada 2, artilheiros... Melhor de 5. Com imagens mantendo o mesmo padrão, bem dinâmico e divertido."
+> - "O adm pode mandar no privado *ajuda adm* para lembrar todos os comandos do adm."
+> - "Jogo da Maleta: caminho normal com 1 goleiro, 2 defensores, 2 meias e 1 atacante. As maletas vêm dobradas do tanto de jogadores na partida, com jogadores lendários, bons e ruins. O tema define que time é (ex.: goleiros brasileiros). Ele abre a maleta, tira o Rogério Ceni, e pode dar ok ou trocar e escolher outra maleta, só uma vez. Quem fizer o melhor time vence."
+
+O nome do vídeo não entra no jogo: o jogo novo tem nome próprio.
+
+### 39.1 Guerra de Clubes
+
+- **Comando:**
+  - *abrir guerra de clubes*, ou *abrir guerra*.
+  - Com liga, os clubes são todos dela: *abrir guerra de clubes brasileirão*, *premier*, *la liga*, *italiano*, *alemão*, *francês*, *argentino*.
+  - De 2 a 8 pessoas. Ninguém entra depois de começar, porque cada um precisa de um clube.
+- **Sorteio:**
+  - No *começar*, cada um recebe um clube diferente, que é dele até o fim.
+  - Sem liga, vêm só os gigantes (Flamengo, Real Madrid, Boca...).
+  - Com liga, vêm os gigantes e os médios da liga (os pequenos ficam de fora, para ninguém sair muito atrás).
+- **Rodadas (melhor de 5):**
+  - Cada rodada é um tema da Escalação com número confiável: Raiz (estreia mais antiga), Artilheiros, Incansáveis (jogos), Gigantes (altura), Baixinhos, Joias (mais novo), Rodados (clubes na carreira), Garçons, Milionários e Papa-Títulos.
+  - Com o Brasileirão, também entram Rei do Brasileirão e Libertadores. Com uma liga europeia, entra Noites de Champions.
+  - São 5 temas sorteados, sem repetir.
+- **Jogada:**
+  - Cada um manda 1 jogador que passou pelo SEU clube, de qualquer época e posição. O clube é conferido como na Escalação.
+  - Valem 3 tentativas: nome inventado ou de outro clube gasta uma. Na 3ª, a pessoa fica sem valor na rodada.
+  - O mesmo jogador não vale duas vezes para a mesma pessoa na partida (Messi não serve para tudo).
+  - O palpite recebe ✅ e o número fica escondido até a revelação.
+- **Rodada:**
+  - O melhor valor do tema (maior ou menor, conforme o tema) leva a rodada. Empate: os empatados levam.
+  - 75 s por rodada, que fecha antes se todos jogaram.
+- **Fim:**
+  - Vence quem levar mais rodadas.
+  - A partida acaba antes se o líder não puder mais ser alcançado (num 1 x 1, quem fizer 3 já leva).
+  - Empate em rodadas: empate.
+- **Imagens** (mesmo padrão das outras):
+  1. **sorteio dos clubes:** cada jogador com o seu clube, nas cores do clube;
+  2. **rodada:** tema, regra ("maior número vence"), cada um com o seu clube e o placar em bolinhas;
+  3. **revelação:** o jogador e o número de cada um, quem levou com coroa e o placar;
+  4. **final:** a classificação, com o vencedor e os temas de cada rodada.
+
+### 39.2 Jogo da Maleta
+
+- **Comando:** *abrir maleta*, ou *abrir jogo da maleta*. De 2 a 6 pessoas, e ninguém entra depois de começar.
+- **Time:** 1 goleiro, 2 defensores, 2 meias e 1 atacante, ou seja, 6 rodadas, uma por posição.
+- **Rodada:**
+  - Sai um tema da posição (ex.: "Goleiros brasileiros") e o dobro de maletas do número de jogadores: 3 jogadores, 6 maletas.
+  - Dentro das maletas há LENDAS ⭐⭐⭐, BONS ⭐⭐ e FRIAS ⭐ (a "maleta fria"). Com 12 maletas: 3 lendas, 5 bons e 4 frias.
+- **Vez de cada um:**
+  - A ordem é em serpente: quem escolhe por último numa rodada escolhe primeiro na seguinte.
+  - Na sua vez, a pessoa manda o número de uma maleta fechada. O bot abre e mostra quem saiu.
+  - Ela manda *ok* para ficar ou *trocar* para abrir outra, só uma vez. A recusada fica aberta e sai do jogo, e a segunda maleta é dela, sem volta.
+  - Tempo: 45 s para escolher e 30 s para decidir. Esgotou: o bot escolhe uma maleta ao acaso, e no *ok ou trocar* fica com a que abriu.
+- **Fim da rodada:** o bot mostra as maletas que ninguém abriu ("a lenda que ficou na maleta 7").
+- **Placar:**
+  - Cada jogador da maleta tem uma nota (lendas de 88 a 99, bons de 76 a 89, frias de 55 a 72).
+  - Vence a maior soma do time. Empate: quem tem mais lendas. Persistindo, empate.
+- **Imagens:**
+  1. **quadro das maletas:** fechadas com número; abertas com o nome e a cor da faixa; recusadas apagadas;
+  2. **maleta aberta:** o nome grande e a faixa (LENDA, BOM ou FRIA);
+  3. **times:** os 6 de cada um, com as cores, depois de cada rodada;
+  4. **final:** os times com a nota e a soma, e o vencedor.
+- **Conteúdo:** 16 temas, 4 por posição, cada um com 16 a 22 jogadores:
+  - **Goleiros:** brasileiros, europeus, sul-americanos (fora o Brasil) e do Brasileirão (anos 2000 em diante).
+  - **Defensores:** zagueiros brasileiros, laterais brasileiros, europeus e sul-americanos.
+  - **Meias:** volantes brasileiros, meias brasileiros, europeus e sul-americanos.
+  - **Atacantes:** brasileiros, europeus, sul-americanos e centroavantes do Brasileirão.
+- **Fonte e critério:**
+  - Posição e nacionalidade são fatos conhecidos da carreira.
+  - A faixa (lenda, bom, fria) e a nota são critério do jogo, como o overall do Leilão.
+  - "Fria" é a maleta ruim para o time, não um julgamento da pessoa. Não entra ninguém que dependa de 2026 nem de campeonato em andamento.
+  - Ficam de fora jogadores com condenação criminal ou caso em aberto.
+
+### 39.3 Ajuda do admin
+
+- *ajuda adm* (ou *ajuda admin*, *comandos admin*) no PRIVADO do bot: quem está em `ADMIN_NUMBERS` recebe a lista de todos os comandos do admin. Quem não é admin não recebe resposta.
+- No grupo, o admin que manda *ajuda adm* recebe a lista no privado, e o grupo vê só "mandei no seu privado".
+- **A lista:**
+  - ativar e desativar jogos (e o Impostor);
+  - virada de temporada;
+  - bloquear e liberar o *próxima*;
+  - liberar o Top 100;
+  - corrigir dado ou clube, *tm* e nome famoso;
+  - Melhores do Ano;
+  - os poderes de anfitrião em qualquer partida (começar, pular, próxima, encerrar, cancelar);
+  - as páginas de admin (correções, jogadores, fotos do Rosto Borrado) com o endereço da VPS.
+
+### 39.4 O que fica de fora
+
+- **Logo dos clubes nas imagens:** os escudos têm direitos de marca. Os clubes aparecem pelo nome e pelas cores.
+- **Escolher o próprio clube:** o pedido é sorteio.
+- **Maleta com jogadores da base inteira:** a base não tem a faixa lenda/bom/fria. As listas são curadas.
+
+### 39.5 Planejado x entregue
+
+| Item | Planejado | Entregue |
+| --- | --- | --- |
+| Guerra: comando | *abrir guerra de clubes*, com liga opcional; 2 a 8 pessoas | Feito. Também *abrir guerra* e *jogar guerra dos times*. Liga desconhecida: o bot avisa e não abre a sala |
+| Guerra: sorteio | Um clube diferente para cada um, até o fim | Feito. Sem liga: só os gigantes. Com liga: gigantes e médios (os pequenos só entram se faltar clube) |
+| Guerra: temas | 10 temas + os da liga; 5 sorteados sem repetir | Feito: 10 temas, mais Rei do Brasileirão e Libertadores (Brasileirão), Libertadores (Argentino) e Noites de Champions (ligas europeias) |
+| Guerra: jogada | 1 jogador do SEU clube, 3 tentativas, sem repetir o jogador | Feito, com a conferência de clube da Escalação. Carreira sem fonte não gasta tentativa |
+| Guerra: rodada e fim | 75 s; melhor valor leva; empate dá aos dois; acaba antes se decidido | Feito |
+| Guerra: imagens | Sorteio, rodada, revelação, final | Feito (4 fases). Na revelação, quem levou ganha a etiqueta LEVOU no lugar da coroa (mais legível no celular) |
+| Maleta: comando | *abrir maleta*; 2 a 6 pessoas | Feito. Também *abrir jogo da maleta* |
+| Maleta: rodadas | 6 rodadas (GOL, DEF, DEF, MEI, MEI, ATA); o dobro de maletas | Feito. Os dois temas de DEF e os dois de MEI nunca se repetem na mesma partida |
+| Maleta: vez | Serpente; número abre; *ok* ou *trocar* (1 vez); 45 s / 30 s | Feito. Se não sobrar maleta fechada, a pessoa fica com a que abriu. Esgotou o tempo: maleta ao acaso ou fica com a aberta |
+| Maleta: fim da rodada | Mostrar as maletas que ninguém abriu | Feito ("A lenda X ficou na maleta! 😱") |
+| Maleta: placar | Soma das notas; desempate por lendas | Feito |
+| Maleta: conteúdo | 16 temas, 16 a 22 jogadores | 16 temas, 334 jogadores (18 a 24 por tema). Com 6 pessoas (12 maletas), todo tema tem lendas, bons e frias suficientes |
+| Maleta: imagens | Quadro, maleta aberta, times, final | Feito. A maleta aberta aparece em destaque no próprio quadro |
+| Ajuda do admin | *ajuda adm* no privado; no grupo, manda no privado | Feito. Quem não é admin: nada no privado; no grupo, "é só do admin" |
+| Novidades | Entrada nova | `2026-11-29`, com 4 itens |
+| Testes | Cobrir os dois jogos e a ajuda | `tests/rodada19.test.ts`: 6 testes (partida completa da Guerra e da Maleta, auditoria das listas, imagens) |
+| Extra | — | A imagem de *ajuda* ficou compacta: com 26 jogos em grupo, os botões passavam por cima do rodapé |
+
+Fora do plano: nada ficou pendente. Seguem de fora os itens de 39.4.
