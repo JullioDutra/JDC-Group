@@ -90,10 +90,12 @@ export function guerraBoard(spec: { phase: Phase; state: GuerraParty }): ReactEl
             : box({ flexGrow: 1, width: 300 });
     return box(
       {
-        alignItems: 'center', gap: 16, height: rowH, padding: '0 20px 0 0', borderRadius: 18, overflow: 'hidden', flexShrink: 0,
+        alignItems: 'center', gap: 16, height: rowH, padding: '0 20px 0 0', borderRadius: 18, flexShrink: 0,
         backgroundColor: won ? 'rgba(200,255,62,0.12)' : C.panel, border: `2px solid ${won ? C.lime : C.panelLine}`,
       },
-      box({ width: 12, height: rowH, backgroundColor: colorOf(p.jid), flexShrink: 0 }),
+      // Sem overflow 'hidden' na linha (máscara cara no satori): a faixa arredonda os
+      // próprios cantos (16 = raio da linha menos a borda).
+      box({ width: 12, height: rowH - 4, backgroundColor: colorOf(p.jid), flexShrink: 0, borderTopLeftRadius: 16, borderBottomLeftRadius: 16 }),
       ...(phase === 'final' ? [txt(`${i + 1}º`, { fontFamily: BODY, fontWeight: 700, fontSize: 30, color: won ? C.lime : C.muted, width: 46, flexShrink: 0 })] : []),
       box(
         { flexDirection: 'column', gap: 6, width: 300, flexShrink: 0 },
