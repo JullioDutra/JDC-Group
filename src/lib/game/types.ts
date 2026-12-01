@@ -839,7 +839,7 @@ export type Outgoing =
   /** Agenda o fim da rodada (QStash). Não é enviado ao grupo. */
   | { type: 'schedule'; delaySeconds: number; token: string; /** Grupo do prazo quando a resposta sai no privado (Impostor da Pergunta). */ groupJid?: string }
   /** Mensagem no privado de uma pessoa (o segredo do Impostor). name = para avisar no grupo se falhar. */
-  | { type: 'dm'; to: string; text: string; name: string };
+  | { type: 'dm'; to: string; text: string; name: string; /** Aviso se o envio falhar (padrão: o da carta do Impostor). */ failNote?: string };
 
 export type ImageSpec =
   | { kind: 'challenge'; host: string }

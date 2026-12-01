@@ -64,3 +64,29 @@ test('Duplas com tema: geral, tudo e qualquer tema do Impostor; tema desconhecid
   assert.equal(asText(await say(guesserOf(s, other).replace('@s', ''), secret.name)), '');
   assert.equal(((await store.getActiveMatch(G))!.state as DuplasParty).closed, false);
 });
+
+test('Admin no privado: "grupos" lista e "falar N texto" posta no grupo como mensagem do bot', async () => {
+  const groups = [
+    { jid: '111@g.us', name: 'Amigos do Futebol', size: 12 },
+    { jid: '222@g.us', name: 'Pelada de Quinta', size: 8 },
+  ];
+  const store = new MemoryStore();
+  const deps = { store, lookup: async () => null, canManageGroup: (jid: string) => jid === 'admin@s', listGroups: async () => groups };
+  const pv = (who: string, text: string) => handleMessage({ id: `p${Math.random()}`, groupJid: who, senderJid: who, senderName: 'X', text, private: true }, deps);
+
+  assert.equal(asText(await pv('outro@s', 'grupos')), '', 'quem não é admin não recebe nada');
+  assert.equal((await pv('outro@s', 'falar 1 oi')).length, 0);
+  assert.match(asText(await pv('admin@s', 'grupos')), /1\. Amigos do Futebol \(12 pessoas\)\n2\. Pelada de Quinta[\s\S]*falar 2 texto/);
+  const out = await pv('admin@s', 'falar 2 Boa noite, galera!\nHoje tem jogo novo.');
+  const dm = out.find((o): o is Extract<Outgoing, { type: 'dm' }> => o.type === 'dm')!;
+  assert.equal(dm.to, '222@g.us');
+  assert.equal(dm.text, 'Boa noite, galera!\nHoje tem jogo novo.', 'o texto vai como está, sem dizer quem pediu');
+  assert.match(asText(out.filter((o) => o.type === 'text')), /Mandei no grupo \*Pelada de Quinta\*/);
+  assert.match(asText(await pv('admin@s', 'falar oi')), /Diga o número do grupo/);
+  assert.match(asText(await pv('admin@s', 'falar 9 oi')), /Diga o número do grupo/);
+  // Com um grupo só: o número no começo é parte do texto quando não é um grupo.
+  groups.splice(1);
+  const one = await pv('admin@s', 'falar 10 minutos para começar');
+  assert.equal(one.find((o): o is Extract<Outgoing, { type: 'dm' }> => o.type === 'dm')!.text, '10 minutos para começar');
+  assert.match(asText(await pv('admin@s', 'ajuda adm')), /falar 2 texto/);
+});

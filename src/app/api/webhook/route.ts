@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
   try {
     const started = Date.now();
-    const outgoing = await handleMessage(message, { store, lookup: createLookup(store), canManageGroup: ownerCheck(), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck(), brasileirao: () => loadBrasileirao(), announce: true });
+    const outgoing = await handleMessage(message, { store, lookup: createLookup(store), canManageGroup: ownerCheck(), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck(), brasileirao: () => loadBrasileirao(), announce: true, listGroups: async () => (await provider.listGroups?.()) ?? [] });
     const handled = Date.now();
     await dispatch(provider, message.groupJid, outgoing, publicOrigin(request));
     // Uma linha por mensagem (sem texto nem telefone): onde veio, quantas saídas e o tempo do jogo e do envio.

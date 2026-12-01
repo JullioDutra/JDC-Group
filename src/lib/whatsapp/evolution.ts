@@ -184,7 +184,24 @@ export const evolution: WhatsAppProvider = {
     }
     return false;
   },
+
+  listGroups: () => evolutionGroups(),
 };
+
+/** Grupos da instância do jogo (só dela), em ordem alfabética. */
+export async function evolutionGroups(): Promise<Array<{ jid: string; name: string; size?: number }>> {
+  const { url, instance, headers } = evolutionConfig();
+  const response = await fetch(`${url}/group/fetchAllGroups/${encodeURIComponent(instance)}?getParticipants=false`, {
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`Evolution grupos ${response.status}`);
+  const data = (await response.json().catch(() => [])) as Array<{ id?: string; subject?: string; size?: number }>;
+  return (Array.isArray(data) ? data : [])
+    .filter((g) => g.id?.endsWith('@g.us'))
+    .map((g) => ({ jid: g.id!, name: (g.subject ?? '').trim() || 'Grupo sem nome', ...(typeof g.size === 'number' ? { size: g.size } : {}) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+}
 
 const RESTART_KEY = 'evolution-restart';
 const RESTART_EVERY_MS = 15 * 60_000;

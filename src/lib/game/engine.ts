@@ -68,6 +68,8 @@ export interface EngineDeps {
   announce?: boolean;
   /** Simulador do Brasileirão: dados ao vivo (sem a função, a versão guardada). */
   brasileirao?: () => Promise<SimData>;
+  /** Grupos do número do jogo (o "grupos"/"falar" do admin no privado). */
+  listGroups?: () => Promise<Array<{ jid: string; name: string; size?: number }>>;
 }
 
 
@@ -418,6 +420,13 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
     return admin ? [text(adminHelpText(siteUrl()))] : [];
   }
+  // "grupos" e "falar 2 texto": o admin manda o bot postar no grupo, como mensagem do bot.
+  if (ADMIN_GROUPS.test(norm) || ADMIN_SAY.test(msg.text.trim())) {
+    const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
+    const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
+    // Quem não é admin segue o caminho normal (ex.: resposta do Impostor da Pergunta que começa com "mandar").
+    if (admin) return adminSay(msg.text.trim(), deps);
+  }
   const cardWords = ['oi', 'ola', 'oi bot', 'carta', 'minha carta', 'segredo', 'meu segredo', 'pergunta', 'minha pergunta'];
   const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
   // Duplas (rodada 21): quem dá a dica pede o segredo de novo no privado.
@@ -462,6 +471,43 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     if (!conflict) return [];
   }
   return [text('Não consegui anotar agora. Manda a resposta de novo.')];
+}
+
+const ADMIN_GROUPS = /^(grupos|meus grupos|lista de grupos|listar grupos)$/;
+/** "falar 2 texto", "falar no grupo 2: texto", "mandar texto" (com 1 grupo só). A quebra de linha do texto é mantida. */
+const ADMIN_SAY = /^(falar|fala|mandar|enviar|postar)(?:\s+no\s+grupo)?\s+([\s\S]+)$/i;
+
+/**
+ * Admin no privado: "grupos" lista os grupos do número do jogo; "falar N texto"
+ * posta o texto no grupo N como mensagem do bot (sem dizer quem pediu).
+ */
+async function adminSay(raw: string, deps: EngineDeps): Promise<Outgoing[]> {
+  let groups: Array<{ jid: string; name: string; size?: number }> = [];
+  try {
+    groups = (await deps.listGroups?.()) ?? [];
+  } catch (error) {
+    console.error('listar grupos falhou', error);
+    return [text('Não consegui buscar os grupos agora. Tente de novo em instantes.')];
+  }
+  if (!groups.length) return [text('Não achei nenhum grupo do bot.')];
+  const list = groups.map((g, i) => `${i + 1}. ${g.name}${g.size ? ` (${g.size} pessoas)` : ''}`).join('\n');
+  const say = raw.match(ADMIN_SAY);
+  if (!say) return [text(`📋 *Grupos do bot*\n${list}\n\nPara postar: *falar 2 texto da mensagem* (o número do grupo e o texto). Sai como mensagem do bot.`)];
+  let body = say[2];
+  let index = groups.length === 1 ? 0 : -1;
+  const num = body.match(/^(\d{1,2})\s*[:\-–]?\s+([\s\S]+)$/);
+  if (num && Number(num[1]) >= 1 && Number(num[1]) <= groups.length) {
+    index = Number(num[1]) - 1;
+    body = num[2];
+  }
+  body = body.trim();
+  if (index < 0) return [text(`Diga o número do grupo: *falar 2 texto*.\n\n${list}`)];
+  if (!body) return [text('Faltou o texto. Ex.: *falar 1 Boa noite, galera!*')];
+  const group = groups[index];
+  return [
+    { type: 'dm', to: group.jid, name: group.name, text: body, failNote: `❌ Não consegui mandar no grupo *${group.name}*. Tente de novo.` },
+    text(`✅ Mandei no grupo *${group.name}*.`),
+  ];
 }
 
 async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgoing[]> {

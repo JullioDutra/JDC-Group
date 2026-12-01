@@ -17,6 +17,8 @@ export interface WhatsAppProvider {
   sendReaction(groupJid: string, messageId: string, senderJid: string, emoji: string): Promise<void>;
   /** Envio travado (ex.: mídia com "Connection Closed"): tenta recuperar a conexão. true = tentou. */
   recover?(): Promise<boolean>;
+  /** Grupos em que o número do jogo está (para o "falar" do admin no privado). */
+  listGroups?(): Promise<Array<{ jid: string; name: string; size?: number }>>;
 }
 
 export function getProvider(): WhatsAppProvider {
