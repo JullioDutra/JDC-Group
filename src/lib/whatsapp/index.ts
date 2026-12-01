@@ -9,6 +9,8 @@ import { zapi } from './zapi';
 export interface WhatsAppProvider {
   /** Converte o corpo do webhook em mensagem de grupo; null = ignorar. */
   parseWebhook(body: unknown): IncomingMessage | null;
+  /** Diagnóstico: por que uma mensagem de grupo foi ignorada (null = não era mensagem de grupo de outra pessoa). */
+  ignoredReason?(body: unknown): string | null;
   sendText(groupJid: string, text: string): Promise<void>;
   sendImage(groupJid: string, png: Buffer, caption?: string): Promise<void>;
   /** Reage a uma mensagem recebida (ex.: ✅). */

@@ -71,6 +71,18 @@ function pickSender(candidates: Array<string | undefined>): string | undefined {
 }
 
 export const evolution: WhatsAppProvider = {
+  /** Só para o log: mensagem de grupo, de outra pessoa, que o jogo não usou (sem texto, outra instância...). */
+  ignoredReason(body) {
+    const payload = body as UpsertPayload;
+    const event = (payload?.event ?? '').toLowerCase().replace(/_/g, '.');
+    const key = payload?.data?.key;
+    if (event !== 'messages.upsert' || !key?.remoteJid?.endsWith('@g.us') || key.fromMe) return null;
+    const expected = evolutionConfig().instance;
+    if (expected && payload.instance && payload.instance !== expected) return 'outra instância';
+    if (!textOf(payload.data?.message)) return 'sem texto (foto, figurinha, áudio...)';
+    return 'sem remetente reconhecido';
+  },
+
   parseWebhook(body) {
     const payload = body as UpsertPayload;
     const event = (payload?.event ?? '').toLowerCase().replace(/_/g, '.');

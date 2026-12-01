@@ -24,16 +24,30 @@ export async function POST(request: Request) {
   }
 
   const provider = getProvider();
-  const message = provider.parseWebhook(await request.json().catch(() => null));
-  if (!message) return NextResponse.json({ ok: true, ignored: true });
+  const body = await request.json().catch(() => null);
+  const message = provider.parseWebhook(body);
+  if (!message) {
+    // Diagnóstico (sem texto nem telefone): mensagem de grupo que o jogo não usou.
+    const why = provider.ignoredReason?.(body);
+    if (why) console.log(`webhook: ignorada (${why})`);
+    return NextResponse.json({ ok: true, ignored: true });
+  }
 
   const store = getStore();
   // Gateways reenviam webhooks: cada mensagem é processada uma única vez.
-  if (!(await store.markProcessed(message.id))) return NextResponse.json({ ok: true, duplicate: true });
+  if (!(await store.markProcessed(message.id))) {
+    console.log('webhook: repetida (já processada)');
+    return NextResponse.json({ ok: true, duplicate: true });
+  }
 
   try {
+    const started = Date.now();
     const outgoing = await handleMessage(message, { store, lookup: createLookup(store), canManageGroup: ownerCheck(), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck(), brasileirao: () => loadBrasileirao(), announce: true });
+    const handled = Date.now();
     await dispatch(provider, message.groupJid, outgoing, publicOrigin(request));
+    // Uma linha por mensagem (sem texto nem telefone): onde veio, quantas saídas e o tempo do jogo e do envio.
+    const where = message.private ? 'privado' : `grupo …${message.groupJid.replace(/@g\.us$/, '').slice(-4)}`;
+    console.log(`webhook: ${where} → ${outgoing.length} saída(s) · jogo ${handled - started} ms · envio ${Date.now() - handled} ms`);
     return NextResponse.json({ ok: true, sent: outgoing.length });
   } catch (error) {
     console.error('webhook failed', error);
