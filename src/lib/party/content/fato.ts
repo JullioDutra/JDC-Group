@@ -1,3 +1,5 @@
+import { FACTS_EXTRA_R23 } from './rodada23-perguntas';
+import { FACTS_R23 } from './rodada23';
 import type { ContentCategory } from '../../game/types';
 import { FACTS_GERAIS } from './fato-gerais';
 import { FACTS_R11 } from './rodada11';
@@ -143,6 +145,8 @@ export const FACTS: FactCard[] = [
   ...FACTS_R11,
   ...FACTS_R14,
   ...FACTS_R16,
+  ...FACTS_R23,
+  ...FACTS_EXTRA_R23,
 ];
 
 export function getFact(id: string): FactCard | undefined {

@@ -1,3 +1,4 @@
+import { LINEUPS_R23 } from './rodada23-futebol';
 /**
  * "Que time é esse?": escalações titulares de jogos marcantes.
  * Curadoria: só entra time com escalação conferida (final/jogo citado em `match`).
@@ -332,6 +333,7 @@ export const LINEUPS: Lineup[] = [
     match: 'final da Conference League de 2026, 1 x 0 no Rayo Vallecano',
     lines: [['Henderson'], ['Riad', 'Lacroix', 'Canvot'], ['Muñoz', 'Wharton', 'Kamada', 'Mitchell'], ['Ismaïla Sarr', 'Mateta', 'Yéremy Pino']],
   },
+  ...LINEUPS_R23,
 ];
 
 export function getLineup(id: string): Lineup | undefined {

@@ -234,7 +234,9 @@ test('Top 100 do Dia: lista do dia igual para todos, acerto vale a posição, 1 
   const { TOP100_LISTS, listOfDay, dayKey } = await import('../src/lib/party/content/top100');
   assert.ok(TOP100_LISTS.length >= 4);
   for (const l of TOP100_LISTS) {
-    assert.equal(l.items.length, 100, l.id);
+    assert.ok(l.items.length >= 100 && l.items.length <= 120, l.id);
+    assert.ok(l.items.every((it) => it.rank >= 1), l.id);
+    if (l.items.length > 100) assert.ok(l.items.slice(100).every((it) => it.rank === l.items[99].rank), 'só empatados além do corte');
     assert.ok(l.items.every((it, i) => i === 0 || it.rank >= l.items[i - 1].rank), `ordem em ${l.id}`);
   }
   assert.deepEqual(parsePartyStart('top 100'), { game: 'top100', rest: '' });

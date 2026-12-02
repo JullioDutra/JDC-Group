@@ -1,3 +1,5 @@
+import { SURVIVOR_EXTRA_R23 } from './rodada23-listas';
+import { SURVIVOR_R23 } from './rodada23';
 import type { ContentCategory } from '../../game/types';
 import { SURVIVOR_R11 } from './rodada11';
 import { SURVIVOR_R15 } from './rodada15';
@@ -447,6 +449,8 @@ export const SURVIVOR_LISTS: SurvivorList[] = [
   ...SURVIVOR_R11,
   ...SURVIVOR_R15,
   ...SURVIVOR_R16,
+  ...SURVIVOR_R23,
+  ...SURVIVOR_EXTRA_R23,
 ];
 
 /** Listas com menos itens que isso ficam fora do sorteio. */

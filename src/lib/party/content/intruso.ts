@@ -1,3 +1,4 @@
+import { INTRUSO_R23 } from './rodada23';
 /**
  * "Intruso": 5 nomes, 4 têm algo em comum e 1 não. Curadoria: o motivo tem
  * que ser verificável e estável (com data de corte quando puder mudar).
@@ -475,6 +476,7 @@ export const INTRUSO_SETS: IntrusoSet[] = [
   ...INTRUSO_R11,
   ...INTRUSO_R14,
   ...INTRUSO_R16,
+  ...INTRUSO_R23,
 ];
 
 export function getIntrusoSet(id: string): IntrusoSet | undefined {

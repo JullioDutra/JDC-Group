@@ -1,3 +1,5 @@
+import { QUIZ_EXTRA_R23 } from './rodada23-perguntas';
+import { EMOJI_R23, RELAMPAGO_R23 } from './rodada23';
 import type { ContentCategory } from '../../game/types';
 import { EMOJI_GERAIS, RELAMPAGO_GERAIS } from './cards-gerais';
 import { EMOJI_R11, RELAMPAGO_R11 } from './rodada11';
@@ -146,6 +148,7 @@ export const EMOJI_CARDS: Card[] = [
   ...EMOJI_R11,
   ...EMOJI_R14,
   ...EMOJI_R16,
+  ...EMOJI_R23,
 ];
 
 export const RELAMPAGO_CARDS: Card[] = [
@@ -328,6 +331,8 @@ export const RELAMPAGO_CARDS: Card[] = [
   ...RELAMPAGO_R11,
   ...RELAMPAGO_R14,
   ...RELAMPAGO_R16,
+  ...RELAMPAGO_R23,
+  ...QUIZ_EXTRA_R23,
 ];
 
 export const CARDS = { emoji: EMOJI_CARDS, relampago: RELAMPAGO_CARDS };

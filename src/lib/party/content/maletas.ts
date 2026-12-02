@@ -444,6 +444,31 @@ export const MALETA_THEMES: MaletaTheme[] = [
     'Thomas Müller:87, Lukas Podolski:82, Mario Gómez:82, Klaas-Jan Huntelaar:83, Dirk Kuyt:82, Memphis Depay:82, Cody Gakpo:82, Kevin Kurányi:78, Oliver Bierhoff:82, Marc Overmars:85, Rob Rensenbrink:86',
     'Ricky van Wolfswinkel:60, Vincent Janssen:64, Pierre-Michel Lasogga:64, Patrick Helmes:68',
   ),
+  // Rodada 23: todos atuaram na Bundesliga. As notas são avaliações internas do jogo.
+  theme(
+    'r23-gol-bundesliga', 'GOL', 'mundo', 'Goleiros da Bundesliga', 'quem jogou a primeira divisão alemã',
+    'Manuel Neuer:97, Oliver Kahn:96, Sepp Maier:94, Jens Lehmann:89, Andreas Köpke:88',
+    'Marc-André ter Stegen:88, Yann Sommer:85, Kevin Trapp:83, Péter Gulácsi:82, Gregor Kobel:86, Lukáš Hrádecký:82, René Adler:82, Roman Weidenfeller:83, Bernd Leno:83, Timo Hildebrand:80',
+    'Loris Karius:68, Michael Rensing:66, Thomas Kraft:65, Tim Wiese:72',
+  ),
+  theme(
+    'r23-def-bundesliga', 'DEF', 'mundo', 'Defensores da Bundesliga', 'quem jogou a primeira divisão alemã',
+    'Franz Beckenbauer:99, Philipp Lahm:95, Mats Hummels:90, Andreas Brehme:90, Lúcio:91',
+    'David Alaba:88, Dante:82, Rafinha:80, Per Mertesacker:84, Łukasz Piszczek:82, Willy Sagnol:84, Martín Demichelis:82, Naldo:82, Jürgen Kohler:88',
+    'Diego Contento:65, Heiko Westermann:72, Sebastian Boenisch:64, Bastian Oczipka:70',
+  ),
+  theme(
+    'r23-mei-bundesliga', 'MEI', 'mundo', 'Meias da Bundesliga', 'quem jogou a primeira divisão alemã',
+    'Lothar Matthäus:98, Michael Ballack:92, Bastian Schweinsteiger:92, Toni Kroos:94, Kevin De Bruyne:94',
+    'Marco Reus:87, Mario Götze:85, Mesut Özil:87, Shinji Kagawa:84, Diego:86, Zé Roberto:86, Ivan Rakitić:85, Mark van Bommel:85, Thomas Häßler:88',
+    'Renato Sanches:70, Carlos Eduardo:68, José Sosa:66, Nuri Şahin:72',
+  ),
+  theme(
+    'r23-ata-bundesliga', 'ATA', 'mundo', 'Atacantes da Bundesliga', 'quem jogou a primeira divisão alemã',
+    'Robert Lewandowski:96, Gerd Müller:98, Arjen Robben:93, Franck Ribéry:93, Karl-Heinz Rummenigge:94, Erling Haaland:94',
+    'Miroslav Klose:87, Mario Gómez:85, Lukas Podolski:83, Pierre-Emerick Aubameyang:87, Edin Džeko:85, Roy Makaay:87, Claudio Pizarro:85, Mario Mandžukić:85',
+    'Nicklas Bendtner:66, Franco Di Santo:65, Ádám Szalai:69, Pierre-Michel Lasogga:65',
+  ),
 ];
 
 export function getMaletaTheme(id: string): MaletaTheme | undefined {

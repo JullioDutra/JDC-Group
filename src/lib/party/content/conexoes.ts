@@ -1,3 +1,4 @@
+import { CONEXOES_R23 } from './rodada23';
 import type { ContentCategory } from '../../game/types';
 import { CONEXOES_R11 } from './rodada11';
 import { CONEXOES_R14 } from './rodada14';
@@ -480,6 +481,7 @@ export const CONEXOES: ConexoesPuzzle[] = [
   ...CONEXOES_R14,
   ...CONEXOES_R15,
   ...CONEXOES_R16,
+  ...CONEXOES_R23,
 ];
 
 export function getConexoes(id: string): ConexoesPuzzle | undefined {

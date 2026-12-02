@@ -34,6 +34,13 @@ export const CLASSICOS: Classico[] = [
   { name: 'Clássico das Multidões', clubs: ['sport', 'santa-cruz'] },
   { name: 'Re-Pa', clubs: ['remo', 'paysandu'] },
   { name: 'Dérbi Campineiro', clubs: ['ponte-preta', 'guarani'] },
+  // Rodada 23: clássicos regionais, com os clubes já cadastrados.
+  { name: 'Clássico Goiano', clubs: ['goias', 'vila-nova'] },
+  { name: 'Clássico da Capital Catarinense', clubs: ['avai', 'figueirense'] },
+  { name: 'Clássico das Multidões de Alagoas', clubs: ['crb', 'csa'] },
+  { name: 'Clássico-Rei Potiguar', clubs: ['abc', 'america-rn'] },
+  { name: 'Clássico das Emoções', clubs: ['nautico', 'santa-cruz'] },
+  { name: 'Clássico dos Maiorais', clubs: ['treze', 'campinense'] },
   // Argentina
   { name: 'Superclássico', clubs: ['boca', 'river'] },
   { name: 'Clássico de Avellaneda', clubs: ['racing', 'independiente'] },

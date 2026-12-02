@@ -1,3 +1,8 @@
+import { CRAVADA_LISTS } from '../src/lib/party/content/cravada';
+import { FLAGS } from '../src/lib/party/content/flags';
+import { CLASSICOS } from '../src/lib/party/content/guerra';
+import { IMPOSTOR_QUESTIONS } from '../src/lib/party/content/impostor-perguntas';
+import { MALETA_THEMES } from '../src/lib/party/content/maletas';
 /**
  * Inventário do conteúdo por jogo (rodada 15): total, por assunto e quantos
  * itens citam 2025 ou 2026. Toda rodada de conteúdo começa por aqui (plano,
@@ -19,15 +24,16 @@ import { WHOIS } from '../src/lib/party/content/whois';
 import { TOP10_LISTS } from '../src/lib/party/top10-lists';
 
 const recent = (x: unknown) => /202[56]/.test(JSON.stringify(x));
-const games: Array<[string, readonly object[]]> = [
+const games: Array<[string, readonly object[], string?]> = [
   ['Quem é', WHOIS], ['Emoji', CARDS.emoji], ['Quiz Relâmpago', CARDS.relampago], ['Fato ou Fake', FACTS], ['Chute Certo', CHUTE_QUESTIONS],
   ['Linha do Tempo', TIMELINE], ['Intruso', INTRUSO_SETS], ['Conexões', CONEXOES], ['Sobrevivente', SURVIVOR_LISTS], ['Top 10', TOP10_LISTS],
+  ['Cravada', CRAVADA_LISTS], ['Bandeiraço', FLAGS, 'geral'], ['Maleta', MALETA_THEMES], ['Guerra: clássicos', CLASSICOS], ['Impostor da Pergunta', IMPOSTOR_QUESTIONS],
   ['Top 100', TOP100_LISTS], ['Anagrama', ANAGRAMS], ['Impostor', IMPOSTOR_SECRETS], ['Que Time', LINEUPS],
 ];
-const rows = games.map(([name, items]) => {
+const rows = games.map(([name, items, fallback = 'futebol']) => {
   const by: Record<string, number> = {};
   for (const i of items) {
-    const cat = (i as { category?: string }).category ?? 'futebol';
+    const cat = (i as { category?: string }).category ?? fallback;
     by[cat] = (by[cat] ?? 0) + 1;
   }
   return { name, total: items.length, recent: items.filter(recent).length, by };
@@ -37,4 +43,5 @@ for (const r of rows.sort((a, b) => a.total - b.total)) {
   console.log(`| ${r.name} | ${r.total} | ${r.recent} | ${Object.entries(r.by).map(([k, v]) => `${k} ${v}`).join(', ')} |`);
 }
 console.log(`\nStop: ${STOP_CATEGORIES.length} categorias.`);
-console.log('Os três mais magros (comece por eles):', rows.slice(0, 3).map((r) => r.name).join(', '));
+console.log(`Maleta: ${MALETA_THEMES.reduce((n, t) => n + t.players.length, 0)} entradas de jogadores (um jogador pode estar em mais de um tema).`);
+console.log('Duplas compartilha os segredos do Impostor. Jogos dinâmicos usam a base de jogadores do ambiente; não entram nessa contagem local.');

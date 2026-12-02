@@ -1,3 +1,4 @@
+import { ANAGRAM_THEMES_R23 } from './rodada23';
 import type { ContentCategory } from '../../game/types';
 
 /**
@@ -133,6 +134,7 @@ export const ANAGRAM_THEMES: AnagramTheme[] = [
       'Dallas, Filadélfia|filadelfia, Azteca|estadio azteca, MetLife, Maple, Zayu, Clutch, Trionda, Cabo Verde, Curaçao|curacao, ' +
       'Jordânia|jordania, Uzbequistão|uzbequistao, Noruega',
   },
+  ...ANAGRAM_THEMES_R23,
 ];
 
 /** Temas do Anagrama que o Impostor não herda (ele já tem os seus, com outros nomes). */
