@@ -917,6 +917,8 @@ export interface FlagSpec {
   hoist?: { color: string; width: number };
   /** Cantão (canto superior esquerdo) com uma bandeira simples dentro. */
   canton?: { flag: FlagSpec; width: number; height: number };
+  /** Estrelas de cinco pontas: centro relativo, raio em fração da altura e rotação em graus. */
+  stars?: Array<{ color: string; cx: number; cy: number; radius: number; rotation?: number }>;
   /** Losango central (Brasil). */
   diamond?: { color: string };
 }

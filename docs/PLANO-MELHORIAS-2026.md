@@ -2525,3 +2525,75 @@ As rodadas 20, 21 e 22 sobem juntas na VPS.
 
 - A dica passa a ser **1 palavra**. Mensagem com mais de uma palavra, na vez do dicador, ganha o aviso "a dica é 1 palavra só" (uma vez) e não conta.
 - A regra do nome continua: dica (de 1 palavra) que é o nome ou pedaço dele dá a rodada às outras duplas. Fora da vez, tudo é ignorado.
+
+## 43. Rodada 23: mais variedade nos jogos existentes (02/12)
+
+Pedido: adicionar mais conteúdo aos jogos existentes. Esta rodada amplia os
+acervos locais, sem alterar comandos, pontuação, partidas salvas ou integração
+com WhatsApp. Inventário obtido com `node --import tsx scripts/inventario.ts`.
+
+### 43.1 Inventário e metas
+
+| Jogo | Antes | Meta de adição |
+| --- | ---: | ---: |
+| Conexões | 59 | 10 tabuleiros |
+| Sobrevivente | 98 | 6 listas fechadas |
+| Intruso | 138 | 12 conjuntos |
+| Chute Certo | 175 | 12 perguntas |
+| Quiz Relâmpago | 287 | 16 perguntas |
+| Fato ou Fake | 213 | 12 afirmações explicadas |
+| Emoji | 207 | 16 cartas |
+| Anagrama | 505 | 6 temas com 20 palavras cada |
+| Impostor / Duplas | 2.362 segredos compartilhados | Herança dos 120 novos nomes |
+| Impostor da Pergunta | 250 pares | 40 pares (20 futebol, 20 gerais) |
+
+Demais acervos: Top 100 12; Que Time 63; Top 10 107; Quem é 138;
+Linha do Tempo 268; Stop 24 categorias. Conexões recebe prioridade entre os
+acervos pequenos. Rankings e escalações ficam para uma rodada com pesquisa
+específica; não serão preenchidos com números estimados.
+
+### 43.2 Fontes e curadoria
+
+- Química: [tabela periódica da IUPAC, edição de 04/05/2022](https://iupac.org/wp-content/uploads/2022/05/IUPAC_Periodic_Table_A3-04May22.pdf).
+- Geografia: [divisão territorial do IBGE Educa](https://educa.ibge.gov.br/criancas/brasil/2850-nosso-territorio/19637-divisao-territorial.html).
+- Futebol: vínculos geográficos estáveis dos clubes; fatos históricos com fonte
+  registrada junto ao bloco de perguntas. Nenhum resultado de 2026.
+- Matemática: propriedades e resultados calculáveis, com enunciados que especificam
+  a base, o intervalo e as condições. Listas fechadas devem incluir todas as respostas.
+- Pares do Impostor: perguntas autorais de opinião, sempre pedindo o mesmo tipo de resposta.
+- Emojis e temas: composições autorais, palavras reconhecíveis, sem imagens externas.
+- Conferir IDs, repetição de enunciados, colisão de comandos, apelidos e os 16 itens
+  de cada Conexões. Manter política restrita ao opt-in existente.
+
+### 43.3 Fora desta rodada
+
+Novos modos, alterações de regras, coleta de Transfermarkt, números de temporada
+em andamento, migrações de banco e publicação na VPS.
+
+### 43.4 Planejado x entregue
+
+| Grupo | Planejado inicialmente | Entregue |
+|---|---|---|
+| Palavras compartilhadas | 120 em 6 temas | 160 em 8 temas, no Anagrama, Impostor e Duplas |
+| Perguntas e desafios | Quiz 16; Chute 12; Fato 12; Emoji 16 | Quiz 40; Chute 28; Fato 28; Emoji 16 |
+| Lógica | Conexões 10; Intruso 12; Sobrevivente 6 | Conexões 10; Intruso 12; Sobrevivente 10 |
+| Impostor da Pergunta | 40 pares | 40 pares |
+| Futebol e cronologia (escopo ampliado) | Pesquisar e ampliar | 16 fichas de craques; 8 escalações; 22 eventos; 4 temas de Maleta e 6 clássicos |
+| Rankings (escopo ampliado) | Recuperar proposta do Top 100 | Top 100 +4 listas (422 respostas, incluindo 214 reaproveitadas); Top 10 +4; Cravada +5 herdadas e estádios corrigidos |
+| Bandeiras e Stop | Ampliar com fidelidade | 12 bandeiras; estrelas de 3 existentes corrigidas; Stop +77 formas normalizadas em duas categorias |
+| Jogos com base dinâmica e fotos | Auditar limites | Filtros de fama preservados; sem carga no banco remoto ou novas fotos sem licença verificada |
+
+O inventário completo, as fontes, os critérios, os comandos de validação e as
+pendências estão em [EXPANSAO-CONTEUDO-2026-12.md](EXPANSAO-CONTEUDO-2026-12.md).
+Os totais compartilhados não são somados como conteúdo inédito independente.
+Validação: **257 testes passaram**, checagem de tipos e build de produção passaram;
+quatro quadros de Top 100 gerados e bandeiras revisadas visualmente.
+
+### 43.5 Escopo ampliado pelo usuário
+
+O usuário pediu o máximo de conteúdo de qualidade em todos os jogos, com
+jogadores reconhecíveis e prioridade adicional ao Top 100, pesquisa extensa e
+planejamento detalhado antes do próximo jogo novo. O roteiro completo está em
+[EXPANSAO-CONTEUDO-2026-12.md](EXPANSAO-CONTEUDO-2026-12.md). As metas de 43.1 são
+agora a primeira leva, e não o limite da expansão. A restrição inicial a mudanças
+de regras é flexibilizada para os empates do Top 100 e a prioridade de resposta exata no Sobrevivente (evita confundir Toy Story 2 com Toy Story).

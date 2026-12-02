@@ -1,3 +1,4 @@
+import { WHOIS_R23 } from './rodada23-futebol';
 /**
  * "Quem é?": cada ficha tem 5 dicas, da mais difícil para a mais fácil.
  * Curadoria: só fatos estáveis e conferidos (nada que mude com a temporada).
@@ -806,6 +807,7 @@ export const WHOIS: WhoIsCard[] = [
   ...WHOIS_GERAIS,
   ...WHOIS_R14,
   ...WHOIS_R16,
+  ...WHOIS_R23,
 ];
 
 export function getWhoIs(id: string): WhoIsCard | undefined {

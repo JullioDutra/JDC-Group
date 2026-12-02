@@ -26,6 +26,18 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-02',
+    date: '02/12',
+    items: [
+      { head: 'Impostor: 8 temas e 160 palavras', lines: ['Impostor, Duplas e Anagrama com Johto,', 'fundamentos do futebol e 6 temas gerais.'], games: ['impostor'] },
+      { head: 'Impostor da Pergunta: +40 pares', lines: ['Mais 20 pares de futebol e 20 gerais.', 'Mande: abrir impostor pergunta.'], games: ['impostor'] },
+      { head: 'Top 100: 4 listas novas', lines: ['Copas, jogos por seleções, estádios e Johto.', 'Empatados no corte também entram no quadro.'] },
+      { head: 'Craques e finais históricas', lines: ['Quem é: +16 fichas. Que Time: +8 finais.', 'Maleta: +4 temas. Guerra: +6 clássicos.'] },
+      { head: 'Mais variedade nas rodadas', lines: ['Quiz +40; Chute +28; Fato +28; Emoji +16.', 'Conexões +10; Intruso +12; Linha +22.'] },
+      { head: 'Listas e bandeiras', lines: ['Top 10 +4; Sobrevivente +10 listas.', 'Bandeiraço +12 países; Stop com mais palavras.'] },
+    ],
+  },
+  {
     // Rodadas 21 e 22 sobem juntas: uma entrada só.
     id: '2026-11-29c',
     date: '29/11',

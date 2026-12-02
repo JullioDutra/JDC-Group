@@ -37,7 +37,9 @@ export function askableRanks(list: CravadaList): number[] {
 
 const words = (title: string) => normalize(title).split(' ').filter((w) => w.length >= 4);
 
-const fromTop100 = TOP100_LISTS.map(
+// A lista corrigida substitui o sorteio do snapshot antigo; o ID antigo continua legível.
+const replacedIds = new Set(['estadios-mundo']);
+const fromTop100 = TOP100_LISTS.filter((l) => !l.originId || replacedIds.has(l.originId) || !CRAVADA_WIKI.some((w) => w.id === l.originId)).map(
   (l): CravadaList => ({ id: `t100:${l.id}`, category: l.category, title: l.title, source: l.source, kind: l.kind, items: l.items, tags: words(l.title) }),
 );
 
@@ -46,10 +48,10 @@ const fromTop10 = TOP10_LISTS.map(
   (l): CravadaList => ({ id: `t10:${l.id}`, category: l.category, title: l.title, source: l.source, kind: 'coisas', items: l.items, tags: words(l.title) }),
 ).filter((l) => l.items.length >= 8 && askableRanks(l).length >= 5);
 
-export const CRAVADA_LISTS: CravadaList[] = [...CRAVADA_WIKI, ...fromTop100, ...fromTop10];
+export const CRAVADA_LISTS: CravadaList[] = [...CRAVADA_WIKI.filter((l) => !replacedIds.has(l.id)), ...fromTop100, ...fromTop10];
 
 export function getCravadaList(id: string): CravadaList | undefined {
-  return CRAVADA_LISTS.find((l) => l.id === id);
+  return CRAVADA_LISTS.find((l) => l.id === id) ?? CRAVADA_WIKI.find((l) => l.id === id);
 }
 
 /** Temas que o grupo pode pedir (palavra → listas). A ordem é a da mensagem de temas. */

@@ -1,3 +1,4 @@
+import { IMPOSTOR_QUESTIONS_R23 } from './rodada23';
 /**
  * Impostor da Pergunta (rodada 21): cada par tem a pergunta do grupo e a do
  * impostor. A resposta das duas é do mesmo tipo (um jogador, um clube, uma
@@ -276,6 +277,7 @@ export const IMPOSTOR_QUESTIONS: ImpostorQuestion[] = [
     ['Qual o melhor meio de transporte?', 'Como você vai para o trabalho ou para a escola?'],
     ['Qual o melhor lugar da casa?', 'Em qual lugar da casa você passa mais tempo?'],
   ]),
+  ...IMPOSTOR_QUESTIONS_R23,
 ];
 
 export function getImpostorQuestion(id: string): ImpostorQuestion | undefined {

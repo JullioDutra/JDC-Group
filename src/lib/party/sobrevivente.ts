@@ -1,7 +1,7 @@
 import { firstName, isChatter } from '../game/text';
 import type { ContentCategory, IncomingMessage, Outgoing, PartyPlayer, SobreviventeParty } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, answerMatches, award, normalizeAnswer, pendingResults, react, schedule, shuffle, text, freshFirst } from './common';
-import { getSurvivorList, survivorPool } from './content/sobrevivente';
+import { getSurvivorList, survivorPool, type SurvivorList } from './content/sobrevivente';
 import { safeName } from '../images/glyphs';
 
 /**
@@ -65,13 +65,19 @@ function turnPrompt(state: SobreviventeParty, deps: PartyDeps): Outgoing[] {
   ];
 }
 
+/** Uma sequência numerada exata não pode ser confundida com o filme anterior por distância de edição. */
+export function matchSurvivorItem(list: SurvivorList, raw: string): number {
+  const guess = normalizeAnswer(raw);
+  const exact = list.items.findIndex((forms) => forms.some((form) => normalizeAnswer(form) === guess));
+  return exact >= 0 ? exact : list.items.findIndex((forms) => answerMatches(forms, guess));
+}
+
 export function sobreviventeAnswer(state: SobreviventeParty, player: PartyPlayer, msg: IncomingMessage, deps: PartyDeps, save: Save): Promise<Outgoing[]> | Outgoing[] {
   if (state.players[state.turn]?.jid !== player.jid) return [];
   const raw = msg.text.trim();
   if (raw.length < 1 || raw.length > 50 || /[?\n]/.test(raw) || isChatter(raw)) return [];
   const list = getSurvivorList(state.order[state.round])!;
-  const guess = normalizeAnswer(raw);
-  const index = list.items.findIndex((forms) => answerMatches(forms, guess));
+  const index = matchSurvivorItem(list, raw);
   player.missed = 0;
   if (index !== -1 && !state.used.includes(index)) {
     state.used.push(index);

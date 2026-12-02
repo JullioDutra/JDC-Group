@@ -13,7 +13,7 @@ import { dayKey, getTop100, listOfDay, type Top100List } from './content/top100'
 export const TOP100_LIVES = 10;
 
 export const TOP100_RULES = [
-  'Uma lista de 100 por dia, a mesma para todos os grupos. Cada grupo joga uma vez por dia.',
+  'Um Top 100 por dia, igual para todos os grupos. Empatados no corte também entram. Cada grupo joga uma vez por dia.',
   'Mandem nomes à vontade: cada acerto vale a posição do item (o 87º vale 87 pontos).',
   `Errar gasta 1 vida (cada um tem ${TOP100_LIVES}). Nome já revelado não gasta.`,
   `São ${Math.round(PARTY_CONFIG.top100.seconds / 60)} minutos. Vence quem somar mais pontos.`,
@@ -39,7 +39,7 @@ export function startTop100(state: Top100Party, deps: PartyDeps): Outgoing[] {
       image: { kind: 'top100Board', state: structuredClone(state), final: false },
       caption:
         `💯 *Top 100 do Dia* (${state.day.split('-').reverse().join('/')})\n*${list.title}*\n\n` +
-        `Mandem nomes! Cada acerto vale a posição (o 87º vale 87). ${TOP100_LIVES} vidas cada. ${Math.round(PARTY_CONFIG.top100.seconds / 60)} minutos.`,
+        `Esta lista tem ${list.items.length} respostas${list.items.length > 100 ? ", incluindo os empatados no corte" : ""}.\nMandem nomes! Cada acerto vale a posição (o 87º vale 87). ${TOP100_LIVES} vidas cada. ${Math.round(PARTY_CONFIG.top100.seconds / 60)} minutos.`,
     },
     schedule(state, PARTY_CONFIG.top100.seconds, deps.now.getTime(), 't100'),
   ];
@@ -95,7 +95,7 @@ export function top100Answer(state: Top100Party, player: PartyPlayer, msg: Incom
     const out: Outgoing[] = [text(`✅ *${who}*: ${item.rank}º · *${item.name}*${item.detail ? ` (${item.detail})` : ''} (+${item.rank})`)];
     if (state.found.every(Boolean)) return save([...out, ...finishTop100(state, 'Lista completa!')]);
     const count = state.found.filter(Boolean).length;
-    if (count % 25 === 0) out.push({ type: 'image', image: { kind: 'top100Board', state: structuredClone(state), final: false }, caption: `${count} de 100 achados.` });
+    if (count % 25 === 0) out.push({ type: 'image', image: { kind: 'top100Board', state: structuredClone(state), final: false }, caption: `${count} de ${list.items.length} achados.` });
     return save(out);
   }
   // Errou. Palpite errado repetido não gasta vida.
@@ -134,7 +134,7 @@ export function finishTop100(state: Top100Party, reason: string): Outgoing[] {
     {
       type: 'image',
       image: { kind: 'top100Board', state: structuredClone(state), final: true },
-      caption: [reason, `O grupo achou ${found} de 100.`, headline, lines.join('\n'), `Fonte: ${list.source}.`, 'Amanhã tem outra lista: mande *top 100*.'].join('\n\n'),
+      caption: [reason, `O grupo achou ${found} de ${list.items.length}.`, headline, lines.join('\n'), `Fonte: ${list.source}.`, 'Amanhã tem outra lista: mande *top 100*.'].join('\n\n'),
     },
   ];
 }

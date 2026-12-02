@@ -1,3 +1,4 @@
+import { TIMELINE_R23 } from './rodada23-listas';
 import type { ContentCategory } from '../../game/types';
 import { TIMELINE_R11 } from './rodada11';
 import { TIMELINE_R14 } from './rodada14';
@@ -266,6 +267,7 @@ export const TIMELINE: TimelineEvent[] = [
   ...TIMELINE_R11,
   ...TIMELINE_R14,
   ...TIMELINE_R16,
+  ...TIMELINE_R23,
 ];
 
 export function getEvent(id: string): TimelineEvent | undefined {

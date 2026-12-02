@@ -1,4 +1,5 @@
 import type { ContentCategory, Top10Item } from '../../game/types';
+import { TOP100_EXPANSAO } from './top100-expansao';
 import { TOP100_WIKI } from './top100-wiki';
 
 /**
@@ -8,6 +9,8 @@ import { TOP100_WIKI } from './top100-wiki';
  */
 export interface Top100List {
   id: string;
+  /** Snapshot compartilhado com a Cravada, para evitar sorteio duplicado. */
+  originId?: string;
   category: ContentCategory;
   title: string;
   source: string;
@@ -73,8 +76,15 @@ const ROTATION = [
 ];
 /** Primeiro dia (Brasília) desta ordem: ROTATION[0] cai nele. */
 const ROTATION_START = '2026-11-19';
+const EXPANSION_START = '2026-12-02';
+const EXPANSION_ROTATION = [
+  'r23-artilheiros-copas', 'rs-100-musicas', 'municipios-2022', 'r23-pokemon-johto',
+  'r23-estadios-mundo', 'rs-100-artistas', 'paises-area', 'maior-brasileiro-2012',
+  'r23-jogos-selecoes', 'rs-100-vozes', 'medalhas-olimpicas', 'pokemon-1-100',
+  'estadios-brasil', 'pib-2026', 'elementos-1-100', 'paises-populacao',
+];
 
-const ALL_LISTS: Top100List[] = [...TOP100_WIKI, ELEMENTOS, POKEMON];
+const ALL_LISTS: Top100List[] = [...TOP100_WIKI, ELEMENTOS, POKEMON, ...TOP100_EXPANSAO];
 export const TOP100_LISTS: Top100List[] = [
   ...ROTATION.map((id) => ALL_LISTS.find((l) => l.id === id)).filter((l): l is Top100List => Boolean(l)),
   ...ALL_LISTS.filter((l) => !ROTATION.includes(l.id)),
@@ -91,7 +101,10 @@ export function dayKey(now: Date): string {
 
 /** Lista do dia: a mesma para todos os grupos; gira pela lista inteira. */
 export function listOfDay(now: Date): Top100List {
-  const days = Math.round((Date.parse(`${dayKey(now)}T00:00:00Z`) - Date.parse(`${ROTATION_START}T00:00:00Z`)) / 86_400_000);
-  const n = TOP100_LISTS.length;
-  return TOP100_LISTS[((days % n) + n) % n];
+  const day = dayKey(now);
+  const expanded = day >= EXPANSION_START;
+  const rotation = expanded ? EXPANSION_ROTATION : ROTATION;
+  const start = expanded ? EXPANSION_START : ROTATION_START;
+  const days = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000);
+  return getTop100(rotation[((days % rotation.length) + rotation.length) % rotation.length])!;
 }

@@ -66,6 +66,14 @@ function shapes(spec: FlagSpec, x: number, y: number, w: number, h: number, key:
   if (spec.canton) {
     out.push(...shapes(spec.canton.flag, x, y, w * spec.canton.width, h * spec.canton.height, `${key}-canton`));
   }
+  for (const [index, star] of (spec.stars ?? []).entries()) {
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const angle = -Math.PI / 2 + i * Math.PI / 5 + (star.rotation ?? 0) * Math.PI / 180;
+      const radius = h * star.radius * (i % 2 === 0 ? 1 : (3 - Math.sqrt(5)) / 2);
+      return `${x + w * star.cx + Math.cos(angle) * radius},${y + h * star.cy + Math.sin(angle) * radius}`;
+    }).join(' ');
+    out.push(el('polygon', { points, fill: star.color }, `star${index}`));
+  }
   return out;
 }
 
@@ -242,6 +250,8 @@ const T100_COLORS = ['#38BDF8', '#FF8A3D', '#C084FC', '#F472B6', '#FACC15', '#34
 export function top100Board(state: Top100Party, final: boolean): ReactElement {
   const list = getTop100(state.listId);
   const items = list?.items ?? [];
+  const rows = Math.ceil(items.length / 10);
+  const cellHeight = Math.min(88, Math.floor(940 / Math.max(rows, 1)) - 6);
   const colorOf = (jid: string) => T100_COLORS[Math.max(0, state.players.findIndex((p) => p.jid === jid)) % T100_COLORS.length];
   const cell = (i: number) => {
     const it = items[i];
@@ -249,7 +259,7 @@ export function top100Board(state: Top100Party, final: boolean): ReactElement {
     const show = hit || final;
     return box(
       {
-        width: 91, height: 88, flexDirection: 'column', padding: '4px 6px', borderRadius: 10,
+        width: 91, height: cellHeight, flexDirection: 'column', padding: '4px 6px', borderRadius: 10,
         backgroundColor: hit ? colorOf(hit.jid) : 'rgba(255,255,255,0.04)', border: `2px solid ${hit ? colorOf(hit.jid) : C.panelLine}`,
       },
       txt(it ? it.rank : i + 1, { fontFamily: DISPLAY, fontSize: 18, color: hit ? C.ink : 'rgba(255,255,255,0.45)' }),
@@ -261,12 +271,12 @@ export function top100Board(state: Top100Party, final: boolean): ReactElement {
   const found = state.found.filter(Boolean).length;
   const ranked = [...state.players].sort((a, b) => b.score - a.score).slice(0, 4);
   return stage(
-    box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.7), pill(final ? 'RESULTADO' : `${found} DE 100`, final ? C.lime : C.panel, final ? C.ink : C.lime, 22)),
+    box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.7), pill(final ? 'RESULTADO' : `${found} DE ${items.length}`, final ? C.lime : C.panel, final ? C.ink : C.lime, 22)),
     txt(upper(fit(list?.title ?? 'Top 100 do Dia', 70)), { fontFamily: DISPLAY, fontSize: (list?.title.length ?? 0) > 50 ? 30 : 38, lineHeight: 1.1, marginTop: 10 }),
     box(
       { gap: 14, marginTop: 6, marginBottom: 10, flexWrap: 'wrap' },
       ...ranked.map((p) => txt(`${firstName(p.name)} ${p.score}`, { fontSize: 22, fontWeight: 700, color: colorOf(p.jid) })),
     ),
-    box({ flexWrap: 'wrap', gap: 6, width: 968 }, ...items.slice(0, 100).map((_, i) => cell(i))),
+    box({ flexWrap: 'wrap', gap: 6, width: 968 }, ...items.map((_, i) => cell(i))),
   );
 }
