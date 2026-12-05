@@ -2525,3 +2525,274 @@ As rodadas 20, 21 e 22 sobem juntas na VPS.
 
 - A dica passa a ser **1 palavra**. Mensagem com mais de uma palavra, na vez do dicador, ganha o aviso "a dica é 1 palavra só" (uma vez) e não conta.
 - A regra do nome continua: dica (de 1 palavra) que é o nome ou pedaço dele dá a rodada às outras duplas. Fora da vez, tudo é ignorado.
+
+## 43. Planejamento: Melhores do Ano na web, conteúdo de todos os jogos e 4 jogos novos (05/12)
+
+> Pedidos (resumo do áudio):
+> - Melhores do Ano numa **página web** (não no WhatsApp):
+>   - o admin cria as categorias, os indicados e o prazo;
+>   - *iniciar votação* gera uma imagem bonita e manda o link no grupo;
+>   - cada um vota uma categoria por vez, põe nome e e-mail e confirma, 1 voto por pessoa;
+>   - parciais em gráfico só para o admin, e o resultado com gráficos bem feitos para mandar ao grupo;
+>   - visual de Oscar / Bola de Ouro, com a logo da Cartolândia (que o admin sobe pelo site).
+> - **Conteúdo:** aumento considerável em todos os jogos (Chute Certo e os outros), sem ficar repetitivo.
+> - **Jogos novos:**
+>   - carreira revelada clube a clube;
+>   - um modo só do Brasileirão, inspirado na Guerra de Clubes, mas com dinâmica nova;
+>   - Duplas jogando as perguntas dos outros modos;
+>   - um modo novo em duplas, inovador.
+
+Esta seção é só o planejamento. Cada parte vira uma rodada própria, com o seu "planejado x entregue".
+
+---
+
+### 43.1 Melhores do Ano: votação na web
+
+#### O que já existe
+
+- **No WhatsApp:**
+  - *ativar melhores do ano* abre a coleta;
+  - o pessoal manda *indicar mensagem* ou *indicar "texto" "autor"*;
+  - o admin classifica com *classificar indicação ID categoria N*.
+- **Categorias:** as 22 do dossiê (`src/lib/awards/categories.ts`, ex.: Cartoleiro do Ano, Rei das Fakes, Pérola do Ano).
+- **O que é novo:** a votação na web parte disso, com as categorias do dossiê e as indicações já classificadas como sugestões de indicados.
+
+#### As 4 fases
+
+| Fase | Quem | Onde | O que acontece |
+| --- | --- | --- | --- |
+| 1. Preparar | Admin | Página do admin | Edição, logo, prazo, categorias e indicados; prévia da página |
+| 2. Abrir | Admin (ou o relógio) | WhatsApp | Imagem de abertura + link no grupo |
+| 3. Votar | Todo mundo | Página pública | Uma categoria por vez, revisão, nome + e-mail, confirmação |
+| 4. Resultado | Admin | Página do admin + WhatsApp | Gráficos, imagens por categoria, revelação no grupo |
+
+#### Fase 1: a página do admin (`/admin/melhores-do-ano`, com a ADMIN_KEY, como as outras)
+
+- **Edição:**
+  - nome ("Melhores do Ano 2026");
+  - texto de abertura;
+  - **início e fim da votação** (horário de Brasília);
+  - grupo(s) do WhatsApp onde anunciar, escolhidos da lista que o *grupos* já mostra.
+- **Logo da Cartolândia:**
+  - envio pelo próprio site, com prévia e botão de trocar;
+  - fica guardada no banco, como as fotos do Rosto Borrado;
+  - aparece na página de votação e em todas as imagens.
+- **Categorias:**
+  - criar, editar, reordenar (arrastar) e arquivar;
+  - cada categoria tem nome, descrição curta e tipo (pessoa, frase/lance, nome do grupo);
+  - botão "começar pelo dossiê", que carrega as 22 categorias atuais.
+- **Indicados por categoria:**
+  - de 2 a 8 indicados;
+  - cada um tem nome, legenda (a frase, o lance, o motivo) e foto opcional;
+  - as **indicações do WhatsApp** daquela categoria aparecem ao lado como sugestões: um clique vira indicado.
+- **Prévia:** abre a página de votação exatamente como o eleitor vê, sem registrar voto.
+- **Estados da edição:** rascunho → agendada → **aberta** → encerrada → resultado publicado.
+  - Depois de aberta, dá para corrigir texto e foto, mas não adicionar nem tirar indicado (isso invalidaria votos já dados).
+
+#### Fase 2: abrir no WhatsApp
+
+- *iniciar votação* (admin, no grupo, ou *falar* pelo privado) manda a **imagem de abertura** com o link na legenda.
+  - A imagem traz a logo da Cartolândia, "A votação dos Melhores do Ano 2026 está aberta", o número de categorias e o prazo.
+- Se o início estiver agendado, o bot anuncia sozinho na hora marcada (o mesmo agendador das rodadas).
+- *lembrete votação*: imagem com contagem regressiva e número de pessoas que já votaram, **sem parcial**.
+  - Opcional: lembrete automático 24 h e 1 h antes do fim.
+- *encerrar votação* (ou o fim do prazo): imagem "votação encerrada, resultado em breve".
+
+#### Fase 3: a página de quem vota (`/melhores-do-ano`, pensada para o celular)
+
+1. **Capa:** logo da Cartolândia, título, contagem regressiva até o fim, "22 categorias, uns 3 minutos" e o botão **Começar**.
+2. **Uma categoria por vez:**
+   - nome e descrição da categoria, e os indicados em cartões grandes (foto, nome, legenda);
+   - toca para escolher, e a barra mostra "Categoria 3 de 22";
+   - dá para voltar e avançar;
+   - as escolhas ficam guardadas no aparelho até a confirmação: fechar a página sem querer não perde nada.
+3. **Revisão:** todas as escolhas numa lista, com "trocar" em cada uma.
+4. **Identificação:**
+   - nome e e-mail;
+   - aviso curto: "usamos só para garantir 1 voto por pessoa; apagamos depois do resultado".
+5. **Confirmar:** tela de voto confirmado, com animação dourada. Ninguém vê parcial.
+
+**1 voto por pessoa** (proteção em camadas):
+- **E-mail único:** sem diferenciar maiúsculas; no Gmail, pontos e "+algo" contam como o mesmo e-mail.
+- **Marca no aparelho:** quem já votou vê "você já votou" ao abrir de novo.
+- **Limite por rede:** poucos votos por hora vindos da mesma internet. É folgado, para uma casa com várias pessoas conseguir votar.
+- **Revisão do admin:** lista de quem votou, com botão de **anular** voto suspeito.
+
+Limite honesto: e-mail sem confirmação não impede quem inventa e-mails. Duas opções para reforçar (decisão do dono, em 43.5):
+- **(a) Link pessoal pelo WhatsApp** (recomendado):
+  - a pessoa manda *votar* no privado do bot e recebe um link só dela, ligado ao número;
+  - 1 voto por número, sem custo e sem cadastro;
+  - nome e e-mail continuam no formulário.
+- **(b) Código por e-mail:** precisa de um serviço de e-mail e de um domínio próprio (o endereço sslip.io não serve para mandar e-mail).
+
+#### Fase 4: parciais e resultado
+
+- **Parciais ao vivo, só para o admin** (atualizam a cada 15 s):
+  - total de eleitores e participação ao longo do tempo (linha por hora);
+  - por categoria: **barras horizontais ordenadas**, com votos e %;
+  - empate no topo destacado.
+- **Resultado** (depois de encerrar):
+  - a mesma página, com os números finais;
+  - botão **gerar imagens**: uma imagem por categoria (o vencedor em destaque, estilo envelope do Oscar, e as barras de todos os indicados com %) e uma imagem-resumo com todos os vencedores;
+  - cada imagem pode ser **mandada no grupo** pelo bot ou baixada.
+- **Revelação no grupo** (o admin controla o suspense):
+  - *revelar 3*: categoria 3;
+  - *revelar próxima*: segue a ordem;
+  - *revelar todos*: uma por vez, com pausa entre elas.
+
+#### Visual (a única página diferente do Duelo de Craques)
+
+- Preto profundo com dourado em degradê, brilho discreto e detalhes de troféu: espírito de Oscar e Bola de Ouro.
+- Títulos em fonte serifada elegante (ex.: Playfair Display ou Cinzel); texto em fonte limpa.
+- Cartões dos indicados com borda dourada; o selecionado ganha brilho.
+- A logo da Cartolândia no topo e nas imagens; o resto do site continua com a cara do Duelo de Craques.
+
+#### Dados e privacidade
+
+- **Tabelas novas:**
+  - edições (nome, estado, início, fim, logo, texto);
+  - categorias (ordem, nome, descrição, tipo);
+  - indicados (nome, legenda, foto);
+  - eleitores (nome, e-mail normalizado, hora, marca de rede guardada cifrada, anulado ou não);
+  - votos (eleitor, categoria, indicado).
+- **Gravação:** o voto só é gravado na confirmação, tudo de uma vez.
+- **Privacidade:** o e-mail só aparece para o admin. Há um botão "apagar dados pessoais" depois do resultado, e a lista pode ser exportada antes, se quiser.
+- **Carga:** a votação é leve para a VPS (dezenas de pessoas).
+
+#### Entrega em 3 etapas
+
+1. **Página do admin:** edição, logo, categorias, indicados e prévia. **Página de votação** completa, com 1 voto por pessoa.
+2. **Parciais e resultado com gráficos, imagens para o WhatsApp e comandos:** *iniciar votação*, *lembrete votação*, *encerrar votação* e *revelar*.
+3. **Automático:** abertura e encerramento pelo relógio, lembretes e (se escolhido) o link pessoal pelo WhatsApp.
+
+---
+
+### 43.2 Conteúdo de todos os jogos
+
+**Critério (vale para tudo):**
+- fato atemporal e conferível;
+- dado de 2026 só com fonte;
+- nada que ainda esteja em andamento;
+- sem item repetido;
+- futebol primeiro, mantendo as outras categorias.
+
+Cada lote ganha auditoria automática nos testes: duplicado, resposta contida na pergunta, formato e tamanho para caber na imagem.
+
+**Inventário e meta:**
+
+| Jogo | Hoje | Meta | Foco do que entra |
+| --- | --- | --- | --- |
+| Chute Certo | 224 (futebol 54) | **450** (futebol 160) | Anos de títulos, idades de estreia, capacidade de estádios, placares históricos, números de Copa |
+| Fato ou Fake | 284 (futebol 71) | **500** (futebol 180) | Curiosidades de Copa, recordes, regras do jogo, histórias de clubes |
+| Intruso | 180 (futebol 44) | **320** (futebol 130) | Quem não jogou no clube X, quem não foi campeão de Y, seleções, técnicos |
+| Emoji | 261 (futebol 79) | **400** (futebol 160) | Clubes, apelidos de craques, estádios, títulos |
+| Relâmpago | 373 (futebol 100) | **600** (futebol 250) | Perguntas curtas de resposta única |
+| Quem É | 191 (futebol 56) | **320** (futebol 150) | Fichas com 4 dicas, da mais difícil à mais fácil |
+| Linha do Tempo | 268 (futebol 81) | **420** (futebol 180) | Títulos, transferências, Copas, fundação de clubes |
+| Conexões | 59 (futebol 22) | **120** (futebol 60) | O mais magro: 4 grupos de 4 por tabuleiro |
+| Sobrevivente | 98 (futebol 37) | **180** (futebol 90) | Listas fechadas (campeões, artilheiros, sedes) |
+| Stop | 24 categorias | **50** | Categorias de futebol (clube com S, jogador argentino...) |
+| Anagrama | 505 palavras / 22 temas | **800 / 30** | Temas novos: estádios, técnicos, seleções africanas... |
+| Bandeiraço | 58 países | **150** | Seleções de todas as Copas e mais países do mundo |
+| Que Time É Esse | 63 escalações | **110** | Times históricos (cada escalação conferida) |
+| Top 10 | 107 listas | **160** | Rankings fechados e com fonte |
+| Top 100 do dia | 12 listas | **20** | Uma lista nova por semana a mais |
+| Cravada | 98 listas | **140** | Rankings com posição exata |
+| Impostor | 2.362 segredos / 58 temas | **3.000 / 70** | Temas novos de futebol e gerais |
+| Impostor da Pergunta | 250 pares | **350** | Mais pares, com o mesmo tipo de resposta |
+| Jogo da Maleta | 61 temas | **72** | Pacote *brasil* (os de fora já são 40) |
+| Guerra de Clubes | 59 clássicos | **75** | Clássicos regionais |
+| Gerados da base (Escalação, Carreira, Ponte, Grade, Pênaltis, Leilão) | 194 mil jogadores | Temas novos | A base não acaba; entram temas e critérios novos (ex.: Grade com mais títulos) |
+
+**Ordem:**
+1. Os mais magros: Conexões, Sobrevivente, Bandeiraço, Que Time, Stop e Chute (futebol).
+2. Depois: Quem É, Intruso, Emoji, Fato ou Fake e Linha do Tempo.
+3. Por último: Relâmpago, listas (Top 10, Top 100, Cravada), Anagrama e Impostor.
+
+São de 4 a 5 rodadas de conteúdo, cada uma com testes e novidades.
+
+---
+
+### 43.3 Jogos novos
+
+#### A. Trajetória (carreira clube a clube)
+
+- **A rodada começa só com o primeiro clube:** "Santos → ?".
+- **Palpites:** cada um tem 1 palpite por clube revelado. O próximo clube aparece quando todos da sala palpitaram ou o tempo (25 s) acaba.
+- **Pontos:** quem acertar primeiro leva, e quanto antes, mais vale (100, 80, 60, 40...).
+- **Sem acerto:** se a carreira terminar sem acerto, saem 2 dicas extras (posição e seleção; iniciais) antes da revelação.
+- **Conteúdo:** jogadores conhecidos da base com 4 clubes ou mais. Não acaba.
+- **Imagem:** a trajetória "crescendo" a cada clube, com a resposta e os pontos no fim.
+- **Variações:** *abrir trajetória brasileirão* (só quem passou por clubes brasileiros) e *trajetória difícil* (menos famosos).
+
+#### B. Brasileirão do Grupo (o modo do Brasileirão)
+
+- **Base:** a ideia da Guerra (cada um defende um clube), com a cara de um campeonato.
+- **Clubes:** cada um escolhe o seu clube da Série A no começo, em ordem de sorteio (ou recebe um clube sorteado). Os clubes são exclusivos.
+- **Turno:** cada um enfrenta todos uma vez.
+  - 4 pessoas = 3 rodadas; 6 = 5; 8 = 7 (com 8, o anfitrião escolhe entre turno curto e completo).
+- **Cada rodada tem jogos de verdade** (Ana × Bia, Caio × Duda):
+  - **o mandante escolhe o tema** entre 2 sorteados (Rei do Brasileirão, estreia mais antiga, mais jogos, gigantes, joias...);
+  - cada um manda 1 jogador que passou pelo seu clube;
+  - **o placar sai da diferença:** atropelo vira 3 × 0, vitória normal 2 × 1, por um triz 1 × 0, igual 1 × 1.
+- **Clássico de verdade vale dobro:** se o jogo é Fla × Flu, vale 6 pontos. Os 59 clássicos já estão prontos.
+- **Tabela** (imagem no estilo do Brasileirão, a cada rodada):
+  - colunas: pontos, jogos, vitórias, empates, derrotas e saldo;
+  - **G-4 da Libertadores** em verde e **Z-4** em vermelho, nas mesas maiores.
+- **Fim:** campeão com taça dourada, artilheiro (quem venceu por mais gols) e o rebaixado da zoeira.
+
+#### C. Duplas jogando os outros modos
+
+- *abrir duplas quem é*, *duplas chute*, *duplas relâmpago*, *duplas fato ou fake*, *duplas bandeira*, *duplas emoji*.
+- **Como funciona:** o bot sorteia as duplas e joga as perguntas do modo escolhido.
+  - Cada dupla tem 1 resposta por pergunta: vale a primeira que um dos dois mandar.
+  - O ponto é da dupla.
+- **No Chute Certo:** vale o chute mais perto, por dupla.
+- **Placar:** de duplas, nas mesmas imagens dos modos, e o vencedor é uma dupla.
+- **Conteúdo:** o dos próprios modos, então cresce junto com a 43.2.
+
+#### D. Sintonia (o modo novo em duplas)
+
+- **A cada rodada sai um pedido:** "um craque careca", "um clube com verde na camisa", "um técnico português", "uma comida de estádio".
+- **Respostas no privado:** os dois da dupla respondem **no privado do bot**, cada um sem ver o outro.
+- **Revelação:** o bot mostra as respostas de todas as duplas lado a lado.
+- **Pontos:**
+  - **a dupla em sintonia** (os dois mandaram a mesma resposta) leva 3;
+  - **sintonia única**: se nenhuma outra dupla pensou o mesmo, +2;
+  - **resposta fora do pedido** (escolhida pela maioria das outras duplas): 0.
+- **Comparação:** nome de jogador e de clube é comparado pela base, então "CR7" e "Cristiano Ronaldo" contam igual.
+- **Partida:** 8 rodadas, e a última vale dobro.
+- **Conteúdo:** 400 pedidos (250 de futebol, 150 gerais), em níveis (fácil é parecido demais, difícil é aberto).
+- **Imagem:** os pares de respostas com uma linha ligando quando bate.
+
+---
+
+### 43.4 Ordem sugerida
+
+1. **Melhores do Ano** (o prazo é o fim do ano): etapas 1, 2 e 3 de 43.1.
+2. **Trajetória** e o primeiro lote de conteúdo (os mais magros).
+3. **Brasileirão do Grupo** e **Sintonia**.
+4. **Duplas nos outros modos** e os lotes seguintes de conteúdo.
+
+### 43.5 Decisões do dono antes de começar
+
+1. **Melhores do Ano: 1 voto por pessoa.**
+   - Só nome + e-mail (como pedido),
+   - ou também o **link pessoal pelo WhatsApp** (recomendado, mais seguro).
+2. **Pode pular categoria?**
+   - Obrigatório votar em todas,
+   - ou ter "prefiro não votar nesta".
+3. **Quem pode votar:**
+   - qualquer pessoa com o link,
+   - ou só quem está no grupo (o link pessoal resolve isso).
+4. **Revelação:** com números (votos e %) ou só o vencedor e a ordem.
+5. **Brasileirão do Grupo:**
+   - cada um escolhe o clube ou recebe sorteado;
+   - com 8 pessoas, turno completo ou curto.
+
+### 43.6 O que fica de fora
+
+- **Login com Google ou Facebook na votação:** mais atrito, e não precisa.
+- **Código por e-mail:** fica de fora enquanto não houver domínio próprio.
+- **Classificação real do Brasileirão 2026:** campeonato em andamento. O modo usa só a história dos jogadores nos clubes.
+- **Mostrar parcial para quem vota:** influencia o resultado. A parcial é só do admin.
