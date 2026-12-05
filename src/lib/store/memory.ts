@@ -1,4 +1,5 @@
 import type { Nomination, NominationInput, NominationResult } from '../awards/types';
+import type { Ballot, BallotInput, VoteEdition } from '../votacao/types';
 import type { MatchPlayer, PlayerProfile, RankingRow, Session, SessionState, Side } from '../game/types';
 import { nameKeys } from '../players/keys';
 import type { ManualClub, ManualEntry, ManualPosition, PlayerRecord, StatKey } from '../players/types';
@@ -23,6 +24,49 @@ export class MemoryStore implements Store {
   async listNominations(groupJid: string, limit: number, offset: number): Promise<Nomination[]> {
     return structuredClone(this.nominations.filter(n => n.groupJid === groupJid).slice(offset, offset + limit));
   }
+  async listAllNominations(limit: number): Promise<Nomination[]> {
+    return structuredClone(this.nominations.slice(0, limit));
+  }
+
+  // ----- Melhores do Ano na web -----
+  private voteEditions = new Map<string, VoteEdition>();
+  private voteAssets = new Map<string, { mime: string; data: Buffer }>();
+  private ballots: Ballot[] = [];
+  async getVoteEdition(id: string) {
+    const e = this.voteEditions.get(id);
+    return e ? structuredClone(e) : null;
+  }
+  async saveVoteEdition(edition: VoteEdition) {
+    this.voteEditions.set(edition.id, { ...structuredClone(edition), updatedAt: new Date().toISOString() });
+  }
+  async putVoteAsset(id: string, mime: string, data: Buffer) { this.voteAssets.set(id, { mime, data: Buffer.from(data) }); }
+  async getVoteAsset(id: string) { return this.voteAssets.get(id) ?? null; }
+  async deleteVoteAsset(id: string) { this.voteAssets.delete(id); }
+  async addBallot(input: BallotInput): Promise<'ok' | 'duplicate'> {
+    if (this.ballots.some((b) => b.editionId === input.editionId && b.email === input.email)) return 'duplicate';
+    this.ballots.push({ ...structuredClone(input), id: String(this.ballots.length + 1), createdAt: new Date().toISOString(), voided: false });
+    return 'ok';
+  }
+  async listBallots(editionId: string) { return structuredClone(this.ballots.filter((b) => b.editionId === editionId)); }
+  async setBallotVoided(editionId: string, id: string, voided: boolean) {
+    const b = this.ballots.find((x) => x.editionId === editionId && x.id === id);
+    if (!b) return false;
+    b.voided = voided;
+    return true;
+  }
+  async countBallotsByIp(editionId: string, ipHash: string, sinceIso: string) {
+    return this.ballots.filter((b) => b.editionId === editionId && b.ipHash === ipHash && b.createdAt >= sinceIso).length;
+  }
+  async wipeBallotPersonalData(editionId: string) {
+    let n = 0;
+    for (const b of this.ballots) {
+      if (b.editionId !== editionId || b.email.startsWith('apagado-')) continue;
+      Object.assign(b, { name: 'apagado', email: `apagado-${b.id}`, ipHash: null, device: null });
+      n += 1;
+    }
+    return n;
+  }
+
   async classifyNomination(groupJid: string, id: string, category: number): Promise<boolean> {
     const row = this.nominations.find(n => n.groupJid === groupJid && n.id === id);
     if (!row || !Number.isInteger(category) || category < 1 || category > 22) return false;

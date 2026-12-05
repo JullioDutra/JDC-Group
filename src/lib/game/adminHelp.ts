@@ -35,11 +35,14 @@ export function adminHelpText(site: string): string {
     '*Melhores do Ano*',
     '• *ativar melhores do ano* · *desativar melhores do ano*',
     '• *classificar indicação <id> categoria <n>* · *indicações melhores do ano*',
+    '• Votação na web: *iniciar votação* · *lembrete votação* · *encerrar votação*',
+    '• Resultado: *revelar 3* · *revelar próxima* · *revelar todos* · *resultado votação*',
+    '• Todos: *votação* manda o link',
     '',
     '*Páginas* (pedem a ADMIN_KEY)',
     ...(url
-      ? [`• Correções: ${url}/admin`, `• Jogadores: ${url}/admin/jogadores`, `• Fotos do Rosto Borrado: ${url}/admin/rostos`]
-      : ['• /admin · /admin/jogadores · /admin/rostos']),
+      ? [`• Correções: ${url}/admin`, `• Jogadores: ${url}/admin/jogadores`, `• Fotos do Rosto Borrado: ${url}/admin/rostos`, `• Melhores do Ano: ${url}/admin/melhores-do-ano`]
+      : ['• /admin · /admin/jogadores · /admin/rostos · /admin/melhores-do-ano']),
     '',
     'No privado: *ajuda adm* mostra esta lista de novo.',
   ].join('\n');

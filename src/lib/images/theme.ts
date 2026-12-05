@@ -28,6 +28,8 @@ export const SIDE_COLOR = [C.host, C.guest] as const;
 
 export const DISPLAY = 'Anton';
 export const BODY = 'Barlow';
+/** Melhores do Ano (gala): títulos serifados. */
+export const SERIF = 'Playfair';
 
 type Style = CSSProperties;
 

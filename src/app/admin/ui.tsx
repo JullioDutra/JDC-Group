@@ -65,6 +65,7 @@ export function useAdminKey() {
 const TABS = [
   ['/admin/jogadores', 'Jogadores'],
   ['/admin/rostos', 'Rosto Borrado'],
+  ['/admin/melhores-do-ano', 'Melhores do Ano'],
 ] as const;
 
 export function AdminShell({ title, current, adminKey, onKey, children }: { title: string; current: string; adminKey: string; onKey: (k: string) => void; children: ReactNode }) {

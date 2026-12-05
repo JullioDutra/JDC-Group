@@ -1,4 +1,5 @@
 import { handleAwards } from '../awards/commands';
+import { handleVotacao } from '../votacao/whatsapp';
 import type { PlayerLookup } from '../ai';
 import type { Store } from '../store/types';
 import type { FactCheck, TeamJudge, WordCheck } from '../party/common';
@@ -526,6 +527,9 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   // Permissão explícita e fechada por padrão, inclusive fora do webhook de produção.
   const awards = await handleAwards(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (awards !== null) return awards;
+  // Melhores do Ano na web: anúncio, lembrete, encerramento e revelação (admin); link para todos.
+  const votacao = await handleVotacao(msg, store, Boolean(deps.canManageGroup && manager), now);
+  if (votacao !== null) return votacao;
 
   // O bot só "enxerga" grupos ativados; em qualquer outro, tudo é ignorado.
   // "ativar grupo" é do Finanças G&J (bot pessoal no número do admin): o jogo usa outro nome.

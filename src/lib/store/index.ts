@@ -2,7 +2,9 @@ import { MemoryStore } from './memory';
 import { NeonStore } from './neon';
 import type { Store } from './types';
 
-let store: Store | undefined;
+// No globalThis: no modo de desenvolvimento cada rota tem sua cópia do módulo,
+// e o banco em memória precisa ser um só (em produção é sempre o Postgres).
+const shared = globalThis as typeof globalThis & { __dueloStore?: Store };
 
 /**
  * Garante as tabelas antes do primeiro uso (CREATE TABLE IF NOT EXISTS),
@@ -29,11 +31,11 @@ function withSchema(neon: NeonStore): Store {
 
 /** Neon quando DATABASE_URL existe; memória (volátil) caso contrário. */
 export function getStore(): Store {
-  if (!store) {
+  if (!shared.__dueloStore) {
     const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-    store = url ? withSchema(new NeonStore(url)) : new MemoryStore();
+    shared.__dueloStore = url ? withSchema(new NeonStore(url)) : new MemoryStore();
   }
-  return store;
+  return shared.__dueloStore;
 }
 
 export function hasDatabase(): boolean {

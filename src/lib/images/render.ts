@@ -8,9 +8,10 @@ import { buildImage } from './templates';
 import sharp from 'sharp';
 import { blurredFaces, rostoSource, type Face } from './facePhoto';
 import { PHOTO_MAX_H, PHOTO_MAX_W } from './rosto';
-import { BODY, DISPLAY, H, W } from './theme';
+import { BODY, DISPLAY, H, SERIF, W } from './theme';
+import { getStore } from '../store';
 
-type Font = { name: string; data: Buffer; weight: 400 | 500 | 700; style: 'normal' };
+type Font = { name: string; data: Buffer; weight: 400 | 500 | 700; style: 'normal' | 'italic' };
 
 let fontsPromise: Promise<Font[]> | undefined;
 
@@ -18,15 +19,20 @@ let fontsPromise: Promise<Font[]> | undefined;
 function loadFonts(): Promise<Font[]> {
   fontsPromise ??= (async () => {
     const dir = path.join(process.cwd(), 'assets', 'fonts');
-    const [anton, barlow500, barlow700] = await Promise.all([
+    const [anton, barlow500, barlow700, playfair700, playfairItalic] = await Promise.all([
       readFile(path.join(dir, 'anton.woff')),
       readFile(path.join(dir, 'barlow-500.woff')),
       readFile(path.join(dir, 'barlow-700.woff')),
+      // Melhores do Ano (visual de gala): Playfair Display, licença SIL OFL (assets/fonts/PLAYFAIR-OFL.txt).
+      readFile(path.join(dir, 'playfair-700.woff')),
+      readFile(path.join(dir, 'playfair-400-italic.woff')),
     ]);
     return [
       { name: DISPLAY, data: anton, weight: 400, style: 'normal' },
       { name: BODY, data: barlow500, weight: 500, style: 'normal' },
       { name: BODY, data: barlow700, weight: 700, style: 'normal' },
+      { name: SERIF, data: playfair700, weight: 700, style: 'normal' },
+      { name: SERIF, data: playfairItalic, weight: 400, style: 'italic' },
     ];
   })();
   return fontsPromise;
@@ -67,6 +73,10 @@ export async function renderImage(spec: ImageSpec): Promise<Buffer> {
   let safe = glyphSafeSpec(spec);
   // Rosto Borrado: a foto entra pronta (borrada) depois do filtro de glifos.
   if (safe.kind === 'faceQuiz') safe = { ...safe, ...(await facePhoto(safe.photoId, safe.level, safe.faces)) };
+  // Melhores do Ano: a logo vem como id do arquivo guardado e entra como data URL.
+  if ((safe.kind === 'votoAnuncio' || safe.kind === 'votoCategoria' || safe.kind === 'votoResumo') && safe.logo && !safe.logo.startsWith('data:')) {
+    safe = { ...safe, logo: await voteLogo(safe.logo) };
+  }
   const element = glyphSafeTree(buildImage(safe)) as ReactElement;
   // Satori (o mesmo 0.15.2 do next/og) monta o SVG; o sharp (libvips, nativo)
   // faz o PNG. O next/og fazia o PNG em WebAssembly, com cerca de 3 vezes mais
@@ -103,5 +113,21 @@ async function facePhoto(photoId: string, level: number, faces?: Face[]): Promis
   } catch (error) {
     console.error('foto do rosto borrado falhou', photoId, error);
     return {};
+  }
+}
+
+/** Logo da votação (data URL), guardada na memória da instância; sem a logo, a imagem usa o nome. */
+const logos = new Map<string, string | null>();
+async function voteLogo(id: string): Promise<string | null> {
+  if (logos.has(id)) return logos.get(id)!;
+  try {
+    const asset = await getStore().getVoteAsset(id);
+    const url = asset ? `data:${asset.mime};base64,${asset.data.toString('base64')}` : null;
+    if (logos.size > 4) logos.clear();
+    logos.set(id, url);
+    return url;
+  } catch (error) {
+    console.error('logo da votação falhou', id, error);
+    return null;
   }
 }

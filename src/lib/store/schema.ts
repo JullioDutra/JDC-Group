@@ -1,5 +1,30 @@
 /** Migração idempotente: pode rodar quantas vezes for preciso. */
 export const SCHEMA_STATEMENTS: string[] = [
+  // Melhores do Ano na web (plano 43.1): a edição (config em jsonb), os arquivos (logo e fotos) e as cédulas.
+  `CREATE TABLE IF NOT EXISTS vote_editions (
+    id text PRIMARY KEY,
+    payload jsonb NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS vote_assets (
+    id text PRIMARY KEY,
+    mime text NOT NULL,
+    data bytea NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS vote_ballots (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    edition_id text NOT NULL,
+    name text NOT NULL,
+    email text NOT NULL,
+    choices jsonb NOT NULL,
+    ip_hash text,
+    device text,
+    voided boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (edition_id, email)
+  )`,
+  `CREATE INDEX IF NOT EXISTS vote_ballots_ip ON vote_ballots (edition_id, ip_hash, created_at)`,
   `CREATE TABLE IF NOT EXISTS awards_groups (
     group_jid text PRIMARY KEY,
     active boolean NOT NULL DEFAULT false,

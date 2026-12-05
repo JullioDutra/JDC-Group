@@ -1,4 +1,5 @@
 import type { Nomination, NominationInput, NominationResult } from '../awards/types';
+import type { Ballot, BallotInput, VoteEdition } from '../votacao/types';
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
 import type { MatchPlayer, PlayerProfile, RankingRow, Session, SessionState, Side } from '../game/types';
 import { SCHEMA_STATEMENTS } from './schema';
@@ -60,6 +61,71 @@ export class NeonStore implements Store {
     const rows = await this.sql`UPDATE awards_nominations SET category = ${category}
       WHERE group_jid = ${groupJid} AND id::text = ${id} RETURNING id`;
     return rows.length > 0;
+  }
+
+  async listAllNominations(limit: number): Promise<Nomination[]> {
+    const rows = await this.sql`SELECT id::text, category, payload FROM awards_nominations ORDER BY id LIMIT ${limit}`;
+    return rows.map(r => ({ ...(r.payload as NominationInput), id: r.id as string, category: r.category as number | null }));
+  }
+
+  // ----- Melhores do Ano na web -----
+  async getVoteEdition(id: string): Promise<VoteEdition | null> {
+    const rows = await this.sql`SELECT payload, updated_at FROM vote_editions WHERE id = ${id}`;
+    return rows[0] ? { ...(rows[0].payload as VoteEdition), updatedAt: new Date(rows[0].updated_at as string).toISOString() } : null;
+  }
+
+  async saveVoteEdition(edition: VoteEdition): Promise<void> {
+    const { updatedAt: _ignored, ...payload } = edition;
+    await this.sql`INSERT INTO vote_editions (id, payload) VALUES (${edition.id}, ${JSON.stringify(payload)}::jsonb)
+      ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = now()`;
+  }
+
+  async putVoteAsset(id: string, mime: string, data: Buffer): Promise<void> {
+    await this.sql`INSERT INTO vote_assets (id, mime, data) VALUES (${id}, ${mime}, ${data})
+      ON CONFLICT (id) DO UPDATE SET mime = EXCLUDED.mime, data = EXCLUDED.data, created_at = now()`;
+  }
+
+  async getVoteAsset(id: string): Promise<{ mime: string; data: Buffer } | null> {
+    const rows = await this.sql`SELECT mime, data FROM vote_assets WHERE id = ${id}`;
+    return rows[0] ? { mime: rows[0].mime as string, data: Buffer.from(rows[0].data as Uint8Array) } : null;
+  }
+
+  async deleteVoteAsset(id: string): Promise<void> {
+    await this.sql`DELETE FROM vote_assets WHERE id = ${id}`;
+  }
+
+  async addBallot(input: BallotInput): Promise<'ok' | 'duplicate'> {
+    const rows = await this.sql`INSERT INTO vote_ballots (edition_id, name, email, choices, ip_hash, device)
+      VALUES (${input.editionId}, ${input.name}, ${input.email}, ${JSON.stringify(input.choices)}::jsonb, ${input.ipHash ?? null}, ${input.device ?? null})
+      ON CONFLICT (edition_id, email) DO NOTHING RETURNING id`;
+    return rows.length ? 'ok' : 'duplicate';
+  }
+
+  async listBallots(editionId: string): Promise<Ballot[]> {
+    const rows = await this.sql`SELECT id::text, edition_id, name, email, choices, ip_hash, device, voided, created_at
+      FROM vote_ballots WHERE edition_id = ${editionId} ORDER BY id`;
+    return rows.map((r) => ({
+      id: r.id as string, editionId: r.edition_id as string, name: r.name as string, email: r.email as string,
+      choices: r.choices as Record<string, string | null>, ipHash: r.ip_hash as string | null, device: r.device as string | null,
+      voided: r.voided as boolean, createdAt: new Date(r.created_at as string).toISOString(),
+    }));
+  }
+
+  async setBallotVoided(editionId: string, id: string, voided: boolean): Promise<boolean> {
+    if (!/^\d+$/.test(id)) return false;
+    const rows = await this.sql`UPDATE vote_ballots SET voided = ${voided} WHERE edition_id = ${editionId} AND id::text = ${id} RETURNING id`;
+    return rows.length > 0;
+  }
+
+  async countBallotsByIp(editionId: string, ipHash: string, sinceIso: string): Promise<number> {
+    const rows = await this.sql`SELECT count(*)::int AS n FROM vote_ballots WHERE edition_id = ${editionId} AND ip_hash = ${ipHash} AND created_at >= ${sinceIso}`;
+    return (rows[0]?.n as number) ?? 0;
+  }
+
+  async wipeBallotPersonalData(editionId: string): Promise<number> {
+    const rows = await this.sql`UPDATE vote_ballots SET name = 'apagado', email = 'apagado-' || id::text, ip_hash = NULL, device = NULL
+      WHERE edition_id = ${editionId} AND email NOT LIKE 'apagado-%' RETURNING id`;
+    return rows.length;
   }
 
   async isGroupActive(groupJid: string) {

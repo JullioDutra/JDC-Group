@@ -26,6 +26,15 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-05',
+    date: '05/12',
+    items: [
+      { head: 'Duplas: dica de 1 palavra', lines: ['Quem dá a dica manda uma palavra só', 'por rodada. Mais difícil, mais graça.'] },
+      { head: 'Melhores do Ano no site', lines: ['A votação vai ser numa página, 1 voto por', 'pessoa. O link chega aqui no grupo.'] },
+      { head: 'Link da votação', lines: ['Quando a votação abrir, mande votação', 'para receber o link de novo.'] },
+    ],
+  },
+  {
     // Rodadas 21 e 22 sobem juntas: uma entrada só.
     id: '2026-11-29c',
     date: '29/11',

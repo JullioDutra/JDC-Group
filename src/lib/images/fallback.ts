@@ -121,6 +121,14 @@ export function imageAsText(spec: ImageSpec): string | null {
       return cravadaRevealText(spec);
     case 'cravadaThemes':
       return cravadaThemesText();
+    case 'votoAnuncio':
+      return spec.phase === 'encerrada'
+        ? `🏆 *${spec.name}*: votação encerrada. O resultado sai em breve.`
+        : `🏆 *${spec.name}*: ${spec.phase === 'lembrete' ? `${spec.voters ?? 0} já votaram. ` : ''}${spec.categories} categorias${spec.deadline ? `, vote até ${spec.deadline}` : ''}.`;
+    case 'votoCategoria':
+      return [`🏆 *${spec.name}* (categoria ${spec.index} de ${spec.total})`, ...spec.rows.map((r, i) => `${i + 1}. ${r.name} — ${r.votes} voto${r.votes === 1 ? '' : 's'} (${r.pct}%)`)].join('\n');
+    case 'votoResumo':
+      return [`🏆 *${spec.edition}*: os vencedores`, ...spec.winners.map((w) => `• ${w.category}: *${w.name}*${w.tie ? ' (empate)' : ''}`)].join('\n');
     case 'duplasBoard': {
       const st = spec.state;
       const scores = teamScores(st);

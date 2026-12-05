@@ -2796,3 +2796,53 @@ São de 4 a 5 rodadas de conteúdo, cada uma com testes e novidades.
 - **Código por e-mail:** fica de fora enquanto não houver domínio próprio.
 - **Classificação real do Brasileirão 2026:** campeonato em andamento. O modo usa só a história dos jogadores nos clubes.
 - **Mostrar parcial para quem vota:** influencia o resultado. A parcial é só do admin.
+
+### 43.7 Planejado x entregue: Melhores do Ano na web (etapas 1 e 2)
+
+**Decisões de 43.5 adotadas por padrão** (o dono disse "Continue." sem escolher; dá para mudar depois):
+
+1. 1 voto por pessoa com **nome + e-mail e proteções em camadas**. O link pessoal pelo WhatsApp fica para a etapa 3.
+2. **Pode pular** categoria ("prefiro não votar nesta").
+3. **Qualquer pessoa com o link** vota.
+4. Revelação **com votos e %**.
+
+| Planejado (43.1) | Entregue |
+| --- | --- |
+| Página do admin com edição, prazo, logo, categorias e indicados | Sim: `/admin/melhores-do-ano` (com a ADMIN_KEY, aba nova nas páginas do admin) |
+| "Começar pelo dossiê" (22 categorias) | Sim; não duplica o que já foi carregado |
+| Indicações do WhatsApp como sugestões, com 1 clique | Sim, por categoria do dossiê; o tipo decide o que vira nome e legenda |
+| Reordenar arrastando | Com setas ↑ ↓ (funciona melhor no celular) |
+| Arquivar categoria | Tirar categoria, só antes do primeiro voto |
+| Foto opcional por indicado e logo enviadas pelo site | Sim; logo em PNG (mantém a transparência), foto em JPEG 640 px |
+| Prévia da página | Sim: `/melhores-do-ano?previa=1`, sem gravar voto |
+| Estados (rascunho → agendada → aberta → encerrada → publicado) | Sim; agendada abre e aberta fecha sozinhas pelo relógio |
+| Com votos: corrigir texto e foto, sem incluir nem tirar indicado | Sim (o servidor recusa) |
+| Página de quem vota: capa, uma categoria por vez, revisão, nome + e-mail, confirmação | Sim, pensada para o celular, com contagem regressiva |
+| Escolhas guardadas no aparelho até confirmar | Sim |
+| E-mail único (Gmail sem pontos e sem "+algo") | Sim |
+| Marca "você já votou" no aparelho | Sim, com "outra pessoa vai votar neste aparelho" |
+| Limite por rede | Sim: 6 votos por hora da mesma internet; o IP não é guardado, só uma marca cifrada |
+| Anular voto suspeito | Sim, e restaurar |
+| Parciais ao vivo só para o admin (15 s) | Sim: barras ordenadas por categoria (líder em destaque, empate avisado) e linha da participação por hora, com dica ao passar o dedo |
+| Imagens: abertura, lembrete, encerramento, uma por categoria e resumo | Sim, no visual de gala (preto, dourado, Playfair), com a logo |
+| Mandar as imagens no grupo pela página ou baixar | Sim (escolhe o grupo da lista do bot) |
+| Comandos no grupo | Sim: *iniciar votação*, *lembrete votação*, *encerrar votação*, *revelar 3*, *revelar próxima*, *revelar todos*, *resultado votação* (admin); *votação* manda o link (todos) |
+| Resultado publicado na página | Sim: vencedor de cada categoria e barras com votos e % |
+| Apagar dados pessoais depois do resultado; exportar antes | Sim: planilha (CSV) e botão que apaga nome e e-mail (a contagem fica) |
+| Prévia do link no WhatsApp | Extra: `/api/votacao/capa` (a imagem de abertura vira a capa do link) |
+| Etapa 3: anúncio automático na hora marcada e lembretes 24 h / 1 h antes | **Não entregue**: o relógio abre e fecha a página, mas o anúncio no grupo é manual (*iniciar votação*) |
+| Etapa 3: link pessoal pelo WhatsApp | **Não entregue** (decisão 1 acima) |
+
+**Como usar:**
+1. Montar a edição em `/admin/melhores-do-ano`.
+2. *iniciar votação* no grupo, que manda a imagem e o link.
+3. *lembrete votação* quando quiser.
+4. *encerrar votação* (ou deixar o prazo fechar).
+5. Revelar com *revelar próxima*.
+6. Publicar o resultado na página e, por fim, apagar os dados pessoais.
+
+**Dados:** tabelas novas `vote_editions`, `vote_assets` e `vote_ballots`, criadas sozinhas na primeira chamada.
+
+**Testes:** `tests/votacao.test.ts` (5 testes: regras, voto, limites, comandos do WhatsApp e imagens). No total, 256 passando.
+
+**Ainda pendente do plano 43:** 43.2 (conteúdo de todos os jogos) e 43.3 (Trajetória, Brasileirão do Grupo, Duplas nos outros modos, Sintonia).

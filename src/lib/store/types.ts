@@ -1,4 +1,5 @@
 import type { Nomination, NominationInput, NominationResult } from '../awards/types';
+import type { Ballot, BallotInput, VoteEdition } from '../votacao/types';
 import type { MatchPlayer, PlayerProfile, RankingRow, Session, SessionState, Side } from '../game/types';
 import type { ManualClub, ManualEntry, ManualPosition, PlayerRecord, StatKey } from '../players/types';
 
@@ -33,6 +34,23 @@ export interface Store {
   addNomination(input: NominationInput): Promise<NominationResult>;
   listNominations(groupJid: string, limit: number, offset: number): Promise<Nomination[]>;
   classifyNomination(groupJid: string, id: string, category: number): Promise<boolean>;
+  /** Todas as indicações de todos os grupos (sugestões de indicados na votação da web). */
+  listAllNominations(limit: number): Promise<Nomination[]>;
+
+  // ----- Melhores do Ano na web (votação) -----
+  getVoteEdition(id: string): Promise<VoteEdition | null>;
+  saveVoteEdition(edition: VoteEdition): Promise<void>;
+  putVoteAsset(id: string, mime: string, data: Buffer): Promise<void>;
+  getVoteAsset(id: string): Promise<{ mime: string; data: Buffer } | null>;
+  deleteVoteAsset(id: string): Promise<void>;
+  /** 'duplicate' = esse e-mail já votou nesta edição. */
+  addBallot(input: BallotInput): Promise<'ok' | 'duplicate'>;
+  listBallots(editionId: string): Promise<Ballot[]>;
+  setBallotVoided(editionId: string, id: string, voided: boolean): Promise<boolean>;
+  /** Cédulas da mesma rede desde a data (limite por hora). */
+  countBallotsByIp(editionId: string, ipHash: string, sinceIso: string): Promise<number>;
+  /** Apaga nome e e-mail (depois do resultado); os votos ficam. */
+  wipeBallotPersonalData(editionId: string): Promise<number>;
 
   isGroupActive(groupJid: string): Promise<boolean>;
   setGroupActive(groupJid: string, name: string | undefined, active: boolean, by: string): Promise<void>;

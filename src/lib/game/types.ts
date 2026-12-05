@@ -884,6 +884,10 @@ export type ImageSpec =
   /** Guerra de Clubes: sorteio dos clubes, rodada, revelação e final. */
   | { kind: 'guerraBoard'; phase: 'sorteio' | 'rodada' | 'revelacao' | 'final'; state: GuerraParty }
   | { kind: 'duplasBoard'; phase: 'sorteio' | 'rodada' | 'resultado' | 'final'; state: DuplasParty }
+  // Melhores do Ano na web (plano 43.1): logo em data URL; prazo já em texto.
+  | { kind: 'votoAnuncio'; phase: 'aberta' | 'lembrete' | 'encerrada'; name: string; categories: number; voters?: number; logo?: string | null; deadline?: string }
+  | { kind: 'votoCategoria'; edition: string; index: number; total: number; name: string; rows: Array<{ name: string; votes: number; pct: number }>; votes: number; logo?: string | null }
+  | { kind: 'votoResumo'; edition: string; winners: Array<{ category: string; name: string; pct: number; tie?: boolean }>; voters: number; logo?: string | null }
   /** Jogo da Maleta: quadro das maletas (focus = maleta aberta em destaque) e os times. */
   | { kind: 'maletaBoard'; state: MaletaParty; focus?: number }
   | { kind: 'maletaTeams'; state: MaletaParty; final: boolean }
