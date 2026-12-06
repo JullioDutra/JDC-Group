@@ -2979,3 +2979,34 @@ Os outros do 43.2 (Quem É, Intruso, Emoji, Fato ou Fake, Linha do Tempo, listas
 - **Bandeiraço com países novos:** cada bandeira é desenhada à mão no código; fica para uma rodada própria.
 - **Desafio dos Times construído:** nesta rodada é só o plano (44.6), como pedido.
 - **Classificação do Brasileirão 2026:** não entra em nenhum jogo.
+
+### 44.8 Planejado x entregue
+
+| Planejado | Entregue |
+| --- | --- |
+| Impostor Interrogatório: cartas no privado, 3 perguntas (IA + banco de reserva), respostas no privado, mesa, debate, voto e chute (44.2) | Sim, como descrito. Sem a chave da Maritaca, ou se ela passar de 7 s, as perguntas vêm do banco. A pergunta que cita o segredo é descartada. |
+| Interrogatório: banco de reserva de 258 para **400** | **423** perguntas em 32 tipos (+165): de 12 a 22 por tipo |
+| Trajetória: clube a clube, 100/80/60/40/30/20, 2 dicas, imagem (44.3) | Sim. As dicas valem 15 e 10. Quando todos palpitam, o próximo clube sai na hora. A imagem tem linhas que se ajustam ao número de clubes. |
+| Trajetória Brasileirão e Difícil | Sim (*abrir trajetória brasileirão*, *abrir trajetória difícil*) |
+| Conexões: 59 → **75** (futebol 22 → 38) | **75** (futebol **38**): 16 tabuleiros novos |
+| Sobrevivente: 98 → **120** (futebol 37 → 59) | **121** (futebol **60**): 23 listas novas |
+| Chute Certo: 175 → **215** (futebol 54 → 94) | **229** (futebol **108**): 54 perguntas novas |
+| Stop: 24 → **32** categorias | **34**. Gerais: roupa, transporte, brinquedo, videogame, app, ponto turístico, famoso da TV e instrumento. Só no *stop futebol*: competição, e gíria ou lance. |
+| Stop: "clube do exterior" | **Não entrou**: a categoria "Time de futebol" já aceita clube de fora (Juventus, Benfica, Boca...) |
+| Desafio dos Times: só o plano (44.6) | Sim. Esperando as 3 decisões do dono. |
+| Nada de 2026 nos lotes | Cumprido: o mais recente é 2025 (Mundial de Clubes, pontos corridos, Champions e Libertadores até 2025) |
+
+**Arquivos novos:**
+- `src/lib/ai/interrogatorio.ts`;
+- `src/lib/party/content/interrogatorio.ts`;
+- `src/lib/party/content/rodada23.ts` (lotes de Conexões, Sobrevivente e Chute);
+- `tests/rodada23.test.ts` (10 testes).
+
+No total, 266 testes passando.
+
+**Novidades:** entrada `2026-12-06`. O grupo só de Impostor recebe apenas os 2 itens do Interrogatório.
+
+**Ainda pendente:**
+- 43.2, os outros jogos: Quem É, Intruso, Emoji, Fato ou Fake, Linha do Tempo, Top 100, Que Time e Bandeiraço;
+- 43.3: Brasileirão do Grupo, Duplas nos outros modos e Sintonia;
+- o Desafio dos Times (44.6), depois das decisões.

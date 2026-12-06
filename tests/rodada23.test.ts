@@ -296,3 +296,31 @@ test('Trajetória Brasileirão: só quem passou por clube brasileiro', async () 
   assert.ok(s.cards.length >= 3);
   for (const c of s.cards) assert.ok(!['Zlatan Ibrahimović', 'Thierry Henry'].includes(c.name), `${c.name} nunca jogou no Brasil`);
 });
+
+test('Rodada 23: lotes de conteúdo (Stop, Interrogatório, Conexões, Sobrevivente, Chute)', async () => {
+  const { STOP_CATEGORIES, STOP_LETTERS, stopPool } = await import('../src/lib/party/content/stop');
+  const { CONEXOES_R23, SURVIVOR_R23, CHUTE_R23 } = await import('../src/lib/party/content/rodada23');
+  const { CONEXOES } = await import('../src/lib/party/content/conexoes');
+  const { SURVIVOR_LISTS } = await import('../src/lib/party/content/sobrevivente');
+  const { CHUTE_QUESTIONS } = await import('../src/lib/party/content/chute');
+  const novas = ['roupa', 'transporte', 'brinquedo', 'videogame', 'app', 'turismo', 'famoso', 'instrumento', 'competicao', 'giria'];
+  assert.ok(STOP_CATEGORIES.length >= 32, `Stop: ${STOP_CATEGORIES.length} categorias`);
+  for (const id of novas) {
+    const cat = STOP_CATEGORIES.find((c) => c.id === id);
+    assert.ok(cat && cat.kind === 'list' && (cat.words?.length ?? 0) >= 60, `${id}: lista curta`);
+    const covered = STOP_LETTERS.filter((l) => cat!.words!.some((w) => normalize(w).startsWith(l.toLowerCase())));
+    assert.ok(covered.length >= 13, `${id}: só ${covered.length} letras (${covered.join('')})`);
+  }
+  assert.ok(['competicao', 'giria'].every((id) => stopPool('futebol').some((c) => c.id === id)));
+  assert.ok(stopPool(null).every((c) => c.id !== 'competicao' && c.id !== 'giria'));
+  assert.ok(['roupa', 'videogame', 'famoso'].every((id) => stopPool('geral').some((c) => c.id === id)));
+  const banco = Object.values(INTERROGATION_QUESTIONS).reduce((n, l) => n + l.length, 0);
+  assert.ok(banco >= 400, `Interrogatório: ${banco} perguntas de reserva`);
+  // Os lotes novos entram nas listas dos jogos e não repetem id.
+  assert.ok(CONEXOES_R23.length >= 16 && CONEXOES_R23.every((c) => CONEXOES.includes(c)));
+  assert.ok(SURVIVOR_R23.length >= 20 && SURVIVOR_R23.every((l) => SURVIVOR_LISTS.includes(l)));
+  assert.ok(CHUTE_R23.length >= 50 && CHUTE_R23.every((q) => CHUTE_QUESTIONS.includes(q)));
+  for (const list of [CONEXOES, SURVIVOR_LISTS, CHUTE_QUESTIONS] as { id: string }[][]) {
+    assert.equal(new Set(list.map((x) => x.id)).size, list.length);
+  }
+});

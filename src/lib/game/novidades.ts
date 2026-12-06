@@ -26,6 +26,26 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-06',
+    date: '06/12',
+    items: [
+      {
+        head: 'Impostor Interrogatório',
+        lines: ['Mande: abrir impostor interrogatório. Todos', 'respondem 3 perguntas; o impostor blefa.'],
+        games: ['impostor'],
+      },
+      {
+        head: 'Impostor: perguntas da IA',
+        lines: ['Ex.: quantas Bolas de Ouro ele terá até 2030?', 'Responda no privado; aparecem todas juntas.'],
+        games: ['impostor'],
+      },
+      { head: 'Jogo novo: Trajetória', lines: ['Mande: abrir trajetória. Os clubes do craque', 'saem um por vez; quanto antes, mais pontos.'] },
+      { head: 'Trajetória Brasileirão e Difícil', lines: ['abrir trajetória brasileirão: só quem jogou', 'aqui. abrir trajetória difícil: menos famosos.'] },
+      { head: 'Stop com 34 categorias', lines: ['Novas: roupa, transporte, videogame, app,', 'famoso da TV, competição, gíria do futebol...'] },
+      { head: 'Muito mais conteúdo', lines: ['Conexões (+16), Sobrevivente (+23) e Chute', 'Certo (+54): tudo novo de futebol.'] },
+    ],
+  },
+  {
     id: '2026-12-05',
     date: '05/12',
     items: [

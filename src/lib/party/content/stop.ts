@@ -189,6 +189,93 @@ STOP_CATEGORIES.push(
   { id: 'anime', label: 'Personagem de anime', kind: 'list', words: [...fromImpostor('personagem de anime'), ...ANIME_EXTRA] },
 );
 
+// Rodada 23: mais dez categorias (oito gerais e duas só do "abrir stop futebol").
+const ROUPAS_EXTRA = split(`
+agasalho, bata, blusa, bota, boina, body, bandana, camisa, camisola, capa, casaco, colete, calcinha, cardigã, chuteira, coturno,
+diadema, echarpe, fivela, fraque, gorro, gargantilha, legging, lenço, macacão, maiô, meia-calça, mocassim, munhequeira, pochete,
+poncho, peruca, regata, rasteirinha, roupão, sandália, sapato, sapatilha, short, smoking, suéter, sobretudo, tiara, tamanco, top,
+touca, tornozeleira, viseira, véu, xale, gravata borboleta, luva de goleiro, caneleira, nécessaire,
+`);
+const TRANSPORTES_EXTRA = split(`
+asa-delta, balsa, barca, bugue, bote, caiaque, carro, charrete, carreta, dirigível, escuna, empilhadeira, gôndola, iate, jangada,
+jipe, limusine, lambreta, lotação, micro-ônibus, monociclo, motocicleta, motor home, nave espacial, ônibus espacial, paraquedas,
+pedalinho, patins, quadriciclo, riquixá, rabeta, scooter, sidecar, triciclo, trólebus, transatlântico, tuk-tuk, veleiro, VLT,
+vespa, zepelim, BRT, navio cargueiro, velotrol, guincho,
+`);
+const BRINQUEDOS_EXTRA = split(`
+adedonha, autorama, avião de papel, bolha de sabão, bafo, bilboquê, batalha naval, bola, boliche, cata-vento, cinco marias,
+corre cotia, carrinho de rolimã, dado, dardo, elástico, escravos de jó, forca, fantoche, frisbee, gamão, gato mia, garrafão,
+jogo da velha, jogo da memória, lenço atrás, ludo, mímica, morto-vivo, mãe da rua, nerf, pique-esconde, pique-bandeira, pula-pula,
+pega-varetas, rouba-bandeira, robô, stop, soldadinho de chumbo, slime, telefone sem fio, tamagotchi, tazo, velotrol, vai e vem,
+verdade ou desafio, bate-bola, carrinho, pipa de rabiola,
+`);
+const VIDEOGAMES_EXTRA = split(`
+Asteroids, Alex Kidd, Assassin's Creed, Apex Legends, Bomberman, Battlefield, Brawl Stars, Castlevania, Contra, Clash of Clans,
+Cuphead, Diablo, Doom, Dota, Dark Souls, Fallout, Final Fantasy, Forza, Fall Guys, F-Zero, Golden Axe, Gears of War, Genshin Impact,
+Gran Turismo, Hollow Knight, Kirby, Lemmings, Left 4 Dead, Mega Man, Metal Gear, Metroid, NBA 2K, Overwatch, Plants vs Zombies,
+Pong, Portal, Rayman, River Raid, Spyro, Silent Hill, Space Invaders, Skyrim, Smash Bros, Stardew Valley, Tekken, Tomb Raider,
+Top Gear, The Last of Us, Uncharted, Valorant, Wii Sports, World of Warcraft, Worms, Yoshi, Bloons, Banjo-Kazooie,
+`);
+const APPS_EXTRA = split(`
+Airbnb, Amazon, AliExpress, Booking, BeReal, Bing, Canva, Chrome, Dropbox, Deezer, Disney Plus, eBay, Excel, Figma, Globoplay,
+Google Drive, Kindle, Mercado Livre, Mercado Pago, Moovit, Nubank, OLX, Outlook, PicPay, Picsart, Reddit, Rappi, Shein, Skype,
+Strava, Steam, Signal, SoundCloud, Teams, Trello, Tumblr, Vimeo, Wikipédia, Wattpad, Yahoo, Zé Delivery, Lime, Letterboxd,
+Bumble, Gemini, Copilot, Google Fotos, Google Tradutor, Peixe Urbano, Banco Inter, Caixa Tem, gov.br, Sem Parar,
+`);
+const TURISMO_EXTRA = split(`
+Alhambra, Angkor Wat, Atacama, Bondinho, Basílica de São Pedro, Palácio de Buckingham, Central Park, Capadócia, Chapada Diamantina,
+Chapada dos Veadeiros, Delta do Parnaíba, Dunas de Genipabu, Empire State, Esfinge, Fontana di Trevi, Floresta Amazônica,
+Ibirapuera, Jalapão, Jardim Botânico, Kremlin, Lagoa Rodrigo de Freitas, Lapa, Mercado Municipal, Monte Fuji, Monte Roraima,
+Mont Saint-Michel, Cataratas do Niágara, Notre-Dame, Neuschwanstein, Pantanal, Partenon, Praça Vermelha, Praia do Forte,
+Sambódromo, Salar de Uyuni, Santorini, Torre de Londres, Teatro Amazonas, Torre de Belém, Vaticano, Vale da Lua, Maracanã,
+Ver-o-Peso, Bonito, Gramado, Beto Carrero, Arcos da Lapa, Abrolhos, Rua 25 de Março,
+`);
+const FAMOSOS_EXTRA = split(`
+Ana Furtado, Adriane Galisteu, Boninho, Bruno Gagliasso, Cauã Reymond, Claudia Raia, Deborah Secco, Fernanda Montenegro,
+Fernanda Torres, Glória Pires, Grazi Massafera, Ivete Sangalo, Juliana Paes, Lázaro Ramos, Marília Gabriela,
+Marcos Palmeira, Netinho, Otaviano Costa, Paolla Oliveira, Pedro Scooby, Reynaldo Gianecchini, Rodrigo Lombardi, Sabrina Sato,
+Selton Mello, Tony Ramos, Taís Araújo, Wagner Moura, Vera Holtz, Zeca Camargo, Nicette Bruno, Lima Duarte, Antônio Fagundes,
+Cissa Guimarães, Danielle Winits, Eri Johnson, Flávia Alessandra, Gilberto Barros, Mariana Ximenes, Rafa Brites,
+`);
+const INSTRUMENTOS_EXTRA = split(`
+acordeão, alaúde, apito, bandolim, bongô, berimbau, castanhola, caxixi, cajón, címbalo, corneta, cítara, didgeridoo, djembê,
+escaleta, flautim, fagote, gongo, harmônica, lira, maraca, marimba, oboé, órgão, pífano, prato, rabeca, sintetizador, sino, sitar,
+tambor, timbal, tímpano, trompa, theremin, vibrafone, viola, violoncelo, vuvuzela, bumbo, caixa, rebolo, ganzá,
+`);
+const COMPETICOES_EXTRA = split(`
+Copa Libertadores, Série B, Série C, Série D, Copa Verde, Gauchão, Mineiro, Supercopa do Brasil, Serie A, Ligue 1, Eredivisie,
+Copa do Rei, FA Cup, Copa da Liga Inglesa, Liga Europa, Conference League, Copa Africana, Copa Ouro, Copa das Confederações,
+Copinha, Pernambucano, Baiano, Paranaense, Catarinense, Goiano, Cearense, Taça Guanabara, Torneio Rio-São Paulo, Copa Sul-Minas,
+Copa dos Campeões, Mundial Sub-20, Copa do Mundo Feminina, Recopa Sul-Americana, Supercopa Libertadores, Copa Conmebol, Taça Rio,
+Primeira Liga, Liga MX, MLS, Saudi Pro League, Coppa Italia, DFB-Pokal, Taça de Portugal, Copa Intercontinental, Brasileirão Feminino,
+Paraense, Amazonense, Potiguar, Alagoano, Sergipano, Paraibano, Piauiense, Maranhense, Capixaba, Brasiliense, Matogrossense,
+Copa Rio, Torneio Roberto Gomes Pedrosa, Taça Brasil, Copa Mercosul, Supercopa Europeia, Copa do Mundo de Clubes, Eliminatórias,
+`);
+const GIRIAS_EXTRA = split(`
+balançar a rede, barreira, bico, boleiro, bola murcha, bola parada, cama de gato, canhota, cartola, chutão, contra-ataque, craque,
+drible, embaixadinha, entortar, firula, falta, garçom, goleirão, lambança, lateral, matador, mascarado, muralha, meia-lua,
+onde dorme a coruja, pancada, paredão, pombo sem asa, rebote, rolinho, rabona, sururu, sapatada, sem pulo, tirambaço, tiro de meta,
+toque de letra, varzeano, vareio, dancinha, gol de bico, lençol, arrancada, artilheiro, nó tático, no ângulo,
+`);
+STOP_CATEGORIES.push(
+  { id: 'roupa', label: 'Roupa ou acessório', kind: 'list', words: [...fromImpostor('roupa ou acessório'), ...ROUPAS_EXTRA] },
+  { id: 'transporte', label: 'Meio de transporte', kind: 'list', words: [...fromImpostor('meio de transporte'), ...TRANSPORTES_EXTRA] },
+  { id: 'brinquedo', label: 'Brinquedo ou brincadeira', kind: 'list', words: [...fromImpostor('brincadeira ou brinquedo'), ...BRINQUEDOS_EXTRA] },
+  { id: 'videogame', label: 'Videogame', kind: 'list', words: [...fromImpostor('videogame'), ...VIDEOGAMES_EXTRA] },
+  { id: 'app', label: 'App ou site', kind: 'list', words: [...fromImpostor('app ou rede social'), ...APPS_EXTRA] },
+  { id: 'turismo', label: 'Ponto turístico', kind: 'list', words: [...fromImpostor('ponto turístico'), ...TURISMO_EXTRA] },
+  {
+    id: 'famoso', label: 'Famoso da TV', kind: 'list',
+    words: [...fromImpostor('apresentador de TV', 'comediante', 'ator ou atriz brasileira'), ...FAMOSOS_EXTRA],
+  },
+  { id: 'instrumento', label: 'Instrumento musical', kind: 'list', words: [...fromImpostor('instrumento musical'), ...INSTRUMENTOS_EXTRA] },
+  { id: 'competicao', label: 'Competição de futebol', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('competição'), ...COMPETICOES_EXTRA] },
+  {
+    id: 'giria', label: 'Gíria ou lance do futebol', kind: 'list', futebol: true, onlyFutebol: true,
+    words: [...fromImpostor('gíria do futebol', 'lance do futebol'), ...GIRIAS_EXTRA],
+  },
+);
+
 /** Categorias de cada Stop: só futebol, só as outras ou a mistura de sempre. */
 export function stopPool(category: 'futebol' | 'geral' | null): StopCategory[] {
   if (category === 'futebol') return STOP_CATEGORIES.filter((c) => c.futebol);
