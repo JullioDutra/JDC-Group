@@ -89,7 +89,7 @@ export async function renderImage(spec: ImageSpec): Promise<Buffer> {
 }
 
 /** Imagens fixas: a mesma especificação dá sempre a mesma imagem. */
-const STATIC_KINDS = new Set<ImageSpec['kind']>(['help', 'modes', 'cravadaThemes', 'textBoard']);
+const STATIC_KINDS = new Set<ImageSpec['kind']>(['help', 'modes', 'cravadaThemes', 'textBoard', 'trailBoard']);
 const CACHE_MAX = 24;
 const cache = new Map<string, Buffer>();
 

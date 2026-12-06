@@ -139,6 +139,52 @@ export function conexoesBoard(state: ConexoesParty, reveal: boolean): ReactEleme
   );
 }
 
+// ---------- Trajetória (revelação) ----------
+
+/** A trajetória completa, clube a clube, com o clube em que alguém acertou em destaque. */
+export function trailBoard(spec: {
+  title: string; name: string; path: string[]; hitStep: number | null; who?: string; points?: number; round: number; total: number;
+}): ReactElement {
+  const n = spec.path.length;
+  // Poucos clubes: linhas maiores (a imagem não fica vazia embaixo).
+  const rowH = n > 8 ? 70 : n > 6 ? 84 : n > 4 ? 104 : 124;
+  const size = n > 8 ? 30 : n > 6 ? 34 : n > 4 ? 40 : 46;
+  const dot = n > 6 ? 60 : 72;
+  const row = (club: string, i: number) => {
+    const hit = spec.hitStep === i + 1;
+    return box(
+      { alignItems: 'center', gap: 16, height: rowH },
+      box(
+        {
+          width: dot, height: dot, borderRadius: dot / 2, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+          backgroundColor: hit ? C.lime : C.panel, border: `2px solid ${hit ? C.lime : C.panelLine}`,
+        },
+        txt(String(i + 1), { fontFamily: DISPLAY, fontSize: dot > 60 ? 34 : 28, color: hit ? C.ink : C.white }),
+      ),
+      box(
+        {
+          flexGrow: 1, height: rowH - 12, alignItems: 'center', justifyContent: 'space-between', padding: '0 22px', borderRadius: 16,
+          backgroundColor: hit ? 'rgba(200,255,62,0.12)' : C.panel, border: `2px solid ${hit ? C.lime : C.panelLine}`,
+        },
+        txt(upper(fit(club, 28)), { fontFamily: DISPLAY, fontSize: size, color: hit ? C.lime : C.white }),
+        hit ? txt(spec.points ? `+${spec.points}` : 'ACERTO', { fontFamily: DISPLAY, fontSize: size - 4, color: C.lime }) : txt(' ', { fontSize: 10 }),
+      ),
+    );
+  };
+  const sub = spec.who && spec.hitStep
+    ? `${spec.who} acertou no ${spec.hitStep}º clube${spec.points ? ` (+${spec.points})` : ''}`
+    : spec.who
+      ? `${spec.who} acertou depois das dicas${spec.points ? ` (+${spec.points})` : ''}`
+      : 'Ninguém acertou';
+  return stage(
+    box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.75), pill(upper(`${spec.title} · ${spec.round}/${spec.total}`), C.panel, C.lime, 24)),
+    txt('A trajetória era de', { fontSize: 30, color: C.muted, fontWeight: 600, marginTop: 18 }),
+    txt(upper(fit(spec.name, 24)), { fontFamily: DISPLAY, fontSize: spec.name.length > 18 ? 64 : 76, lineHeight: 1.2, marginTop: 4 }),
+    txt(sub, { fontSize: 30, color: spec.who ? C.lime : C.muted, fontWeight: 600, marginBottom: 18 }),
+    box({ flexDirection: 'column', gap: 4 }, ...spec.path.map(row)),
+  );
+}
+
 // ---------- Quadro de texto ----------
 
 export function textBoard(

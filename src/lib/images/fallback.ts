@@ -158,6 +158,8 @@ export function imageAsText(spec: ImageSpec): string | null {
       return spec.state.players
         .map((p) => `*${firstName(p.name)}*${spec.final ? ` — ${p.score} pts` : ''}: ${(spec.state.teams[p.jid] ?? []).map((x) => x?.name ?? '—').join(', ')}`)
         .join('\n');
+    case 'trailBoard':
+      return [`*${spec.name}*`, spec.path.map((c, i) => (spec.hitStep === i + 1 ? `*${c}*` : c)).join(' → ')].join('\n');
     case 'textBoard':
       return [`*${spec.title}*`, ...spec.rows.map((r) => [`*${r.head}*`, ...r.lines].join('\n'))].join('\n\n');
     default:

@@ -10,7 +10,7 @@ import { MODES, getMode } from '../game/modes';
 import { getTeam } from '../game/teams';
 import { firstName, formatNumber } from '../game/text';
 import { ImageSpec, MatchState, Pick, Position, RankingRow, SLOTS, Side } from '../game/types';
-import { conexoesBoard, flagQuiz, gradeBoard, textBoard, top100Board } from './party2';
+import { conexoesBoard, flagQuiz, gradeBoard, textBoard, top100Board, trailBoard } from './party2';
 import { helpMenu } from './help';
 import { seasonImage } from './season';
 import { aproveitamentoText } from '../game/season';
@@ -378,6 +378,8 @@ export function buildImage(spec: ImageSpec): ReactElement {
       return gradeBoard(spec.state, spec.final);
     case 'textBoard':
       return textBoard(spec.game, spec.title, spec.subtitle, spec.rows, spec.pill);
+    case 'trailBoard':
+      return trailBoard(spec);
     case 'faceQuiz':
       return faceQuiz(spec);
     case 'cravadaRound':

@@ -2,7 +2,7 @@ import { handleAwards } from '../awards/commands';
 import { handleVotacao } from '../votacao/whatsapp';
 import type { PlayerLookup } from '../ai';
 import type { Store } from '../store/types';
-import type { FactCheck, TeamJudge, WordCheck } from '../party/common';
+import type { FactCheck, QuestionMaker, TeamJudge, WordCheck } from '../party/common';
 import { freshPick } from '../party/common';
 import { ConflictError } from './conflict';
 import { FAST_TURN_SECONDS, GameMode, MODES, Twists, getMode, isRandomWord, ignoredLeagueNote, leagueFits, leagueLabel, metricValue, parseModeChoice, randomMode } from './modes';
@@ -18,7 +18,7 @@ import { playedTodayKey, resetTodayKey } from '../party/top100';
 import { dayKey } from '../party/content/top100';
 import { championsText, seasonTurnover, shortDay } from './season';
 import { NEXT_BLOCK_KIND, blockedNames, sameMember, targetsOf } from './blocks';
-import { IMPOSTOR_RULES, cardText, impostorThemesText, isQuestionMode, questionAnswer } from '../party/impostor';
+import { IMPOSTOR_RULES, answersInPrivate, cardText, impostorThemesText, questionAnswer } from '../party/impostor';
 import { schedule as scheduleTimer } from '../party/common';
 import { duplasCard } from '../party/duplas';
 import { ACTIVATE_IMPOSTOR, IMPOSTOR_GROUP_HELP, isImpostorOnly, setImpostorOnly } from './groupMode';
@@ -65,6 +65,8 @@ export interface EngineDeps {
   checkWords?: WordCheck;
   /** Grade: títulos fora das listas curadas (IA). */
   checkFact?: FactCheck;
+  /** Impostor Interrogatório: perguntas sob medida (IA). */
+  askQuestions?: QuestionMaker;
   /** Produção: anuncia as novidades da versão (1 vez por grupo). Testes: desligado. */
   announce?: boolean;
   /** Simulador do Brasileirão: dados ao vivo (sem a função, a versão guardada). */
@@ -380,6 +382,7 @@ export async function handleTick(
           judge: deps.judge,
           checkWords: deps.checkWords,
           checkFact: deps.checkFact,
+          askQuestions: deps.askQuestions,
         },
         force,
       );
@@ -441,7 +444,7 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
       if (card) return [text(card)];
     }
   }
-  // Impostor da Pergunta: o que não é pedido de carta vira a resposta (rodada 21).
+  // Impostor da Pergunta e Interrogatório: o que não é pedido de carta vira a resposta (rodadas 21 e 23).
   for (let attempt = 0; attempt < 3; attempt++) {
     const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
     let conflict = false;
@@ -450,7 +453,7 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
       if (st.status !== 'PLAYING' || !st.secretId) continue;
       const player = st.players.find((p) => p.missed < 99 && sameMember(ids, p.jid));
       if (!player) continue;
-      if (cardWords.includes(norm) || !isQuestionMode(st) || st.phase !== 'answers') {
+      if (cardWords.includes(norm) || !answersInPrivate(st) || st.phase !== 'answers') {
         return cardWords.includes(norm) ? [text(cardText(st, player.jid))] : [];
       }
       const result = questionAnswer(st, player.jid, msg.text);
@@ -703,6 +706,7 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
     judge: deps.judge,
     checkWords: deps.checkWords,
     checkFact: deps.checkFact,
+    askQuestions: deps.askQuestions,
   };
 
   // ----- Modo em Grupo (salas) -----

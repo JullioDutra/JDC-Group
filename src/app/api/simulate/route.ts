@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createLookup } from '@/lib/ai';
 import { defaultJudge, defaultWordCheck, defaultFactCheck } from '@/lib/ai/judge';
+import { defaultQuestionMaker } from '@/lib/ai/interrogatorio';
 import { hasMaritacaKey } from '@/lib/ai/maritaca';
 import { secretMatches } from '@/lib/auth';
 import { handleMessage, handleTick } from '@/lib/game/engine';
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
 
   const store = getStore();
   const groupJid = `sim-${room}`;
-  const deps = { store, lookup: createLookup(store), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck() };
+  const deps = { store, lookup: createLookup(store), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck(), askQuestions: defaultQuestionMaker() };
   let outgoing: Outgoing[];
   let messageId: string | null = null;
 

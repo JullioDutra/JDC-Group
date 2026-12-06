@@ -1,4 +1,4 @@
-import { CLUBS, NATIONS, isFromNation, playedForClub, type Team } from '../game/teams';
+import { CLUBS, NATIONS, clubsIn, isFromNation, playedForClub, type Team } from '../game/teams';
 import { normalize } from '../game/text';
 import type { BaseCard, PlayerProfile } from '../game/types';
 import type { LookupContext, PlayerRecord } from '../players/types';
@@ -58,6 +58,10 @@ export function rivalPath(record: PlayerRecord): { path: string[]; known: number
   }
   return { path: out, known };
 }
+
+const BR_TEAMS = clubsIn('br');
+/** Passou por algum clube brasileiro conhecido (Trajetória Brasileirão). */
+export const playedInBrazil = (record: { clubs: string[] }) => BR_TEAMS.some((t) => playedForClub(t, record.clubs));
 
 /** Clubes conhecidos (lista do jogo) pelos quais o jogador passou, na ordem da carreira. */
 export function knownClubs(record: { clubs: string[] }, maxTier: 1 | 2 | 3 = 2): Team[] {

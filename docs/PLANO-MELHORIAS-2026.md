@@ -2846,3 +2846,136 @@ São de 4 a 5 rodadas de conteúdo, cada uma com testes e novidades.
 **Testes:** `tests/votacao.test.ts` (5 testes: regras, voto, limites, comandos do WhatsApp e imagens). No total, 256 passando.
 
 **Ainda pendente do plano 43:** 43.2 (conteúdo de todos os jogos) e 43.3 (Trajetória, Brasileirão do Grupo, Duplas nos outros modos, Sintonia).
+
+---
+
+## 44. Rodada 23: Impostor Interrogatório, Trajetória, conteúdo e o plano do Desafio dos Times (06/12)
+
+**Pedido do dono (06/12):**
+- "Fazer a próxima fase bem completa" (pelo 43.4: Trajetória e o primeiro lote de conteúdo, dos mais magros).
+- Um modo novo do Impostor: cada um recebe um nome, uma pessoa recebe "impostor" e a IA faz umas 3 perguntas daquele nicho (ex.: "quantas Bolas de Ouro esse jogador terá até 2030?").
+- O máximo de conteúdo nos jogos.
+- Depois de tudo, **planejar** um modo que sorteia times só do Brasil, com desafios para vencer.
+
+### 44.1 Inventário (06/12, `npx tsx scripts/inventario.ts` + contagem à mão)
+
+| Jogo | Hoje | Futebol |
+| --- | --- | --- |
+| Top 100 | 12 listas | 1 |
+| Conexões | 59 tabuleiros | 22 |
+| Que Time | 63 escalações | 63 |
+| Sobrevivente | 98 listas | 37 |
+| Top 10 | 107 listas | 43 |
+| Quem É | 138 fichas | 56 |
+| Intruso | 138 grupos | 44 |
+| Chute Certo | 175 perguntas | 54 |
+| Emoji | 207 | 79 |
+| Fato ou Fake | 213 | 71 |
+| Linha do Tempo | 268 | 81 |
+| Quiz Relâmpago | 287 | 100 |
+| Anagrama | 505 palavras | 225 |
+| Impostor | 2.362 segredos, 58 temas | 635 |
+| Impostor da Pergunta | 250 pares | — |
+| Stop | 24 categorias | 6 |
+| Carreira, Ponte, Grade, Leilão (gerados da base) | 194 mil jogadores | — |
+
+(O 43.2 contava também as cartas "gerais" de outros arquivos; o script conta só o que está no inventário do repositório.)
+
+### 44.2 Impostor Interrogatório (*abrir impostor interrogatório*)
+
+- **Comandos:** *abrir impostor interrogatório* (ou *impostor ia*, *impostor entrevista*), com tema opcional (*abrir impostor interrogatório filmes*), *rápido* e *2 impostores* como no clássico.
+- **Cartas:** todos recebem no privado o segredo do tema (o mesmo sorteio do Impostor clássico, sem repetir o que o grupo já viu). O impostor recebe "você é o IMPOSTOR" e só o tema.
+- **3 perguntas, uma por vez:**
+  - a IA (Maritaca) cria 3 perguntas sob medida para o segredo, sem citar o nome, misturando fato e opinião/previsão;
+  - o bot confere cada pergunta: de 10 a 120 letras, termina com "?" e **não pode citar o segredo** (nome, apelido ou palavra do nome); a que vaza é descartada;
+  - o que faltar sai do **banco de reserva** do tipo do segredo (jogador, goleiro, clube, filme, país, comida...), e o jogo funciona inteiro sem IA;
+  - a IA tem 7 s; passou disso, vale o banco.
+- **Respostas no privado** (60 s por pergunta, 40 s no rápido, até 40 letras, dá para trocar até o prazo). Quando todos respondem, as respostas saem juntas no grupo e vem a próxima pergunta.
+- **Depois da 3ª:** imagem da mesa com as 3 respostas de cada um, debate, votação e, se pegarem o impostor, o chute do segredo (como no clássico). Mesmos pontos.
+- **A IA só cria perguntas.** Quem julga é o grupo, na votação.
+
+### 44.3 Trajetória (*abrir trajetória*), o jogo A do 43.3
+
+- **A rodada começa só com o primeiro clube:** "Santos → ?".
+- **1 palpite por pessoa a cada clube revelado.** O próximo clube aparece quando todos palpitaram ou em 25 s.
+- **Pontos:** quem acertar primeiro leva, e quanto antes, mais vale: 100, 80, 60, 40, 30 e 20 dali em diante.
+- **Sem acerto até o último clube:** 2 dicas extras (posição e seleção; iniciais) antes da revelação.
+- **Conteúdo:** jogadores conhecidos da base com 4 clubes ou mais (não acaba).
+- **Variações:** *trajetória brasileirão* (quem passou por clube brasileiro) e *trajetória difícil* (menos famosos).
+- **Imagem:** a trajetória completa na revelação, com o clube em que alguém acertou em destaque.
+- Entra como variação da Carreira (a mesma base, as mesmas checagens de nome).
+
+### 44.4 Metas de conteúdo desta rodada (os mais magros primeiro)
+
+| Jogo | Hoje | Meta desta rodada | O que entra |
+| --- | --- | --- | --- |
+| Interrogatório (banco de reserva) | 258 perguntas | **400** | Mais perguntas por tipo, priorizando futebol |
+| Conexões | 59 (futebol 22) | **75** (futebol 38) | Tabuleiros de futebol: clubes, Copas, apelidos, estádios |
+| Sobrevivente | 98 (futebol 37) | **120** (futebol 59) | Listas fechadas: campeões, sedes, artilheiros de Copa |
+| Chute Certo | 175 (futebol 54) | **215** (futebol 94) | Anos de títulos, fundação de clubes, placares e números de Copa |
+| Stop | 24 categorias | **32** | Futebol (clube do exterior, competição, termo do futebol) e gerais |
+
+Os outros do 43.2 (Quem É, Intruso, Emoji, Fato ou Fake, Linha do Tempo, listas) seguem nas próximas rodadas.
+
+### 44.5 Fontes e critério
+
+- **Fatos atemporais e encerrados:** Copas até 2022, títulos e campeonatos já terminados, anos de fundação, sedes. Conferidos na Wikipédia (pt/en) e nas páginas oficiais da FIFA e da CBF.
+- **Nada de 2026:** esta rodada não acrescenta fatos de 2026 (nem os já encerrados), para não depender de fonte nova.
+- **Interrogatório:** perguntas de opinião e previsão ("até 2030", "de 0 a 10") não têm resposta certa, e é de propósito: servem para pegar o blefe.
+- **Trajetória:** clubes da base de jogadores (Wikidata, com a correção do admin valendo mais).
+- **Testes de auditoria:** sem repetição, resposta que não aparece na pergunta, formato e tamanho.
+
+### 44.6 Planejamento: Desafio dos Times (*abrir desafio dos times*)
+
+**A ideia:** o bot **sorteia** um clube brasileiro para cada pessoa, e cada um precisa vencer **desafios** com o seu clube para avançar num mata-mata, como uma Copa do Brasil do grupo.
+
+**Diferença para o Brasileirão do Grupo (43.3 B):**
+
+| | Brasileirão do Grupo | Desafio dos Times |
+| --- | --- | --- |
+| Clube | Cada um escolhe (Série A) | **Sorteado**, de um pote com Séries A, B e tradicionais |
+| Formato | Pontos corridos (turno) | **Mata-mata** (oitavas, quartas, semi, final) |
+| Jogo | Duelo de jogadores com tema | **Desafio com meta**: cumprir a missão com o seu clube |
+| Clube pequeno | Sem ajuste | **Desafio mais leve** (meta menor ou bônus) |
+
+**Sorteio:**
+- Pote de 40 clubes (Série A de 2025, a B de 2025 e os tradicionais fora delas), em **3 potes por tamanho**: gigantes, médios, menores.
+- Cada um recebe 1 clube, sem repetir. O anfitrião pode pedir *sorteio só da Série A*.
+- A imagem do sorteio mostra cada pessoa com o escudo (cor) e o nome do clube, e o chaveamento.
+
+**Os desafios** (cada confronto tem 1 desafio; os dois jogam o mesmo desafio, cada um com o seu clube). Tudo conferível pela base:
+
+| Desafio | O que pede | Como o bot confere |
+| --- | --- | --- |
+| Elenco relâmpago | Cite 3 jogadores que passaram pelo seu clube em 60 s | Clubes do jogador na base |
+| Ponte | 1 jogador que passou pelo seu clube **e** pelo clube do rival do confronto | Base (como a Ponte) |
+| Gringo | 1 estrangeiro que jogou no seu clube | Nacionalidade da base |
+| Da Seleção | 1 jogador do seu clube que jogou pela Seleção Brasileira | Base |
+| Craque maior | O jogador mais famoso que passou pelo seu clube (vence quem citar o mais conhecido) | Fama da base (sitelinks) |
+| Artilheiro | Ex-jogador do clube com mais gols na carreira (vence o maior número) | Gols da base |
+| Escalação | Goleiro, zagueiro, meia e atacante do seu clube em 90 s | Posição e clube da base |
+
+- **Vence o confronto** quem cumprir a meta e o outro não. Os dois cumpriram? Desempata o "melhor" (mais famoso, mais gols, mais rápido). Ninguém cumpriu? Pênaltis rápidos (1 jogador do clube por cobrança, até alguém errar).
+- **Ajuste pelo tamanho:** clube do pote 3 precisa de 2 nomes no Elenco relâmpago (em vez de 3) e ganha +15 s; clube do pote 1 joga a meta cheia.
+- **Fim:** campeão com taça dourada; a "zebra" (menor clube que mais avançou) ganha menção.
+- **Pontos no ranking do grupo:** campeão +5, vice +3, semifinalistas +1.
+- **Mesas:** de 4 a 16 pessoas. Número ímpar: um sorteado avança direto na 1ª fase (bye).
+
+**O que precisa existir antes:**
+1. Lista dos 40 clubes com pote e cores (o Simulador do Brasileirão já tem os da Série A).
+2. Busca "jogadores que passaram pelo clube X" na base (a Ponte e a Grade já fazem parecido).
+3. Imagem do chaveamento e da taça.
+4. Banco de desafios com metas e tempo por pote.
+
+**Decisões do dono antes de construir:**
+1. Pote fixo (A, B e tradicionais) ou só Série A?
+2. Ajuste para clube pequeno: meta menor (proposta) ou bônus de tempo?
+3. Mata-mata em jogo único (proposta) ou ida e volta (2 desafios por confronto)?
+
+### 44.7 O que fica de fora
+
+- **IA julgando as respostas do Interrogatório:** quem julga é o grupo, na votação.
+- **Que Time com escalações novas:** cada escalação precisa ser conferida uma a uma; fica para uma rodada própria.
+- **Bandeiraço com países novos:** cada bandeira é desenhada à mão no código; fica para uma rodada própria.
+- **Desafio dos Times construído:** nesta rodada é só o plano (44.6), como pedido.
+- **Classificação do Brasileirão 2026:** não entra em nenhum jogo.

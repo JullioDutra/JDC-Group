@@ -13,7 +13,7 @@ import { DUPLAS_RULES, duplasAnswer, duplasTimeout, finishDuplas, newDuplas, ope
 import { MALETA_RULES, finishMaleta, maletaAnswer, maletaTimeout, newMaleta, openMaletaRound, skipMaleta, startMaleta } from './maleta';
 import { CRAVADA_RULES, cravadaAnswer, cravadaTimeout, newCravada, openCravadaRound, skipCravada, startCravada } from './cravada';
 import { ROSTO_RULES, newRosto, openRostoRound, rostoAnswer, rostoTimeout, skipRosto, startRosto } from './rosto';
-import { IMPOSTOR_RULES, endImpostor, impostorAnswer, impostorBoard, impostorSkip, impostorTimeout, newImpostor, startImpostor } from './impostor';
+import { IMPOSTOR_RULES, endImpostor, impostorAnswer, impostorBoard, impostorSkip, impostorTimeout, isInterrogation, newImpostor, startImpostor, startInterrogation } from './impostor';
 import { TOP100_RULES, finishTop100, newTop100, playedTodayKey, startTop100, top100Answer, top100Timeout } from './top100';
 import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagramaRound, skipAnagrama, startAnagrama } from './anagrama';
 
@@ -133,7 +133,7 @@ const top100: PartyModule = {
 const impostor: PartyModule = {
   rules: IMPOSTOR_RULES,
   create: () => newImpostor(),
-  start: async (s, d) => startImpostor(s as ImpostorParty, d),
+  start: async (s, d) => (isInterrogation(s as ImpostorParty) ? startInterrogation(s as ImpostorParty, d) : startImpostor(s as ImpostorParty, d)),
   answer: (s, p, m, d, save) => impostorAnswer(s as ImpostorParty, p, m, d, save),
   timeout: (s, d) => impostorTimeout(s as ImpostorParty, d),
   skip: (s, d) => impostorSkip(s as ImpostorParty, d),

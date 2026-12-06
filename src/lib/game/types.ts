@@ -458,6 +458,12 @@ export interface CarreiraParty extends PartyBase {
   cards: Array<BaseCard & { path: string[]; clues: string[]; truePath?: string[] }>;
   /** Rodada 21: Carreira Invertida (cada clube vira o rival). */
   inverted?: boolean;
+  /**
+   * Rodada 23: Trajetória (os clubes aparecem um por vez). kind: 'normal',
+   * 'brasileirao' (passou por clube brasileiro) ou 'dificil' (menos famosos).
+   * step = quantos clubes já apareceram nesta rodada.
+   */
+  trail?: { kind: 'normal' | 'brasileirao' | 'dificil'; step: number };
   /** Dica atual (0 = só a trajetória). */
   clue: number;
   /** Quem já palpitou nesta dica e palpites já ditos (normalizados). */
@@ -522,10 +528,15 @@ export interface ImpostorParty extends PartyBase {
   /** Volta das dicas (0 ou 1) e posição na ordem. */
   lap: number;
   turn: number;
-  /** 'answers' = Impostor da Pergunta (rodada 21): cada um responde no privado. */
+  /** 'answers' = Pergunta e Interrogatório: cada um responde no privado. */
   phase: 'cards' | 'clues' | 'answers' | 'debate' | 'voting' | 'runoff' | 'minerva' | 'guess';
-  /** Rodada 21: 'pergunta' = Impostor da Pergunta (secretId = id do par de perguntas). */
-  variant?: 'pergunta';
+  /**
+   * Rodada 21: 'pergunta' = Impostor da Pergunta (secretId = id do par de perguntas).
+   * Rodada 23: 'interrogatorio' = a IA faz perguntas sobre o segredo (lap = pergunta da vez).
+   */
+  variant?: 'pergunta' | 'interrogatorio';
+  /** Interrogatório: as perguntas da partida (da IA ou do banco de reserva). */
+  questions?: string[];
   /** Dicas dadas (word null = passou o tempo). */
   clues: Array<{ jid: string; lap: number; word: string | null }>;
   /** Votos da votação (quem votou -> em quem) e do 2º turno. */
@@ -871,6 +882,7 @@ export type ImageSpec =
   | { kind: 'conexoesBoard'; state: ConexoesParty; reveal: boolean }
   | { kind: 'gradeBoard'; state: GradeParty; final: boolean }
   | { kind: 'top100Board'; state: Top100Party; final: boolean }
+  | { kind: 'trailBoard'; title: string; name: string; path: string[]; hitStep: number | null; who?: string; points?: number; round: number; total: number }
   | { kind: 'textBoard'; game: PartyGame; title: string; subtitle: string; rows: Array<{ head: string; lines: string[]; color?: string; highlight?: boolean }>; /** Etiqueta do canto (padrão: nome do jogo). */ pill?: string }
   /** Cravada: a pergunta da rodada (lista + posição pedida). */
   | { kind: 'cravadaRound'; listId: string; rank: number; round: number; total: number; seconds: number }

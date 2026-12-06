@@ -59,7 +59,7 @@ import { MODULES, isBaseGame, moduleBoard, moduleOf } from './modules';
 import { anagramThemesText, newAnagrama } from './anagrama';
 import { isNextBlocked } from '../game/blocks';
 import { LEILAO_MODES_TEXT, closeLeilaoVoting, leilaoModeOf, leilaoVote, newLeilao } from './leilao';
-import { IMPOSTOR_PERGUNTA_RULES, IMPOSTOR_TWO_MIN, ONE_IMPOSTOR, QUESTION_MODE, TWO_IMPOSTORS, impostorThemesText, isQuestionMode, newImpostor } from './impostor';
+import { IMPOSTOR_INTERROGATORIO_RULES, IMPOSTOR_PERGUNTA_RULES, IMPOSTOR_TWO_MIN, INTERROGATION_MODE, INTERROGATION_ROUNDS, ONE_IMPOSTOR, QUESTION_MODE, TWO_IMPOSTORS, impostorThemesText, isInterrogation, isQuestionMode, newImpostor } from './impostor';
 import { IMPOSTOR_GERAL, findImpostorTheme, impostorThemeLabel } from './content/impostor';
 import { isImpostorOnly } from '../game/groupMode';
 import { matchTop100, newTop100, playedTodayKey, resetTodayKey } from './top100';
@@ -68,7 +68,7 @@ import { ANAGRAMS, findAnagramTheme } from './content/anagramas';
 import { cravadaChoice, cravadaThemesImage } from './content/cravada';
 import { newCravada } from './cravada';
 import { guerraTitle, newGuerra } from './guerra';
-import { CARREIRA_INVERTIDA_RULES, carreiraTitle, newCarreira } from './carreira';
+import { CARREIRA_INVERTIDA_RULES, TRAJETORIA_RULES, carreiraTitle, newCarreira } from './carreira';
 import { duplasPackLabel, newDuplas } from './duplas';
 import { PACK_LABEL, maletaPackOf } from './content/maletas';
 import { newMaleta } from './maleta';
@@ -122,6 +122,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   const ff = norm.match(new RegExp(`^(abrir|jogar) (o )?fato ou fake( ${cats})?$`));
   if (ff) return { game: 'fato', rest: ff[4] ?? '' };
   // Jogos gerados da base de jogadores.
+  // "abrir trajetória (brasileirão|difícil)": a Carreira clube a clube (rodada 23).
+  const traj = norm.match(/^(abrir|jogar) (a |o )?(trajetoria|jogo da trajetoria|carreira clube a clube)( (do )?(brasileirao|br|brasil)| (dificil|hard|raiz))?$/);
+  if (traj) return { game: 'carreira', rest: traj[6] ? 'trajetoria brasileirao' : traj[7] ? 'trajetoria dificil' : 'trajetoria' };
   const car = norm.match(/^(abrir|jogar) (a )?carreira( invertida| dos rivais| rival| rivais| ao contrario| reversa)?$/);
   if (car) return { game: 'carreira', rest: car[3] ? 'invertida' : '' };
   if (/^(abrir|jogar) (a )?ponte$/.test(norm)) return { game: 'ponte', rest: '' };
@@ -233,6 +236,12 @@ export async function createParty(
       const category = !pack ? (onlyImpostor ? 'geral' : 'futebol') : ['geral', 'gerais'].includes(pack) ? 'geral' : ['tudo', 'misturado'].includes(pack) ? 'tudo' : pack === 'futebol' ? 'futebol' : null;
       if (!category) return [text('No Impostor da Pergunta, mande *abrir impostor pergunta*, *pergunta geral* ou *pergunta tudo*.')];
       state = { ...base('impostor', host, nowMs), ...newImpostor(category, false, twoImp, 'pergunta') } as PartyState;
+    } else if (INTERROGATION_MODE.test(rest)) {
+      // "abrir impostor interrogatório (tema)": a IA faz as perguntas (rodada 23).
+      const pack = rest.replace(INTERROGATION_MODE, '').trim();
+      const theme = pack ? findImpostorTheme(pack) : onlyImpostor ? IMPOSTOR_GERAL : undefined;
+      if (pack && !theme) return [text(impostorThemesText(`Não achei o tema "${pack}". No interrogatório, mande *abrir impostor interrogatório* + tema.`, onlyImpostor))];
+      state = { ...base('impostor', host, nowMs), ...newImpostor(theme ?? null, fast, twoImp, 'interrogatorio') } as PartyState;
     } else {
       const theme = rest ? findImpostorTheme(rest) : onlyImpostor ? IMPOSTOR_GERAL : undefined;
       if (rest && !theme) return [text(impostorThemesText(`Não achei o tema "${rest}".`, onlyImpostor))];
@@ -270,7 +279,9 @@ export async function createParty(
     state = { ...base('duplas', host, nowMs), ...newDuplas(pack ?? null) } as PartyState;
   } else if (start.game === 'carreira') {
     // "abrir carreira invertida": os clubes viram os rivais (rodada 21).
-    state = { ...base('carreira', host, nowMs), ...newCarreira(start.rest === 'invertida') } as PartyState;
+    // "abrir trajetória": os clubes aparecem um por vez (rodada 23).
+    const trail = start.rest.startsWith('trajetoria') ? (start.rest.endsWith('brasileirao') ? 'brasileirao' : start.rest.endsWith('dificil') ? 'dificil' : 'normal') : undefined;
+    state = { ...base('carreira', host, nowMs), ...newCarreira(start.rest === 'invertida', trail) } as PartyState;
   } else if (start.game === 'maleta') {
     // "abrir maleta brasil" / "abrir maleta gringa": só os temas do pacote.
     const pack = maletaPackOf(start.rest);
@@ -338,7 +349,7 @@ function lobbyCaption(state: PartyState): string {
     return [`*Desafio: ${cfg.name}*`, `*${state.host.name}* quer jogo. O primeiro que mandar *aceitar* entra e a partida começa.`].join('\n');
   }
   const title =
-    state.game === 'guerra' ? guerraTitle(state) : state.game === 'carreira' ? carreiraTitle(state) : state.game === 'impostor' && isQuestionMode(state) ? 'Impostor da Pergunta' : cfg.name;
+    state.game === 'guerra' ? guerraTitle(state) : state.game === 'carreira' ? carreiraTitle(state) : state.game === 'impostor' && isQuestionMode(state) ? 'Impostor da Pergunta' : state.game === 'impostor' && isInterrogation(state) ? 'Impostor Interrogatório' : cfg.name;
   const lines = [`*Sala aberta: ${title}*`, `Quem quiser jogar, mande *entrar* (até ${cfg.maxPlayers} pessoas).`];
   if (state.game === 'escalacao') {
     const mode = getMode(state.modeId);
@@ -355,6 +366,8 @@ function lobbyCaption(state: PartyState): string {
     lines.push(
       isQuestionMode(state)
         ? `Perguntas de *${state.theme === 'geral' ? 'temas gerais' : state.theme === 'tudo' ? 'futebol e gerais' : 'futebol'}*. Cada um responde no *privado do bot*; o impostor recebe outra pergunta e nem sabe.`
+        : isInterrogation(state)
+        ? `${state.theme ? `Tema: *${impostorThemeLabel(state.theme)}*` : 'Tema: futebol, misturado'}. A IA faz ${INTERROGATION_ROUNDS} perguntas sobre o segredo; cada um responde no *privado do bot*.`
         : state.theme
         ? `Tema: *${impostorThemeLabel(state.theme)}*.`
         : 'Tema: futebol, misturado. Para outro tema: *abrir impostor filmes*, *séries*, *lugares*... (*temas do impostor*).',
@@ -803,11 +816,15 @@ function rulesText(state: PartyState): string {
   }
   if (isBaseGame(state)) {
     const own =
-      state.game === 'carreira' && state.inverted
+      state.game === 'carreira' && state.trail
+        ? TRAJETORIA_RULES
+        : state.game === 'carreira' && state.inverted
         ? CARREIRA_INVERTIDA_RULES
         : state.game === 'impostor' && isQuestionMode(state)
           ? IMPOSTOR_PERGUNTA_RULES
-          : moduleOf(state).rules;
+          : state.game === 'impostor' && isInterrogation(state)
+            ? IMPOSTOR_INTERROGATORIO_RULES
+            : moduleOf(state).rules;
     return ONE_X_ONE.includes(state.game)
       ? [`*${cfg.name}* (1 x 1)`, ...own].join('\n')
       : [`*${cfg.name}*`, ...own, common[0], common[1]].join('\n');

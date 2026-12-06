@@ -83,7 +83,12 @@ export interface PartyDeps {
   checkFact?: FactCheck;
   /** Itens que o grupo já viu neste jogo (do mais antigo ao mais recente): o sorteio prioriza o resto. */
   seen?: string[];
+  /** Impostor Interrogatório: a IA cria perguntas sobre o segredo. Sem ela, vale o banco de perguntas. */
+  askQuestions?: QuestionMaker;
 }
+
+/** Perguntas sobre o segredo do Impostor (sem citar o nome). label: "esse jogador", "esse filme"... */
+export type QuestionMaker = (secret: { name: string; theme: string; label: string }) => Promise<string[]>;
 
 export type FactCheck = (question: string) => Promise<boolean | null>;
 

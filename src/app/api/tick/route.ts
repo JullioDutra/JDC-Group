@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createLookup } from '@/lib/ai';
 import { defaultJudge, defaultWordCheck, defaultFactCheck } from '@/lib/ai/judge';
+import { defaultQuestionMaker } from '@/lib/ai/interrogatorio';
 import { dispatch } from '@/lib/dispatch';
 import { handleTick } from '@/lib/game/engine';
 import { publicOrigin, verifyTick } from '@/lib/scheduler';
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
 
   const store = getStore();
   try {
-    const outgoing = await handleTick(body.groupJid, body.token, { store, lookup: createLookup(store), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck() });
+    const outgoing = await handleTick(body.groupJid, body.token, { store, lookup: createLookup(store), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck(), askQuestions: defaultQuestionMaker() });
     await dispatch(getProvider(), body.groupJid, outgoing, origin);
     return NextResponse.json({ ok: true, sent: outgoing.length });
   } catch (error) {
