@@ -5,7 +5,7 @@ import { handleMessage } from '../src/lib/game/engine';
 import { adminHelpText } from '../src/lib/game/adminHelp';
 import { helpText } from '../src/lib/game/commands';
 import type { EleicaoChapaView, ImageSpec, Outgoing } from '../src/lib/game/types';
-import { ballotEdition, eleicaoKey, eleicaoSpec, newEleicao, parseChapa, parseVote, type Eleicao } from '../src/lib/eleicao/logic';
+import { ballotEdition, eleicaoKey, eleicaoSpec, newEleicao, parseChapa, parseVote, splitChapa, type Eleicao } from '../src/lib/eleicao/logic';
 import { handleEleicao } from '../src/lib/eleicao/whatsapp';
 import { imageAsText } from '../src/lib/images/fallback';
 import { renderImage } from '../src/lib/images/render';
@@ -31,7 +31,7 @@ const chapa = (s: EleicaoImg, id: string) => s.chapas.find((c) => c.id === id) a
 function setup(G: string, store = new MemoryStore()) {
   let id = 0;
   const deps = { store, lookup: async () => null, canManageGroup: (j: string) => j === ADMIN, now: () => new Date('2026-12-07T15:00:00Z') };
-  const say = (who: string, text: string, extra: { senderJid?: string; senderAliases?: string[] } = {}) =>
+  const say = (who: string, text: string, extra: { senderJid?: string; senderAliases?: string[]; mentions?: string[]; quotedParticipant?: string } = {}) =>
     handleMessage({ id: `e${++id}`, groupJid: G, groupName: 'Resenha FC', senderJid: who === 'admin' ? ADMIN : jid(who), senderName: who, text, ...extra }, deps);
   const pv = (who: string, text: string) => handleMessage({ id: `p${++id}`, groupJid: jid(who), senderJid: jid(who), senderName: who, text, private: true }, deps);
   return { store, say, pv };
@@ -248,6 +248,50 @@ test('Eleições ADM: candidaturas ao mesmo tempo não se perdem; "votar" do anf
   assert.equal(await handleEleicao(msg('Bia', 'votar'), fake, false, now), null);
   assert.ok(dm((await handleEleicao(msg('Bia', 'votar adm'), fake, false, now))!));
   assert.ok(dm((await handleEleicao(msg('Caio', 'votar'), fake, false, now))!), 'quem não é o anfitrião vota normal');
+});
+
+test('Eleições ADM: o admin adiciona candidato pelo @, pela resposta ou pelo número', async () => {
+  const { store, say } = setup('adiciona@g.us');
+  const JOAO = '5511988887777@s.whatsapp.net';
+  const LID = '123456789012345@lid';
+  await say('admin', 'ativar eleições adm');
+  assert.deepEqual(splitChapa('gestão do grupo João Silva'), { chapa: parseChapa('gestao')!, rest: 'João Silva' });
+  assert.deepEqual(splitChapa('na chapa Cartola'), { chapa: parseChapa('cartola')!, rest: '' });
+  assert.equal(splitChapa('João cartola'), null);
+
+  // Só o admin; o nome vem do fim da mensagem, com acento e maiúscula.
+  assert.match(asText(await say('Ana', 'adicionar candidato cartola @5511988887777', { mentions: [JOAO] })), /Só o admin/);
+  const add = await say('admin', 'adicionar candidato cartola @5511988887777 João Silva', { mentions: [JOAO] });
+  assert.match(img(add)!.caption!, /João Silva\* entrou na chapa \*Cartola\*/);
+  assert.deepEqual(chapa(spec(add), 'cartola').candidates, [{ n: 1, name: 'João Silva', isNew: true }]);
+  assert.match(asText(await say('admin', 'adicionar candidato cartola @5511988887777 João', { mentions: [JOAO] })), /já está na chapa \*Cartola\*/);
+  // A chapa também pode vir depois do @; sem nome digitado, usa o nome que já está no quadro.
+  assert.match(img(await say('admin', 'incluir candidato @5511988887777 na chapa gestão', { mentions: [JOAO] }))!.caption!, /João Silva\* foi para a chapa \*Gestão do Grupo\* \(saiu de Cartola\)/);
+
+  // Sem nome conhecido: pede o nome. Com o nome no ranking do grupo: usa o ranking.
+  assert.match(asText(await say('admin', 'adicionar candidato cartola @123456789012345', { mentions: [LID] })), /Não sei o nome dessa pessoa[\s\S]*adicionar candidato cartola @pessoa João/);
+  await store.recordResult('adiciona@g.us', [{ jid: LID, name: 'Rafa Lid' }, { jid: 'x@s.whatsapp.net', name: 'X' }], 0);
+  assert.match(img(await say('admin', 'adicionar candidato cartola @123456789012345', { mentions: [LID] }))!.caption!, /Rafa Lid\* entrou na chapa \*Cartola\*/);
+
+  // Respondendo a mensagem da pessoa, ou com o número digitado.
+  assert.match(img(await say('admin', 'adicionar candidato entretenimento Bia Souza', { quotedParticipant: '5521977776666@s.whatsapp.net' }))!.caption!, /Bia Souza\* entrou na chapa \*Entretenimento\*/);
+  assert.match(img(await say('admin', 'adicionar candidato 1 +55 31 96666-5555 Caio'))!.caption!, /Caio\* entrou na chapa \*Entretenimento\*/);
+
+  // Erros: sem pessoa, duas pessoas, sem chapa.
+  assert.match(asText(await say('admin', 'adicionar candidato cartola Fulano')), /Marque a pessoa com @/);
+  assert.match(asText(await say('admin', 'adicionar candidato cartola @a @b', { mentions: [JOAO, LID] })), /Uma pessoa por vez/);
+  assert.match(asText(await say('admin', 'adicionar candidato @5511988887777 João', { mentions: [JOAO] })), /Qual chapa\?/);
+
+  // A pessoa adicionada pode desistir sozinha (o bot reconhece pelo número).
+  assert.match(asText(await say('Caio', 'desistir candidatura', { senderJid: '5531966665555@s.whatsapp.net' })), /saiu da chapa \*Entretenimento\*/);
+
+  // Também com as candidaturas encerradas; com a votação aberta, não.
+  await say('admin', 'encerrar candidatura');
+  const closed = spec(await say('admin', 'adicionar candidato gestão @5521977776666', { mentions: ['5521977776666@s.whatsapp.net'] }));
+  assert.equal(closed.phase, 'fechada');
+  assert.deepEqual(closed.chapas.map((c) => c.candidates.map((x) => x.name)), [[], ['Rafa Lid'], ['João Silva', 'Bia Souza']]);
+  await say('admin', 'iniciar votação adm');
+  assert.match(asText(await say('admin', 'adicionar candidato cartola @5511988887777', { mentions: [JOAO] })), /votação aberta, os candidatos não mudam/);
 });
 
 test('Eleições ADM: as imagens de todas as etapas saem (e o texto de reserva)', async () => {

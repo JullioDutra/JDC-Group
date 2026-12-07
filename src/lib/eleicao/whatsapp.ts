@@ -1,10 +1,10 @@
-import { sameMember } from '../game/blocks';
+import { digitsOf as idDigits, sameMember, targetsOf } from '../game/blocks';
 import { firstName, normalize } from '../game/text';
 import { isParty, type IncomingMessage, type Outgoing } from '../game/types';
 import type { Store } from '../store/types';
 import {
   CHAPAS, MAX_CANDIDATES, apurar, ballotChapas, ballotEdition, candidatar, chapaOf, choicesOf, desistir, eleicaoKey, eleicaoSpec,
-  isLive, newEleicao, parseChapa, parseVote, voterHash, voterKey, type ChapaResult, type Eleicao,
+  isLive, newEleicao, parseChapa, parseVote, splitChapa, voterHash, voterKey, type ChapaResult, type Eleicao,
 } from './logic';
 
 /**
@@ -24,6 +24,7 @@ const STATUS = /^(?:eleicao|eleicoes|eleicao adm|eleicoes adm|candidatos|chapas|
 const CLOSE_CAND = /^(?:encerrar|fechar) (?:as |a )?(?:candidaturas|candidatura|inscricoes|inscricao)$/;
 const REOPEN_CAND = /^reabrir (?:as |a )?(?:candidaturas|candidatura|inscricoes)$/;
 const REMOVE = /^(?:remover|tirar) candidat[oa] (.+?) (\d{1,2})$/;
+const ADD = /^(?:adicionar|incluir|colocar|botar|por) (?:o |a )?candidat[oa](?: .*)?$/;
 // "iniciar votação" e "encerrar votação" são também dos Melhores do Ano: sem o "adm", só valem na etapa certa da eleição.
 const START_VOTE = /^(?:iniciar|abrir|comecar) (?:a )?votacao( adm| da eleicao| das eleicoes| eleicao| eleicoes)?$/;
 const CLOSE_VOTE = /^(?:encerrar|fechar) (?:a )?votacao( adm| da eleicao| das eleicoes| eleicao| eleicoes)?$/;
@@ -144,7 +145,7 @@ export async function handleEleicao(msg: IncomingMessage, store: Store, admin: b
   const norm = normalize(msg.text);
   const known =
     ACTIVATE.test(norm) || CANCEL.test(norm) || CANDIDATE.test(norm) || WITHDRAW.test(norm) || STATUS.test(norm) || CLOSE_CAND.test(norm) ||
-    REOPEN_CAND.test(norm) || REMOVE.test(norm) || START_VOTE.test(norm) || CLOSE_VOTE.test(norm) || RESULT.test(norm) || VOTE_GROUP.test(norm);
+    REOPEN_CAND.test(norm) || REMOVE.test(norm) || ADD.test(norm) || START_VOTE.test(norm) || CLOSE_VOTE.test(norm) || RESULT.test(norm) || VOTE_GROUP.test(norm);
   if (!known) return null;
   const nowMs = now.getTime();
   const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
@@ -215,7 +216,7 @@ export async function handleEleicao(msg: IncomingMessage, store: Store, admin: b
   }
 
   // ----- Comandos do admin -----
-  const adminOnly = CLOSE_CAND.test(norm) || REOPEN_CAND.test(norm) || REMOVE.test(norm);
+  const adminOnly = CLOSE_CAND.test(norm) || REOPEN_CAND.test(norm) || REMOVE.test(norm) || ADD.test(norm);
   if (adminOnly && !admin) return [text('Só o admin do bot pode fazer isso nas Eleições ADM.')];
 
   if (CLOSE_CAND.test(norm)) {
@@ -254,6 +255,8 @@ export async function handleEleicao(msg: IncomingMessage, store: Store, admin: b
     if (!r.saved) return r.out;
     return [{ type: 'image', image: eleicaoSpec(r.saved, r.saved.phase === 'fechada' ? 'fechada' : 'candidatos'), caption: `🗑️ ${r.data} saiu da chapa *${chapa.name}*.` }];
   }
+
+  if (ADD.test(norm)) return addCandidate(msg, store, e, nowMs);
 
   // "iniciar votação": com o "adm", sempre da eleição; sem, só quando as candidaturas estão encerradas.
   const start = norm.match(START_VOTE);
@@ -322,6 +325,61 @@ export async function handleEleicao(msg: IncomingMessage, store: Store, admin: b
     ];
   }
   return null;
+}
+
+const ADD_HOWTO = 'Ex.: *adicionar candidato cartola @pessoa* (com o nome no fim, se eu não souber: *adicionar candidato cartola @pessoa João*).';
+
+/**
+ * "adicionar candidato <chapa> @pessoa [nome]" (só o admin): põe alguém na chapa,
+ * também com as candidaturas encerradas. A pessoa vem do @, da mensagem
+ * respondida ou do número digitado; o nome, do fim da mensagem ou do ranking.
+ */
+async function addCandidate(msg: IncomingMessage, store: Store, e: Eleicao, nowMs: number): Promise<Outgoing[]> {
+  if (e.phase !== 'candidatura' && e.phase !== 'fechada') {
+    return [text(e.phase === 'votacao' ? 'Com a votação aberta, os candidatos não mudam mais.' : 'As Eleições ADM deste grupo já terminaram.')];
+  }
+  // A pessoa: o @ (se houver, vale só ele), senão a mensagem respondida, senão o número digitado.
+  const mentioned = [...new Set(msg.mentions ?? [])];
+  const typedNumbers = mentioned.length || msg.quotedParticipant ? [] : targetsOf(msg);
+  if (mentioned.length > 1 || typedNumbers.length > 1) return [text(`Uma pessoa por vez. ${ADD_HOWTO}`)];
+  const jid = mentioned[0] ?? msg.quotedParticipant ?? (typedNumbers[0] ? `${typedNumbers[0]}@s.whatsapp.net` : null);
+  if (!jid) return [text(`Marque a pessoa com @ (ou responda uma mensagem dela). ${ADD_HOWTO}`)];
+  const d = idDigits(jid);
+  // Tira o comando; o que vem antes do @ é a chapa, o que vem depois do último @ é o nome.
+  const raw = msg.text.trim().replace(/^\S+\s+(?:[oa]\s+)?candidat[oa]\b\s*/i, '');
+  const clean = (t: string) => t.replace(/@\S+/g, ' ').replace(/\+?\d[\d\s-]{7,}\d/g, ' ').replace(/\s+/g, ' ').trim();
+  const at = raw.search(/@\S/);
+  const before = clean(at >= 0 ? raw.slice(0, at) : raw);
+  const after = at >= 0 ? clean(raw.replace(/^[\s\S]*@\S+/, '')) : '';
+  let split = splitChapa(before);
+  let typed = after || split?.rest || '';
+  // Também vale a chapa depois do @: "adicionar candidato @pessoa cartola João".
+  if (!split && after) {
+    split = splitChapa(after);
+    typed = split?.rest ?? '';
+  }
+  if (!split) return [text(`Qual chapa? ${ADD_HOWTO} Chapas: entretenimento, cartola ou gestão.`)];
+  const chapa = split.chapa;
+
+  const typedName = typed.replace(/^[\s:,;.-]+|[\s:,;.-]+$/g, '').slice(0, 40).trim();
+  const ranked = typedName ? null : (await store.getRanking(e.groupJid, 1000).catch(() => [])).find((r) => idDigits(r.jid) === d)?.name;
+  const known = Object.values(e.candidates).flat().find((c) => sameMember([jid], c.jid) || c.ids.some((id) => sameMember([jid], id)))?.name;
+  const name = (/\p{L}/u.test(typedName) ? typedName : '') || ranked || known;
+  if (!name) return [text(`Não sei o nome dessa pessoa. Mande com o nome no fim: *adicionar candidato ${chapa.cmd} @pessoa João*.`)];
+
+  const r = await update<ReturnType<typeof candidatar>>(store, e.groupJid, (cur) => {
+    if (!cur || (cur.phase !== 'candidatura' && cur.phase !== 'fechada')) return { out: [text('Com a votação aberta, os candidatos não mudam mais.')] };
+    const result = candidatar(cur, chapa.id, { jid, ids: [jid], name, at: nowMs });
+    if (result.kind === 'ja') return { out: [text(`*${name}* já está na chapa *${chapa.name}*.`)] };
+    if (result.kind === 'cheia') return { out: [text(`A chapa *${chapa.name}* já tem ${MAX_CANDIDATES} candidatos.`)] };
+    return { next: cur, data: result };
+  });
+  if (!r.saved || !r.data) return r.out;
+  const caption =
+    r.data.kind === 'trocou'
+      ? `🔁 *${name}* foi para a chapa *${chapa.name}* (saiu de ${chapaOf(r.data.from).name}).`
+      : `➕ *${name}* entrou na chapa *${chapa.name}* (${chapa.summary}).`;
+  return [{ type: 'image', image: eleicaoSpec(r.saved, r.saved.phase === 'fechada' ? 'fechada' : 'candidatos', { highlight: jid }), caption }];
 }
 
 const digitsOf = (id: string) => id.split('@')[0].split(':')[0].replace(/\D/g, '');

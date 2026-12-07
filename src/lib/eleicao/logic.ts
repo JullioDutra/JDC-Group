@@ -64,15 +64,29 @@ export const chapaOf = (id: ChapaId): ChapaDef => CHAPAS.find((c) => c.id === id
 /** Até 8 candidatos por chapa (a imagem fica legível). */
 export const MAX_CANDIDATES = 8;
 
+const CHAPA_PREFIX = /^(?:na |a |da |de |do |pela |para |pra )?(?:chapa )?(?:da |de |do )?/;
+
 /** "chapa cartola", "a gestão do grupo", "2" → a chapa; null se não reconhecer. */
 export function parseChapa(raw: string): ChapaDef | null {
-  const t = normalize(raw)
-    .replace(/^(?:na |a |da |de |do |pela |para |pra )?(?:chapa )?(?:da |de |do )?/, '')
-    .trim();
+  const t = normalize(raw).replace(CHAPA_PREFIX, '').trim();
   if (!t) return null;
   // O apelido mais longo primeiro ("gestao do grupo" antes de "gestao").
   const all = CHAPAS.flatMap((c) => c.aliases.map((a) => ({ c, a }))).sort((x, y) => y.a.length - x.a.length);
   return all.find(({ a }) => t === a || t.startsWith(`${a} `))?.c ?? null;
+}
+
+/**
+ * "cartola João Silva" → Cartola e "João Silva" (o resto sai como foi digitado,
+ * com acentos e maiúsculas). Pega o nome de chapa mais longo que casar inteiro.
+ */
+export function splitChapa(raw: string): { chapa: ChapaDef; rest: string } | null {
+  const words = raw.trim().split(/\s+/).filter(Boolean);
+  for (let k = Math.min(words.length, 6); k >= 1; k--) {
+    const t = normalize(words.slice(0, k).join(' ')).replace(CHAPA_PREFIX, '').trim();
+    const chapa = t ? CHAPAS.find((c) => c.aliases.includes(t)) : undefined;
+    if (chapa) return { chapa, rest: words.slice(k).join(' ') };
+  }
+  return null;
 }
 
 export type EleicaoPhase = 'candidatura' | 'fechada' | 'votacao' | 'encerrada' | 'cancelada';

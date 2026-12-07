@@ -3320,3 +3320,16 @@ Pedido do dono durante a rodada: o modo **não entra no *ajuda*** do grupo, nem 
 | Testes | Fluxo completo | `tests/eleicao.test.ts` (6 testes): segredo, apelidos, fluxo completo com @lid, sigilo do voto, aclamação e vaga, cancelar e recomeçar, 9 candidaturas ao mesmo tempo, *votar* do anfitrião do Impostor e as imagens de todas as etapas. |
 
 **Achados no caminho:** (1) com 9 candidaturas no mesmo instante, só 5 eram gravadas (as 5 tentativas acabavam rápido); agora são 12, com espera sorteada, e o teste cobre isso. (2) Id sem dígitos virava chave vazia de eleitor, juntando pessoas diferentes; agora cai no id inteiro. (3) O *votar* do anfitrião do Impostor seria engolido pela eleição; agora segue para o jogo.
+
+### 47.8 Complemento: o admin adiciona candidato (07/12)
+
+**Pedido do dono, depois da entrega:** poder colocar alguém numa chapa sem depender de a pessoa mandar o comando.
+
+| Item | Planejado | Entregue |
+| --- | --- | --- |
+| Comando | *adicionar candidato <chapa> @pessoa* (só o admin) | Entregue. Aceita também *incluir*, *colocar* e *botar*, e a chapa antes ou depois do @. |
+| Quem | Pelo @ | Entregue: pelo @, pela mensagem respondida ou pelo número digitado. Com @, vale só ele. Uma pessoa por vez. |
+| Nome | Nome da pessoa na imagem | Entregue: o nome digitado no fim (com acento e maiúscula); sem ele, o nome do ranking do grupo ou o que já está no quadro. Sem nenhum, o bot pede o nome. |
+| Etapas | Também com as candidaturas encerradas | Entregue (candidatura e encerradas). Com a votação aberta, não muda mais. Se a pessoa já está em outra chapa, troca. |
+| Sigilo | Só no *ajuda adm* | Entregue. Sem novidade nem ajuda do grupo, como o resto do modo. |
+| Testes | Fluxo do comando | `tests/eleicao.test.ts`: @ com nome, chapa depois do @, nome do ranking, resposta, número digitado, erros, a pessoa adicionada desistindo sozinha, encerradas e votação aberta. |

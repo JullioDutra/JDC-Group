@@ -44,6 +44,7 @@ export function adminHelpText(site: string): string {
     '   Entretenimento (jogos, quiz, bolão, eventos) · Cartola (a liga do grupo) · Gestão do Grupo (convidar, ban, regras)',
     '• O grupo usa: *candidatar chapa entretenimento | cartola | gestão* · *desistir candidatura* · *candidatos*',
     '• *remover candidato cartola 2* — tira alguém do quadro (número da imagem)',
+    '• *adicionar candidato gestão @pessoa* — põe alguém na chapa, também com as candidaturas encerradas (se eu não souber o nome: *adicionar candidato gestão @pessoa João*)',
     '• *encerrar candidatura* · *reabrir candidatura*',
     '• *iniciar votação adm* — cada um manda *votar* no grupo e responde a cédula no privado (voto secreto, um por pessoa)',
     '• *eleições* — quantos já votaram (sem parcial de votos)',
