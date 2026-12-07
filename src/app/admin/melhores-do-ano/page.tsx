@@ -596,7 +596,7 @@ function TallyChart({ tally: t, index }: { tally: Tally; index: number }) {
       <figcaption style={{ fontWeight: 700, marginBottom: 6, display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <span>{index + 1}. {t.name}</span>
         <span style={{ ...muted, fontWeight: 500, fontSize: 15 }}>
-          {t.total} voto{t.total === 1 ? '' : 's'}{t.abstentions ? ` · ${t.abstentions} não votaram` : ''}
+          {t.total} voto{t.total === 1 ? '' : 's'}{t.abstentions ? ` · ${t.abstentions} não ${t.abstentions === 1 ? 'votou' : 'votaram'}` : ''}
           {tie ? <span style={{ color: '#ffb86b' }}> · empate no topo</span> : null}
         </span>
       </figcaption>
