@@ -82,6 +82,9 @@ export function top100Answer(state: Top100Party, player: PartyPlayer, msg: Incom
     const i = hits[0];
     return [text(`*${list.items[i].name}* já foi (${list.items[i].rank}º, de ${firstName(state.found[i]!.name)}).`)];
   }
+  // Homônimos na mesma lista (os discos "Cartola (1974)" e "Cartola (1976)"): leva o mais bem colocado que ainda falta.
+  const base = (name: string) => normalizeAnswer(name.replace(/\s*\(\d{4}\)$/, ''));
+  if (open.length > 1 && new Set(open.map((i) => base(list.items[i].name))).size === 1) open.splice(1);
   if (open.length > 1) {
     const names = open.slice(0, 3).map((i) => list.items[i].name).join(', ');
     return [text(`*${who}*, tem mais de um com esse nome (${names}...). Seja mais específico.`)];

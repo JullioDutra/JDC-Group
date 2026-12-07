@@ -2,7 +2,7 @@ import { findTeamByName } from '../game/teams';
 import { firstName, normalize } from '../game/text';
 import type { IncomingMessage, Outgoing, PartyPlayer, StopParty } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, activePlayers, answerMatches, award, finishByScore, freshPick, react, schedule, shuffle, text, warnOnce, pauseBeforeNext } from './common';
-import { STOP_LETTERS, getStopCategory, stopPool } from './content/stop';
+import { STOP_LETTERS, getStopCategory, stopPool, type StopCategory } from './content/stop';
 import { safeName } from '../images/glyphs';
 
 /**
@@ -143,6 +143,31 @@ export async function judgeSheets(state: StopParty, deps: PartyDeps): Promise<Re
     }
   }
   return verdicts;
+}
+
+/**
+ * Uma resposta só (Batata Quente): letra e categoria; fora da lista curada,
+ * a IA decide (sem IA, só vale a lista).
+ */
+export async function stopWordValid(cat: StopCategory, letter: string, word: string, deps: Pick<PartyDeps, 'lookup' | 'checkWords'>): Promise<boolean> {
+  if (!normalize(word) || !startsWithLetter(word, letter)) return false;
+  if (cat.kind === 'name') return /^[a-z][a-z ]{1,30}$/.test(normalize(word));
+  if (cat.kind === 'team') return Boolean(findTeamByName(word));
+  if (cat.kind === 'player') {
+    try {
+      return Boolean(await deps.lookup(word));
+    } catch {
+      return false;
+    }
+  }
+  if (answerMatches(cat.words ?? [], normalize(word))) return true;
+  if (!deps.checkWords) return false;
+  try {
+    return (await deps.checkWords(letter, [{ category: cat.label, word }]))[0] === true;
+  } catch (error) {
+    console.error('batata word check failed', error);
+    return false;
+  }
 }
 
 const LABEL: Record<Verdict, string> = { ok: `+${STOP_POINTS}`, letra: '0 (letra)', invalida: '0', repetida: '0 (repetida)', vazia: '—' };

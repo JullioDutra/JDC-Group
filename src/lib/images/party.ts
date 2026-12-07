@@ -9,6 +9,7 @@ import { impostorThemeLabel } from '../party/content/impostor';
 import { PACK_LABEL } from '../party/content/maletas';
 import { guerraTitle } from '../party/guerra';
 import { duplasPackLabel } from '../party/duplas';
+import { telefonePackLabel } from '../party/telefone';
 import { carreiraTitle } from '../party/carreira';
 import { LEILAO_THEMES } from '../party/leilao';
 import { BODY, C, DISPLAY, H, W, box, brand, fit, pill, stage, txt } from './theme';
@@ -31,6 +32,18 @@ function colorOf(state: PartyState, jid: string): string {
 // ---------- Sala aberta ----------
 
 const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: string[] }>> = {
+  campeonato: {
+    subtitle: 'Pontos corridos · 3 a 8 clubes brasileiros',
+    rules: ['Cada um recebe um clube; todos jogam contra todos.', 'Tema por rodada: mande 1 jogador do SEU clube.', 'Atropelo 3x0, normal 2x1, triz 1x0. Clássico vale o dobro.'],
+  },
+  telefone: {
+    subtitle: `${PARTY_CONFIG.telefone.rounds} rodadas · trios · tudo no privado`,
+    rules: ['Emissor vê o segredo e manda até 3 palavras.', 'Ponte só vê essas e manda até 2 palavras novas.', 'Receptor só vê as da ponte e chuta. Os papéis giram.'],
+  },
+  batata: {
+    subtitle: `Até ${PARTY_CONFIG.batata.rounds} batatas · 3 a 12 pessoas · 2 vidas`,
+    rules: ['Cada batata: uma categoria e uma letra (Fruta com M).', 'Resposta certa passa a batata para outra pessoa.', 'O pavio é secreto: estourou na sua mão, perde 1 vida.'],
+  },
   duplas: {
     subtitle: `${PARTY_CONFIG.duplas.rounds} rodadas · 4, 6 ou 8 pessoas`,
     rules: ['O bot sorteia as duplas: um dá a dica, o outro adivinha.', 'Na vez da dupla: 1 dica (1 palavra) e 1 palpite.', 'Acertou primeiro, leva a rodada. Falou o nome: ponto dos outros.'],
@@ -168,6 +181,10 @@ export function partyLobby(state: PartyState): ReactElement {
         ? `4 a 10 pessoas · resposta no privado · perguntas de ${state.theme === 'geral' ? 'temas gerais' : state.theme === 'tudo' ? 'futebol e gerais' : 'futebol'}`
         : state.game === 'impostor'
         ? `${impSub}${state.theme ? ` · tema: ${impostorThemeLabel(state.theme)}` : ''}`
+        : state.game === 'campeonato'
+        ? `${info.subtitle} · ${state.idaVolta ? 'ida e volta' : 'turno único'}`
+        : state.game === 'telefone'
+        ? `${info.subtitle} · tema: ${telefonePackLabel(state)}`
         : state.game === 'duplas' && state.pack
         ? `${info.subtitle} · tema: ${duplasPackLabel(state)}`
         : state.game === 'maleta' && state.pack

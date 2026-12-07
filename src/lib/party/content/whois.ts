@@ -6,6 +6,7 @@ import type { ContentCategory } from '../../game/types';
 import { WHOIS_GERAIS } from './whois-gerais';
 import { WHOIS_R14 } from './rodada14';
 import { WHOIS_R16 } from './rodada16';
+import { WHOIS_R24 } from './rodada24';
 
 export interface WhoIsCard {
   id: string;
@@ -806,6 +807,7 @@ export const WHOIS: WhoIsCard[] = [
   ...WHOIS_GERAIS,
   ...WHOIS_R14,
   ...WHOIS_R16,
+  ...WHOIS_R24,
 ];
 
 export function getWhoIs(id: string): WhoIsCard | undefined {

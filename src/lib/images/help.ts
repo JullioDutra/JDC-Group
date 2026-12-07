@@ -5,14 +5,14 @@ import { C, DISPLAY, box, brand, pill, stage, txt } from './theme';
 /** Imagem da ajuda: todos os comandos numa tela. */
 const upper = (s: string) => s.toLocaleUpperCase('pt-BR');
 
-function gameCard([command, what]: [string, string], compact: boolean): ReactElement {
+function gameCard([command, what]: [string, string], compact: boolean, dense: boolean): ReactElement {
   return box(
     {
-      flexDirection: 'column', justifyContent: 'center', width: 476, height: compact ? 47 : 54, padding: '0 16px', borderRadius: 12,
+      flexDirection: 'column', justifyContent: 'center', width: 476, height: dense ? 42 : compact ? 47 : 54, padding: '0 16px', borderRadius: dense ? 10 : 12,
       backgroundColor: C.panel, border: `2px solid ${C.panelLine}`,
     },
-    txt(upper(command), { fontFamily: DISPLAY, fontSize: compact ? 22 : 24, color: C.lime, lineHeight: 1.05 }),
-    txt(what, { fontSize: compact ? 16 : 18, color: C.muted, fontWeight: 600, lineHeight: 1.1 }),
+    txt(upper(command), { fontFamily: DISPLAY, fontSize: dense ? 20 : compact ? 22 : 24, color: C.lime, lineHeight: 1.05 }),
+    txt(what, { fontSize: dense ? 15 : compact ? 16 : 18, color: C.muted, fontWeight: 600, lineHeight: 1.1 }),
   );
 }
 
@@ -28,7 +28,9 @@ export function helpMenu(): ReactElement {
   const half = Math.ceil(GROUP_GAMES.length / 2);
   // Com mais de 12 jogos por coluna, cartões e etiquetas mais baixos (tudo cabe na tela).
   const compact = half > 12;
-  const column = (list: typeof GROUP_GAMES) => box({ flexDirection: 'column', gap: compact ? 5 : 6 }, ...list.map((g) => gameCard(g, compact)));
+  // Rodada 24: com mais de 15 por coluna, mais baixos ainda.
+  const dense = half > 15;
+  const column = (list: typeof GROUP_GAMES) => box({ flexDirection: 'column', gap: dense ? 4 : compact ? 5 : 6 }, ...list.map((g) => gameCard(g, compact, dense)));
   return stage(
     box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.75), pill('COMANDOS', C.lime, C.ink, 24)),
     section(

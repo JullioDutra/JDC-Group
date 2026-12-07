@@ -3010,3 +3010,199 @@ No total, 266 testes passando.
 - 43.2, os outros jogos: Quem É, Intruso, Emoji, Fato ou Fake, Linha do Tempo, Top 100, Que Time e Bandeiraço;
 - 43.3: Brasileirão do Grupo, Duplas nos outros modos e Sintonia;
 - o Desafio dos Times (44.6), depois das decisões.
+
+---
+
+## 45. Rodada 24: Batata Quente, Telefone sem Fio (trios), Brasileirão do Grupo, Top 100 e conteúdo sem futebol (07/12)
+
+**Pedido do dono (07/12):**
+- Mais conteúdo no Top 100.
+- Um jogo novo com dinâmica totalmente diferente e um jogo de **trios**, também com dinâmica totalmente diferente.
+- Depois, o máximo de conteúdo **sem ser de futebol**.
+- Planejamento completo dos jogos novos, com dinâmica diferente e divertida.
+- "Ainda está faltando um jogo novo sobre o brasileiro."
+
+### 45.1 Inventário (07/12, `npx tsx scripts/inventario.ts`)
+
+| Jogo | Total | Sem futebol (geral + história + anime + política) |
+| --- | --- | --- |
+| Top 100 | 12 listas | 11 |
+| Conexões | 75 | 37 |
+| Top 10 | 107 | 64 |
+| Sobrevivente | 121 | 61 |
+| Quem É | 138 | 82 |
+| Intruso | 138 | 94 |
+| Emoji | 207 | 128 |
+| Fato ou Fake | 213 | 142 |
+| Chute Certo | 229 | 121 |
+| Linha do Tempo | 268 | 187 |
+| Quiz Relâmpago | 287 | 187 |
+| Anagrama | 505 | 280 |
+| Impostor | 2.362 segredos | 1.727 |
+| Stop | 34 categorias | 26 |
+
+### 45.2 O que os jogos de hoje já fazem (para não repetir a dinâmica)
+
+- **Responder rápido e certo:** Quiz, Fato ou Fake, Chute, Emoji, Bandeiraço, Anagrama, Rosto Borrado.
+- **Completar listas:** Top 10, Top 100, Sobrevivente, Stop, Alfabeto, Conexões.
+- **Adivinhar por dicas:** Quem É, Carreira, Trajetória, Ponte, Duplas.
+- **Blefe:** Impostor (clássico, Pergunta, Interrogatório).
+- **Montar time ou escolher:** Draft, Leilão, Maleta, Guerra de Clubes, Melhor Time.
+
+O que **nenhum** tem:
+1. **pressão com tempo escondido** (ninguém sabe quando acaba);
+2. **informação passando de mão em mão** e se perdendo no caminho;
+3. **campeonato com tabela** de pontos corridos.
+
+Os três jogos novos ocupam esses três buracos.
+
+### 45.3 Batata Quente (*abrir batata quente*): o jogo novo
+
+**A ideia:** uma batata quente 🥔 passa de mão em mão. O pavio é **secreto**: ninguém sabe quando ela explode. Quem estiver com ela na hora do BUM perde uma vida.
+
+- **Mesa:** de 3 a 12 pessoas. Cada um começa com **2 vidas**.
+- **Cada batata:** uma categoria do Stop e uma letra, por exemplo "Animal com C".
+- **Quem está com a batata:**
+  - manda 1 resposta que começa com a letra, é da categoria e ainda não foi dita nesta batata;
+  - resposta certa: ✅ e a batata pula para **outra pessoa sorteada**. Pode voltar para quem acabou de passar;
+  - resposta errada ou repetida: ❌ e a batata continua com a mesma pessoa, enquanto o pavio corre.
+- **O pavio:** sorteado entre 25 e 70 segundos, e **escondido**. Ninguém sabe se está no começo ou no fim.
+- **BUM:**
+  - quem segura a batata perde 1 vida;
+  - sai a imagem da "corrente" daquela batata (quem disse o quê) e as vidas de todos;
+  - a próxima batata começa com outra categoria e outra letra, na mão de quem explodiu.
+- **Fim:** quando sobra 1 pessoa viva, ou depois de 12 batatas. Vence quem ficou vivo (com mais vidas). No empate, decide quem acertou mais respostas.
+- **Pontos no placar:** +1 por resposta certa e +5 para quem sobreviver até o fim.
+- **Variações:**
+  - *abrir batata quente futebol* (time, jogador, técnico, estádio...);
+  - *abrir batata quente geral* (sem futebol).
+- **Quem confere as respostas:** a mesma regra do Stop (listas generosas e IA para o que faltar; time pela base de clubes; jogador pela base). Sem a IA, vale só o que está nas listas.
+- **Fora da vez:** mensagem de quem não está com a batata é ignorada, sem punição.
+- **Por que é diferente:** é o único jogo em que o perigo é o relógio escondido, e em que a vez anda pelo grupo de forma imprevisível.
+
+### 45.4 Telefone sem Fio (*abrir telefone sem fio*): o jogo de trios
+
+**A ideia:** um segredo atravessa o trio em **3 etapas no privado do bot**, e cada etapa perde informação. No fim, o grupo vê como o "telefone" chegou distorcido.
+
+- **Mesa:** 3, 6, 9 ou 12 pessoas. O bot sorteia os trios; com 3, é um trio contra o placar.
+- **Papéis:** em cada trio, um é o **Emissor**, um a **Ponte** e um o **Receptor**. Os papéis giram a cada rodada, e cada um faz os três papéis duas vezes.
+- **A rodada (todos os trios ao mesmo tempo):**
+  1. **Emissor (45 s):** recebe o segredo no privado (ex.: *Ronaldinho*, tema "craque brasileiro") e manda **até 3 palavras** para o bot, sem o nome.
+  2. **Ponte (40 s):** recebe só as palavras do Emissor e manda **até 2 palavras novas**, sem repetir as que recebeu.
+  3. **Receptor (30 s):** recebe só as 2 palavras da Ponte e dá **1 palpite**.
+- **Revelação no grupo:** a imagem mostra a corrente de cada trio, por exemplo "Ana: *dentuço, Barcelona, samba* → Bia: *sorriso, Catalunha* → Caio: *Ronaldinho* ✅".
+- **Pontos do trio:**
+  - Receptor acertou: 3 pontos;
+  - acerto mais rápido da rodada: +1;
+  - Emissor ou Ponte falou o nome (ou um pedaço dele): o trio fica com 0 na rodada.
+- **Partida:** 6 rodadas. Vence o trio com mais pontos.
+- **Temas:**
+  - os do Impostor: *abrir telefone sem fio filmes*, *capitais*, *craque brasileiro*...;
+  - sem tema, mistura futebol e geral.
+- **Privado:** "oi" ou "carta" manda de novo o que a pessoa precisa ver. Mensagem no grupo durante a rodada não conta.
+- **Por que é diferente:** a graça não é acertar sozinho. É a distorção, e a revelação vira resenha ("como *dentuço* virou *sorriso*?!").
+
+### 45.5 Brasileirão do Grupo (*abrir brasileirão*): o jogo do Brasileiro
+
+Junta o 43.3 B (campeonato de pontos corridos) com a ideia do 44.6: **clubes brasileiros sorteados** e um **desafio por rodada** para vencer.
+
+- **Decisões adotadas por padrão** (o dono ainda não escolheu; dá para mudar depois):
+  1. clube **sorteado**, como na Guerra;
+  2. **turno único**. *abrir brasileirão ida e volta* faz turno e returno.
+- **Mesa:** de 3 a 8 pessoas. Com número ímpar, um folga em cada rodada.
+- **Clubes:** sorteados entre os 22 grandes e médios do Brasil da base (Flamengo, Palmeiras... Bahia, Fortaleza...). Ninguém repete clube.
+- **Tabela de jogos:** todos contra todos (método do círculo). O primeiro nome de cada jogo é o mandante.
+- **Cada rodada, um desafio:**
+  - o tema da Guerra de Clubes (Raiz, Artilheiros, Gigantes, Joias, Rodados... mais Brasileirão e Libertadores), o mesmo para todos os jogos da rodada;
+  - cada um manda 1 jogador que passou pelo **seu** clube, com 3 tentativas;
+  - o mesmo jogador não vale duas vezes no campeonato.
+- **Placar pela diferença dos números:**
+  - atropelo: 3 × 0;
+  - vitória normal: 2 × 1;
+  - por um triz: 1 × 0;
+  - valores iguais: 1 × 1;
+  - ninguém jogou: 0 × 0;
+  - só um jogou: W.O., 2 × 0.
+- **Pontos:** vitória 3, empate 1. **Clássico de verdade** (os pares de rivais da Guerra: Fla-Flu, Gre-Nal, Majestoso...) vale **dobro**: 6 e 2.
+- **Tabela depois de cada rodada** (imagem no estilo do Brasileirão):
+  - colunas: P, J, V, E, D, GP, GC e SG;
+  - desempate: pontos, vitórias, saldo e gols pró;
+  - zona de classificação em verde e zona de rebaixamento em vermelho, com tamanho proporcional à mesa.
+- **Fim:** campeão com taça, artilheiro (mais gols pró) e o lanterna, o "rebaixado da zoeira". Vale para o ranking do grupo.
+- **Por que é diferente:** é o único jogo com tabela de pontos corridos. Cada rodada tem vários jogos ao mesmo tempo, e o resultado depende de quem você enfrenta.
+- **O Desafio dos Times (44.6)**, o mata-mata, fica como a próxima variante (*brasileirão mata-mata*), quando as 3 decisões do 44.6 forem tomadas.
+
+### 45.6 Top 100: listas novas (meta: 12 → 18)
+
+| Lista | Assunto | Fonte |
+| --- | --- | --- |
+| Os 100 maiores filmes americanos (AFI, 2007), com os títulos no Brasil | geral | AFI, via Wikipédia pt |
+| Os 100 melhores filmes brasileiros (Abraccine, 2016) | geral | Abraccine, via Wikipédia pt |
+| Os 100 maiores discos da música brasileira (Rolling Stone, 2007) | geral | Rolling Stone Brasil, via Wikipédia pt |
+| Os filmes brasileiros com maior público no cinema | geral | Ancine, via Wikipédia pt |
+| Pokémon do nº 101 ao 200 (Kanto e Johto) | anime | Pokédex nacional, via Wikipédia pt |
+| Uma lista de futebol encerrada (ex.: os 100 maiores do século XX da World Soccer, 1999) | futebol | World Soccer, via Wikipédia |
+
+Uma lista só entra se a página tiver os 100 itens em ordem. Se não tiver, a vaga vai para outra lista geral.
+
+### 45.7 Conteúdo sem futebol: metas
+
+| Jogo | Hoje sem futebol | Meta | O que entra |
+| --- | --- | --- | --- |
+| Quiz Relâmpago | 187 | **237** | Ciência, geografia, língua, cinema, música, desenhos, história do Brasil |
+| Fato ou Fake | 142 | **182** | Mitos do corpo, bichos, espaço, história, invenções |
+| Linha do Tempo | 187 | **227** | Invenções, tecnologia, cultura pop, história do Brasil |
+| Emoji | 128 | **168** | Filmes, séries, desenhos, novelas, ditados, músicas |
+| Chute Certo | 121 | **161** | Números estáveis: corpo, espaço, geografia, datas |
+| Intruso | 94 | **124** | Ciência, bichos, geografia, cinema, música |
+| Sobrevivente | 61 | **81** | Listas fechadas: planetas, signos, capitais, Disney, Beatles... |
+| Conexões | 37 | **52** | Tabuleiros de cinema, música, comida, geografia, desenhos |
+| Quem É | 82 | **98** | Cantores, apresentadores, cientistas, personagens |
+| Top 10 | 64 | **72** | Listas estáveis com fonte |
+
+### 45.8 Fontes e critério
+
+- **Sem 2026:** o conteúdo novo não usa fato de 2026 que ainda pode mudar. Os fatos são atemporais, ou de eventos encerrados até 2025.
+- **Top 100:** só das páginas da Wikipédia (pt), lidas pela API com pausa entre as chamadas. A página e a data da leitura vão no código.
+- **Testes de auditoria** (os mesmos de antes): sem repetição, a resposta não aparece na pergunta, formato e tamanho.
+
+### 45.9 O que fica de fora
+
+- **Escolher o clube no Brasileirão do Grupo** (em vez do sorteio) e o **mandante escolher o tema:** ficam para a próxima. Com todos os jogos da rodada ao mesmo tempo, um tema único mantém a rodada em 75 s.
+- **Mata-mata (Desafio dos Times):** espera as decisões do 44.6.
+- **Batata Quente com "passar para alguém":** a batata pula sozinha, por sorteio. Escolher para quem passar fica para depois, se o grupo pedir.
+- **Telefone sem Fio com mais de 3 por time.**
+
+### 45.10 Planejado x entregue
+
+| Planejado | Entregue |
+| --- | --- |
+| Batata Quente: categoria + letra, pavio secreto de 25 a 70 s, 2 vidas, +1 por resposta, +5 para quem sobrevive, 12 batatas (45.3) | Sim. *abrir batata quente*, *batata quente futebol* e *batata quente geral*. Mudanças: a batata **não volta direto** para quem acabou de passar (com 3 ou mais vivos); repetida ganha 🔁 em vez de ❌; mensagem com pergunta ou com mais de 4 palavras é conversa e não conta. O vencedor é o de mais pontos (o +5 de quem sobrevive pesa). Nas categorias de lista, só sai letra com pelo menos 6 palavras na lista. |
+| Telefone sem Fio: trios, Emissor (3 palavras) → Ponte (2 palavras novas) → Receptor (1 palpite), tudo no privado, 6 rodadas (45.4) | Sim. A mesa precisa ter múltiplo de 3; se não tiver, o bot diz quantos faltam. Sem tema, usa todos os segredos do Impostor; *abrir telefone sem fio filmes* (ou outro tema do Impostor) escolhe o tema. |
+| Telefone: Emissor ou Ponte que fala o nome zera o trio | **Mudou:** o bot **barra no privado** a mensagem com o nome (ou pedaço dele) e pede outras palavras. Como ninguém vê o privado, zerar o trio só puniria sem graça. A Ponte também não pode repetir palavra do Emissor, nem no plural. |
+| Telefone: +1 para o acerto mais rápido | Sim, quando há mais de um trio (com um trio só não há corrida). |
+| Brasileirão do Grupo: clube sorteado, turno único (ou ida e volta), tema da Guerra por rodada, placar pela diferença, clássico em dobro, tabela, campeão, melhor ataque e lanterna (45.5) | Sim. *abrir brasileirão* e *abrir brasileirão ida e volta*. Imagem da rodada (jogos e jogadores) e da classificação, com zonas verde e vermelha (2 de cada com 6 ou mais clubes, 1 com menos). Os pontos da tabela viram o placar do ranking. |
+| Top 100: 12 → **18** listas (45.6) | **17**. Entraram: 100 filmes americanos (AFI), 100 filmes brasileiros (Abraccine), 100 discos brasileiros (Rolling Stone), filmes brasileiros de maior público (até 2025) e Pokémon 101 a 200. **Não entrou** a lista de futebol do World Soccer: a Wikipédia não tem a página com os 100 em ordem. A 18ª vaga fica para a próxima rodada. |
+| Top 100: homônimos (dois discos chamados "Cartola", dois "Tim Maia") | O nome leva o ano; o palpite sem ano dá o primeiro que falta, e o com ano ("Cartola 1974") dá o certo. |
+| Quiz Relâmpago sem futebol: 187 → **237** | **258** (+71) |
+| Fato ou Fake: 142 → **182** | **199** (+57) |
+| Linha do Tempo: 187 → **227** | **262** (+75) |
+| Emoji: 128 → **168** | **189** (+61). Nos ditados com mais de 40 letras, vale o começo ("água mole em pedra dura"). |
+| Chute Certo: 121 → **161** | **167** (+46) |
+| Intruso: 94 → **124** | **125** (+31) |
+| Sobrevivente: 61 → **81** | **86** (+25). Todas as listas com 4 itens ou mais. |
+| Conexões: 37 → **52** | **54** (+17) |
+| Quem É: 82 → **98** | **101** (+19) |
+| Top 10: 64 → **72** | **73** (+9) |
+| Nada de 2026 no conteúdo novo (45.8) | Cumprido. O teste da rodada confere que o lote não fala de 2026 e que a Linha do Tempo vai só até 2025. |
+| Ajuda e novidades | Os 3 jogos entram na ajuda (texto e imagem, que ficou mais compacta para caber 33 jogos) e na entrada `2026-12-07` das novidades. |
+
+**Arquivos novos:**
+- `src/lib/party/batata.ts`, `src/lib/party/telefone.ts` e `src/lib/party/campeonato.ts` (os 3 jogos);
+- `src/lib/party/content/top100-r24.ts` (5 listas de 100);
+- `src/lib/party/content/rodada24.ts` (lote sem futebol, 411 itens);
+- `tests/rodada24.test.ts` (11 testes).
+
+**Fica para depois:** o que está no 45.9, mais a 18ª lista do Top 100.
+
+No total, 275 testes passando; `tsc` e `next build` sem erro.

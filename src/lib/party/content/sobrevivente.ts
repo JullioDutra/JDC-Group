@@ -3,6 +3,7 @@ import { SURVIVOR_R11 } from './rodada11';
 import { SURVIVOR_R15 } from './rodada15';
 import { SURVIVOR_R16 } from './rodada16';
 import { SURVIVOR_R23 } from './rodada23';
+import { SURVIVOR_R24 } from './rodada24';
 
 /**
  * Sobrevivente: categorias FECHADAS e completas. Como errar tira vida, a lista
@@ -449,6 +450,7 @@ export const SURVIVOR_LISTS: SurvivorList[] = [
   ...SURVIVOR_R15,
   ...SURVIVOR_R16,
   ...SURVIVOR_R23,
+  ...SURVIVOR_R24,
 ];
 
 /** Listas com menos itens que isso ficam fora do sorteio. */

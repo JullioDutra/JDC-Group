@@ -30,6 +30,9 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir guerra de clubes', 'clube (ou seleção) seu; melhor de 5'],
   ['abrir maleta', 'monte o time; + brasil ou gringa'],
   ['abrir duplas', 'um dá a dica, o outro adivinha'],
+  ['abrir batata quente', 'resposta certa passa a batata; pavio secreto'],
+  ['abrir telefone sem fio', 'trios: a dica passa de mão em mão no privado'],
+  ['abrir brasileirão', 'seu clube num campeonato de pontos corridos'],
   ['top 100', 'a lista do dia (1 vez por dia)'],
 ];
 

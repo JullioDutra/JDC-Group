@@ -1,4 +1,5 @@
 import type { ContentCategory, Top10Item } from '../../game/types';
+import { TOP100_R24 } from './top100-r24';
 import { TOP100_WIKI } from './top100-wiki';
 
 /**
@@ -58,23 +59,28 @@ const POKEMON: Top100List = {
  * não caírem no mesmo assunto. Lista nova que não estiver aqui entra no fim.
  */
 const ROTATION = [
+  'afi-100-filmes',
+  'estadios-brasil',
+  'rs-100-discos-br',
+  'paises-area',
+  'pokemon-101-200',
+  'maior-brasileiro-2012',
+  'bilheteria-filmes-br',
   'rs-100-musicas',
   'medalhas-olimpicas',
-  'maior-brasileiro-2012',
-  'estadios-brasil',
-  'pib-2026',
+  'abraccine-100-filmes',
   'rs-100-artistas',
-  'pokemon-1-100',
   'municipios-2022',
-  'rs-100-vozes',
-  'paises-area',
   'elementos-1-100',
+  'rs-100-vozes',
+  'pib-2026',
+  'pokemon-1-100',
   'paises-populacao',
 ];
-/** Primeiro dia (Brasília) desta ordem: ROTATION[0] cai nele. */
-const ROTATION_START = '2026-11-19';
+/** Primeiro dia (Brasília) desta ordem: ROTATION[0] cai nele. Rodada 24: as 5 listas novas entram a partir de 08/12. */
+const ROTATION_START = '2026-12-08';
 
-const ALL_LISTS: Top100List[] = [...TOP100_WIKI, ELEMENTOS, POKEMON];
+const ALL_LISTS: Top100List[] = [...TOP100_WIKI, ELEMENTOS, POKEMON, ...TOP100_R24];
 export const TOP100_LISTS: Top100List[] = [
   ...ROTATION.map((id) => ALL_LISTS.find((l) => l.id === id)).filter((l): l is Top100List => Boolean(l)),
   ...ALL_LISTS.filter((l) => !ROTATION.includes(l.id)),

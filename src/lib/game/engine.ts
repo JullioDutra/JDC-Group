@@ -21,6 +21,7 @@ import { NEXT_BLOCK_KIND, blockedNames, sameMember, targetsOf } from './blocks';
 import { IMPOSTOR_RULES, answersInPrivate, cardText, impostorThemesText, questionAnswer } from '../party/impostor';
 import { schedule as scheduleTimer } from '../party/common';
 import { duplasCard } from '../party/duplas';
+import { telefonePrivate } from '../party/telefone';
 import { ACTIVATE_IMPOSTOR, IMPOSTOR_GROUP_HELP, isImpostorOnly, setImpostorOnly } from './groupMode';
 import type { SimData } from '../sim/brasileirao';
 import { SIM_COMMAND, simulatorText } from '../sim/text';
@@ -31,6 +32,7 @@ import { siteUrl } from '../sim/data';
 import { ADMIN_HELP, adminHelpText } from './adminHelp';
 import {
   DuplasParty,
+  TelefoneParty,
   ImpostorParty,
   IncomingMessage,
   Match,
@@ -444,6 +446,9 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
       if (card) return [text(card)];
     }
   }
+  // Telefone sem Fio (rodada 24): cada etapa é respondida no privado.
+  const tel = await telefonePrivateMessage(msg.text, ids, deps);
+  if (tel) return tel;
   // Impostor da Pergunta e Interrogatório: o que não é pedido de carta vira a resposta (rodadas 21 e 23).
   for (let attempt = 0; attempt < 3; attempt++) {
     const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
@@ -475,6 +480,37 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     if (!conflict) return [];
   }
   return [text('Não consegui anotar agora. Manda a resposta de novo.')];
+}
+
+/** Telefone sem Fio no privado: anota a parte de quem está na vez; null = a pessoa não está numa partida. */
+async function telefonePrivateMessage(raw: string, ids: string[], deps: EngineDeps): Promise<Outgoing[] | null> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const matches = await deps.store.openMatchesByGame('telefone').catch(() => []);
+    let conflict = false;
+    for (const m of matches) {
+      const st = m.state as TelefoneParty;
+      if (st.status !== 'PLAYING') continue;
+      const jid = st.trios.flat().find((j) => sameMember(ids, j));
+      if (!jid) continue;
+      const nowMs = (deps.now ?? (() => new Date()))().getTime();
+      const result = telefonePrivate(st, jid, raw, nowMs);
+      if (!result.changed) return [text(result.reply)];
+      const out: Outgoing[] = [text(result.reply)];
+      // Todos da etapa mandaram: o prazo vence agora e o grupo avança.
+      if (result.all) {
+        const timer = scheduleTimer(st, 0, nowMs, 'tf') as Extract<Outgoing, { type: 'schedule' }>;
+        out.push({ ...timer, groupJid: m.groupJid });
+      }
+      st.updatedAt = nowMs;
+      if (!(await deps.store.saveMatch(m))) {
+        conflict = true;
+        break;
+      }
+      return out;
+    }
+    if (!conflict) return null;
+  }
+  return [text('Não consegui anotar agora. Manda de novo.')];
 }
 
 const ADMIN_GROUPS = /^(grupos|meus grupos|lista de grupos|listar grupos)$/;

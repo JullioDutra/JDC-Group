@@ -64,6 +64,12 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   maleta: { name: 'Jogo da Maleta', maxPlayers: 6, minPlayers: 2, joinUntil: 0, seconds: 45, rounds: 6 },
   // Duplas (rodada 21): 45 s para a dica, 5 rodadas; mesa par de 4 a 8.
   duplas: { name: 'Duplas', maxPlayers: 8, minPlayers: 4, joinUntil: 0, seconds: 45, rounds: 5 },
+  // Batata Quente (rodada 24): pavio secreto de 25 a 70 s por batata, até 12 batatas; 2 vidas cada.
+  batata: { name: 'Batata Quente', maxPlayers: 12, minPlayers: 3, joinUntil: 0, seconds: 70, rounds: 12 },
+  // Telefone sem Fio (rodada 24): trios; 45 s do emissor (40 da ponte, 30 do receptor), 6 rodadas.
+  telefone: { name: 'Telefone sem Fio', maxPlayers: 12, minPlayers: 3, joinUntil: 0, seconds: 45, rounds: 6 },
+  // Brasileirão do Grupo (rodada 24): 75 s por rodada; as rodadas saem da tabela (todos contra todos).
+  campeonato: { name: 'Brasileirão do Grupo', maxPlayers: 8, minPlayers: 3, joinUntil: 0, seconds: 75 },
 };
 
 /** Jogos 1 x 1: quem aceitar entra e a partida começa sozinha. */

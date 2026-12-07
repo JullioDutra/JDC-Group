@@ -2,6 +2,7 @@ import type { ContentCategory } from '../../game/types';
 import { CHUTE_GERAIS } from './chute-gerais';
 import { CHUTE_R11 } from './rodada11';
 import { CHUTE_R23 } from './rodada23';
+import { CHUTE_R24 } from './rodada24';
 
 /** Chute Certo: perguntas com resposta numérica exata e estável. */
 export interface ChuteQuestion {
@@ -136,6 +137,7 @@ export const CHUTE_QUESTIONS: ChuteQuestion[] = [
   ...CHUTE_GERAIS,
   ...CHUTE_R11,
   ...CHUTE_R23,
+  ...CHUTE_R24,
 ];
 
 export function getChute(id: string): ChuteQuestion | undefined {

@@ -70,6 +70,9 @@ import { newCravada } from './cravada';
 import { guerraTitle, newGuerra } from './guerra';
 import { CARREIRA_INVERTIDA_RULES, TRAJETORIA_RULES, carreiraTitle, newCarreira } from './carreira';
 import { duplasPackLabel, newDuplas } from './duplas';
+import { BATATA_LIVES, newBatata } from './batata';
+import { newTelefone, telefonePackLabel } from './telefone';
+import { newCampeonato } from './campeonato';
 import { PACK_LABEL, maletaPackOf } from './content/maletas';
 import { newMaleta } from './maleta';
 import { ONE_X_ONE, freshFirst, freshPick } from './common';
@@ -137,6 +140,15 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (/^(abrir|jogar) (o |a )?(rostos? borrados?|fotos? borradas?|caras? borradas?)$/.test(norm)) return { game: 'rosto', rest: '' };
   const gc = norm.match(/^(abrir|jogar) (a )?guerra( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
   if (gc) return { game: 'guerra', rest: gc[4] ?? '' };
+  // Batata Quente (rodada 24): "abrir batata quente (futebol|geral)".
+  const bq = norm.match(/^(abrir|jogar) (a )?batata( quente)?(?: (futebol|geral|conhecimentos gerais))?$/);
+  if (bq) return { game: 'batata', rest: bq[4] ?? '' };
+  // Brasileirão do Grupo (rodada 24): "abrir brasileirão (ida e volta)". Só "brasileirão" continua sendo o simulador.
+  const cp = norm.match(/^(abrir|jogar) (o )?(brasileirao|campeonato|campeonato brasileiro)( do grupo)?( (ida e volta|turno e returno|dois turnos|2 turnos))?$/);
+  if (cp) return { game: 'campeonato', rest: cp[5] ? 'ida e volta' : '' };
+  // Telefone sem Fio (rodada 24): "abrir telefone sem fio (tema)".
+  const tf = norm.match(/^(abrir|jogar) (o )?telefone( sem fio)?(?: (?:de |do |da |dos |das )?(.+))?$/);
+  if (tf) return { game: 'telefone', rest: tf[4] ?? '' };
   const dp = norm.match(/^(abrir|jogar) (o |as )?(jogo (das|de) )?duplas(?: (?:de |do |da |dos |das )?(.+))?$/);
   if (dp) return { game: 'duplas', rest: dp[5] ?? '' };
   const ml = norm.match(/^(abrir|jogar) (o )?(jogo da maleta|jogo das maletas|maleta|maletas)(?: (.+))?$/);
@@ -277,6 +289,17 @@ export async function createParty(
     const pack = rest ? findImpostorTheme(rest) : undefined;
     if (rest && !pack) return [text(impostorThemesText(`Não achei o tema "${rest}". As Duplas usam os temas do Impostor: *abrir duplas* + tema.`))];
     state = { ...base('duplas', host, nowMs), ...newDuplas(pack ?? null) } as PartyState;
+  } else if (start.game === 'campeonato') {
+    state = { ...base('campeonato', host, nowMs), ...newCampeonato(start.rest === 'ida e volta') } as PartyState;
+  } else if (start.game === 'telefone') {
+    // Sem tema: tudo misturado (futebol e gerais). Com tema: qualquer tema do Impostor.
+    const rest = start.rest.trim();
+    const pack = rest ? findImpostorTheme(rest) : undefined;
+    if (rest && !pack) return [text(impostorThemesText(`Não achei o tema "${rest}". O Telefone sem Fio usa os temas do Impostor: *abrir telefone sem fio* + tema.`))];
+    state = { ...base('telefone', host, nowMs), ...newTelefone(pack ?? null) } as PartyState;
+  } else if (start.game === 'batata') {
+    const category = start.rest === 'futebol' ? 'futebol' : start.rest ? 'geral' : null;
+    state = { ...base('batata', host, nowMs), ...newBatata(category) } as PartyState;
   } else if (start.game === 'carreira') {
     // "abrir carreira invertida": os clubes viram os rivais (rodada 21).
     // "abrir trajetória": os clubes aparecem um por vez (rodada 23).
@@ -390,6 +413,21 @@ function lobbyCaption(state: PartyState): string {
     lines.push(
       state.pack ? `Tema: *${duplasPackLabel(state)}*.` : 'Tema: futebol. Outros: *abrir duplas geral*, *tudo* ou um tema do Impostor (*filmes*, *capitais*...).',
       `Número par: 4, 6 ou 8 pessoas. No começar, o bot sorteia as duplas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'campeonato') {
+    lines.push(
+      `${state.idaVolta ? '*Ida e volta*: dois turnos, com o mando invertido.' : 'Turno único. Para dois turnos: *abrir brasileirão ida e volta*.'}`,
+      `Cada um recebe um clube brasileiro no começar; todos jogam contra todos. De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'telefone') {
+    lines.push(
+      `Tema: *${telefonePackLabel(state)}*.${state.pack ? '' : ' Outros: *abrir telefone sem fio futebol*, *geral* ou um tema do Impostor.'}`,
+      `Em trios: 3, 6, 9 ou 12 pessoas. Tudo acontece no *privado do bot*. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'batata') {
+    lines.push(
+      state.category === 'futebol' ? 'Categorias de futebol.' : state.category === 'geral' ? 'Categorias sem futebol.' : 'Categorias misturadas. Variantes: *abrir batata quente futebol* ou *geral*.',
+      `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas, ${BATATA_LIVES} vidas cada. ${state.host.name}, mande *começar* quando todos entrarem.`,
     );
   } else if (state.game === 'maleta') {
     lines.push(

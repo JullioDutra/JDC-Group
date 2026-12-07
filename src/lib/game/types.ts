@@ -185,7 +185,10 @@ export type PartyGame =
   | 'cravada'
   | 'guerra'
   | 'maleta'
-  | 'duplas';
+  | 'duplas'
+  | 'batata'
+  | 'telefone'
+  | 'campeonato';
 
 export interface PartyPlayer {
   jid: string;
@@ -765,6 +768,98 @@ export interface DuplasParty extends PartyBase {
   pack?: string | null;
 }
 
+/**
+ * Batata Quente (rodada 24): cada batata é uma categoria do Stop e uma letra.
+ * Quem está com ela manda uma resposta certa e a batata pula para outra
+ * pessoa, sorteada. O pavio é secreto (25 a 70 s): estourou na mão, perde
+ * uma vida. Sobra 1 de pé ou acabam as batatas.
+ */
+export interface BatataParty extends PartyBase {
+  game: 'batata';
+  /** "abrir batata quente futebol"/"geral"; sem filtro: a mistura do Stop. */
+  category: 'futebol' | 'geral' | null;
+  round: number;
+  totalRounds: number;
+  /** Categoria (id do Stop) e letra de cada batata. */
+  cats: string[];
+  letters: string[];
+  /** Quem está com a batata e quem passou para ele (ela não volta direto). */
+  holder: string | null;
+  from: string | null;
+  lives: Record<string, number>;
+  /** Respostas certas da batata atual, na ordem (a corrente). */
+  chain: Array<{ jid: string; word: string }>;
+  /** Respostas já usadas nesta batata (normalizadas). */
+  used: string[];
+  /** Quem estourou em cada batata (null: o anfitrião jogou a batata fora). */
+  booms: Array<string | null>;
+  closed: boolean;
+}
+
+/** Telefone sem Fio: o que passou de mão em mão num trio, na rodada atual. */
+export interface TelefoneChain {
+  /** Até 3 palavras do emissor (null: não mandou). */
+  emissor: string[] | null;
+  /** Até 2 palavras novas da ponte (null: não mandou). */
+  ponte: string[] | null;
+  /** Palpite do receptor, quando chegou e se acertou. */
+  guess: string | null;
+  at: number | null;
+  hit: boolean;
+}
+
+/**
+ * Telefone sem Fio (rodada 24): trios sorteados. Em cada rodada o mesmo
+ * segredo vai para os emissores, no privado. Emissor manda até 3 palavras;
+ * a ponte só vê essas palavras e manda até 2 novas; o receptor só vê as da
+ * ponte e chuta. Tudo no privado; a corrente de cada trio aparece no grupo.
+ * Os papéis giram a cada rodada.
+ */
+export interface TelefoneParty extends PartyBase {
+  game: 'telefone';
+  /** Tema dos segredos (tema do Impostor ou futebol/geral/tudo). */
+  pack: string | null;
+  trios: string[][];
+  round: number;
+  totalRounds: number;
+  /** Segredo de cada rodada (id dos segredos do Impostor). */
+  secrets: string[];
+  step: 'emissor' | 'ponte' | 'receptor';
+  chains: TelefoneChain[];
+  /** Pontos de cada trio em cada rodada. */
+  points: number[][];
+  closed: boolean;
+}
+
+/**
+ * Brasileirão do Grupo (rodada 24): cada um recebe um clube brasileiro e o
+ * grupo joga um campeonato de pontos corridos. Em cada rodada sai um tema da
+ * Guerra; cada um manda 1 jogador do SEU clube e o confronto vira placar
+ * (atropelo 3x0, normal 2x1, por um triz 1x0, empate 1x1). Clássico vale o dobro.
+ */
+export interface CampeonatoParty extends PartyBase {
+  game: 'campeonato';
+  /** Ida e volta (dois turnos, mando invertido) ou turno único. */
+  idaVolta: boolean;
+  /** Clube de cada jogador (jid → id do clube). */
+  clubs: Record<string, string>;
+  /** Jogos de cada rodada: [mandante, visitante] (jids). */
+  fixtures: Array<Array<[string, string]>>;
+  /** Quem folga em cada rodada (número ímpar de clubes). */
+  byes: Array<string | null>;
+  /** Tema de cada rodada (id do tema da Escalação, como na Guerra). */
+  themes: string[];
+  round: number;
+  totalRounds: number;
+  /** Jogada de cada um por rodada (null = ainda não jogou; value null = sem valor). */
+  picks: Record<string, Array<{ name: string; key: string; value: number | null } | null>>;
+  /** Tentativas erradas ("rodada:jid"). */
+  tries: Record<string, number>;
+  /** Placar de cada jogo, na ordem de fixtures (gols do mandante, do visitante). */
+  results: Array<Array<[number, number]>>;
+  closed: boolean;
+}
+
 export type PartyState =
   | EscalacaoParty
   | Top10Party
@@ -790,7 +885,10 @@ export type PartyState =
   | CravadaParty
   | GuerraParty
   | MaletaParty
-  | DuplasParty;
+  | DuplasParty
+  | BatataParty
+  | TelefoneParty
+  | CampeonatoParty;
 
 export type SessionState = MatchState | PartyState;
 

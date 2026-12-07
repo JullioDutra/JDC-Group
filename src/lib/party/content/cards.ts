@@ -3,6 +3,7 @@ import { EMOJI_GERAIS, RELAMPAGO_GERAIS } from './cards-gerais';
 import { EMOJI_R11, RELAMPAGO_R11 } from './rodada11';
 import { EMOJI_R14, RELAMPAGO_R14 } from './rodada14';
 import { EMOJI_R16, RELAMPAGO_R16 } from './rodada16';
+import { EMOJI_R24, RELAMPAGO_R24 } from './rodada24';
 
 /**
  * Cartas de pergunta-e-resposta curta: Emoji (adivinhe pelo emoji) e Quiz
@@ -146,6 +147,7 @@ export const EMOJI_CARDS: Card[] = [
   ...EMOJI_R11,
   ...EMOJI_R14,
   ...EMOJI_R16,
+  ...EMOJI_R24,
 ];
 
 export const RELAMPAGO_CARDS: Card[] = [
@@ -328,6 +330,7 @@ export const RELAMPAGO_CARDS: Card[] = [
   ...RELAMPAGO_R11,
   ...RELAMPAGO_R14,
   ...RELAMPAGO_R16,
+  ...RELAMPAGO_R24,
 ];
 
 export const CARDS = { emoji: EMOJI_CARDS, relampago: RELAMPAGO_CARDS };
