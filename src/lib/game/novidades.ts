@@ -26,6 +26,19 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    // Ajuste do G12 no mesmo dia: repete os itens da 07/12 (pode não ter chegado a todos os grupos).
+    id: '2026-12-07b',
+    date: '07/12',
+    items: [
+      { head: 'Brasileirão equilibrado: só o G12', lines: ['Guerra de Clubes brasileirão e Brasileirão do', 'Grupo agora sorteiam só os 12 grandes.'] },
+      { head: 'Jogo novo: Brasileirão do Grupo', lines: ['Mande: abrir brasileirão. Cada um ganha um', 'clube do G12 e joga pontos corridos.'] },
+      { head: 'Jogo novo: Batata Quente', lines: ['Mande: abrir batata quente. Resposta certa', 'passa a batata; o pavio é secreto. Não segure!'] },
+      { head: 'Jogo de trios: Telefone sem Fio', lines: ['Mande: abrir telefone sem fio. A dica passa', 'de mão em mão no privado; o 3º chuta.'] },
+      { head: 'Top 100: 5 listas novas', lines: ['Filmes (AFI e Abraccine), discos brasileiros,', 'bilheterias do Brasil e Pokémon 101 a 200.'] },
+      { head: 'Muito mais conteúdo geral', lines: ['Quiz, Fato ou Fake, Emoji, Linha do Tempo,', 'Chute e mais: +400 perguntas sem futebol.'] },
+    ],
+  },
+  {
     id: '2026-12-07',
     date: '07/12',
     items: [

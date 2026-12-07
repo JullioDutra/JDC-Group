@@ -10,7 +10,7 @@ import { guerraClubPool, guerraRuleLine, guerraThemePool, guerraValue, marginOf 
 
 /**
  * Brasileirão do Grupo (rodada 24, plano 45.5). Cada um recebe um clube
- * brasileiro (grandes e médios) e o grupo joga um campeonato de pontos
+ * do G12 (os 12 grandes do Brasil, desde 07/12) e o grupo joga um campeonato de pontos
  * corridos, todos contra todos (turno único ou ida e volta). Com número
  * ímpar, um clube folga em cada rodada.
  *
@@ -26,7 +26,7 @@ export const CAMPEONATO_DRAW = 1;
 export const CAMPEONATO_WO: [number, number] = [2, 0];
 
 export const CAMPEONATO_RULES = [
-  'Cada um recebe um clube brasileiro sorteado. Todos jogam contra todos (pontos corridos); com número ímpar, um folga por rodada.',
+  'Cada um recebe um clube do G12 (os 12 grandes do Brasil). Todos jogam contra todos (pontos corridos); com número ímpar, um folga por rodada.',
   `A cada rodada sai um tema (Raiz, Artilheiros...), o mesmo para todos os jogos. Mande 1 jogador que passou pelo SEU clube (${PICK_TRIES} tentativas; não repete jogador no campeonato).`,
   'O confronto vira placar: atropelo 3x0, normal 2x1, por um triz 1x0, empate 1x1. Só um jogou: W.O. 2x0.',
   `Vitória ${CAMPEONATO_WIN} pontos, empate ${CAMPEONATO_DRAW}. *Clássico* (Fla-Flu, Gre-Nal...) vale o dobro. Desempate: pontos, vitórias, saldo e gols pró.`,

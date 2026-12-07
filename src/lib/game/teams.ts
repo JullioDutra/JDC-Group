@@ -424,11 +424,18 @@ interface LeagueDef {
 
 const ids = (s: string) => s.split(' ').filter(Boolean);
 
+/**
+ * G12: os 12 grandes do futebol brasileiro. No Brasileirão da Guerra de
+ * Clubes e no Brasileirão do Grupo, o sorteio usa só eles (pedido do grupo,
+ * 07/12/2026: com médios, quem pegava o Ceará perdia para quem pegava o Flamengo).
+ */
+export const G12 = ids('flamengo palmeiras corinthians sao-paulo santos gremio internacional atletico-mg cruzeiro vasco fluminense botafogo');
+
 export const LEAGUES: Record<LeagueId, LeagueDef> = {
   br: {
     label: 'Brasileirão',
     tiers: [
-      ids('flamengo palmeiras corinthians sao-paulo santos gremio internacional atletico-mg cruzeiro vasco fluminense botafogo'),
+      G12,
       ids('athletico-pr bahia vitoria sport ceara fortaleza goias coritiba bragantino america-mg'),
       BR_IDS.filter((id) => (getTeam(id)?.tier ?? 1) === 3),
     ],

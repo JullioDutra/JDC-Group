@@ -3206,3 +3206,35 @@ Uma lista só entra se a página tiver os 100 itens em ordem. Se não tiver, a v
 **Fica para depois:** o que está no 45.9, mais a 18ª lista do Top 100.
 
 No total, 275 testes passando; `tsc` e `next build` sem erro.
+
+## 46. Ajuste de equilíbrio: só o G12 no Brasileirão da Guerra e no Brasileirão do Grupo (07/12)
+
+**Pedido do grupo:** equilibrar a *Guerra de Clubes brasileirão* e o *Brasileirão do Grupo*. Os dois sorteavam grandes e médios (22 clubes), então quem pegava Ceará ou América-MG entrava perdendo para quem pegava Flamengo ou Palmeiras: o tema da rodada vale para todos, e o clube médio tem muito menos jogador conhecido.
+
+Não é rodada de conteúdo novo (não entra lista, pergunta nem jogo); é ajuste de regra. Fica registrado aqui pelo mesmo caminho.
+
+### 46.1 O que muda
+
+- **G12** (lista nova `G12` em `src/lib/game/teams.ts`): Flamengo, Corinthians, Palmeiras, São Paulo, Santos, Vasco, Fluminense, Botafogo, Grêmio, Internacional, Atlético-MG e Cruzeiro. É o mesmo grupo de "grandes" que a liga já tinha.
+- **Guerra de Clubes brasileirão** (`abrir guerra de clubes brasileirão`): sorteia só o G12. A partida vai até 8 pessoas, então sempre há clube.
+- **Guerra de Clássicos brasileirão** (`abrir guerra de clubes clássicos brasileirão`): só clássicos entre clubes do G12 (14 pares: os 6 do Rio, os 6 de São Paulo, Gre-Nal e Clássico Mineiro). Saem Ba-Vi, Clássico-Rei, Atletiba, Re-Pa e os outros. Com 8 pessoas cabem 4 clássicos sem repetir clube.
+- **Brasileirão do Grupo** (`abrir brasileirão`): sorteia só o G12 (3 a 8 pessoas). Os clássicos em dobro continuam valendo entre eles.
+- Textos: sala, regras, imagem da sala e página inicial passam a dizer "G12".
+
+### 46.2 O que fica de fora
+
+- As outras ligas (Premier, La Liga...) seguem com grandes e médios: ninguém pediu.
+- A Guerra sem liga (os gigantes do mundo) e a Guerra de Clássicos sem liga não mudam.
+- Os modos que filtram pela liga (Escalação, Trajetória brasileirão, Desafio) não mudam: neles o clube não é de um jogador contra outro.
+
+### 46.3 Planejado x entregue
+
+| Planejado | Entregue |
+| --- | --- |
+| Guerra de Clubes brasileirão só com o G12 | Sim (`guerraClubPool('br', …)`). |
+| Brasileirão do Grupo só com o G12 | Sim (usa o mesmo sorteio). |
+| Clássicos brasileirão só do G12 | Sim (`guerraClassicoPool('br')`, 14 clássicos). |
+| Textos de sala, regras, imagem e página | Sim. |
+| Novidades | Entrada `2026-12-07b`: o item do G12 no topo, mais os itens da rodada 24 (a `2026-12-07` pode não ter chegado a todos os grupos). |
+| Testes | `tests/g12.test.ts` (2 testes: o sorteio e 18 partidas com 8 pessoas). Os testes antigos que esperavam médios e o Re-Pa no Brasileirão foram atualizados. |
+No total, 277 testes passando; `tsc` e `next build` sem erro.

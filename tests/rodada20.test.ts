@@ -115,8 +115,9 @@ test('Guerra: temas, chamadas, clássicos, seleções e narração', () => {
   assert.ok(CLASSICOS.length >= 45);
   const free = guerraClassicoPool(null);
   assert.ok(free.length >= 25 && free.every((c) => c.clubs.every((id) => getTeam(id)!.tier <= 2)));
-  assert.ok(guerraClassicoPool('br').length >= 15);
-  assert.ok(guerraClassicoPool('br').some((c) => c.name === 'Re-Pa'), 'com liga entram os de clubes menores');
+  // Desde 07/12, o Brasileirão só tem clássicos do G12 (teste em g12.test.ts); as outras ligas têm todos os seus.
+  assert.ok(guerraClassicoPool('br').length >= 12);
+  assert.ok(guerraClassicoPool('arg').some((c) => c.name === 'Clássico Platense'), 'com liga entram os de clubes menores');
   assert.equal(guerraNationPool().length, 13);
   for (const n of NATIONS.filter((x) => x.tier > 1)) assert.notDeepEqual(n.colors, ['#FFFFFF', '#111111'], `${n.id}: cor`);
 

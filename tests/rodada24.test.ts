@@ -337,8 +337,8 @@ test('Brasileirão do Grupo: clubes do BR, folga, W.O., 0x0, empate, tabela e ca
   const start = asText(await say('Ana', 'começar'));
   let s = await state();
   assert.equal(s.totalRounds, 3, '3 clubes: 3 rodadas, um folga em cada');
-  const br = ['flamengo', 'palmeiras', 'corinthians', 'sao-paulo', 'santos', 'gremio', 'internacional', 'atletico-mg', 'cruzeiro', 'vasco', 'fluminense', 'botafogo', 'athletico-pr', 'bahia', 'vitoria', 'sport', 'ceara', 'fortaleza', 'goias', 'coritiba', 'bragantino', 'america-mg'];
-  assert.ok(Object.values(s.clubs).every((c) => br.includes(c)), 'só clubes grandes e médios do Brasil');
+  const br = ['flamengo', 'palmeiras', 'corinthians', 'sao-paulo', 'santos', 'gremio', 'internacional', 'atletico-mg', 'cruzeiro', 'vasco', 'fluminense', 'botafogo'];
+  assert.ok(Object.values(s.clubs).every((c) => br.includes(c)), 'só clubes do G12');
   assert.match(start, /Brasileirão do Grupo\* valendo![\s\S]*Rodada 1\/3[\s\S]*Folga:[\s\S]*\[timer:76s\]/);
 
   // Rodada 1: o mandante joga, o visitante não manda: W.O. 2x0. Quem folga é ignorado.

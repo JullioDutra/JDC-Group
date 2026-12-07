@@ -404,7 +404,7 @@ function lobbyCaption(state: PartyState): string {
       lines.push(`Cada um recebe uma seleção sorteada no começar: vale jogador daquele país. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`);
     } else {
       lines.push(
-        state.classico ? `🔥 *Clássicos*: os clubes saem em pares de rivais (Fla-Flu, Gre-Nal...).${state.league ? ` Liga: *${leagueLabel(state.league)}*.` : ''}` : state.league ? `Clubes da liga: *${leagueLabel(state.league)}*.` : 'Clubes: os gigantes. Com liga: *abrir guerra de clubes brasileirão*, *premier*, *la liga*...',
+        state.classico ? `🔥 *Clássicos*: os clubes saem em pares de rivais (Fla-Flu, Gre-Nal...).${state.league === 'br' ? ' Liga: *Brasileirão*, só clássicos do G12.' : state.league ? ` Liga: *${leagueLabel(state.league)}*.` : ''}` : state.league === 'br' ? 'Clubes: só o *G12* do Brasileirão (os 12 grandes).' : state.league ? `Clubes da liga: *${leagueLabel(state.league)}*.` : 'Clubes: os gigantes. Com liga: *abrir guerra de clubes brasileirão*, *premier*, *la liga*...',
         `Cada um recebe um clube sorteado no começar. ${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`,
         ...(state.classico ? [] : ['Variantes: *abrir guerra de seleções* e *abrir guerra de clubes clássicos*.']),
       );
@@ -417,7 +417,7 @@ function lobbyCaption(state: PartyState): string {
   } else if (state.game === 'campeonato') {
     lines.push(
       `${state.idaVolta ? '*Ida e volta*: dois turnos, com o mando invertido.' : 'Turno único. Para dois turnos: *abrir brasileirão ida e volta*.'}`,
-      `Cada um recebe um clube brasileiro no começar; todos jogam contra todos. De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+      `Cada um recebe um clube do *G12* no começar; todos jogam contra todos. De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
     );
   } else if (state.game === 'telefone') {
     lines.push(

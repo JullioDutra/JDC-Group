@@ -1,5 +1,5 @@
 import { getMode, metricValue, type GameMode } from '../game/modes';
-import { CLUBS, LEAGUES, NATIONS, drawDistinct, getTeam, isFromNation, type LeagueId, type Team } from '../game/teams';
+import { CLUBS, G12, LEAGUES, NATIONS, drawDistinct, getTeam, isFromNation, type LeagueId, type Team } from '../game/teams';
 import { firstName, formatNumber, looksLikePlayerName, normalize } from '../game/text';
 import type { GuerraParty, IncomingMessage, Outgoing, PartyPlayer } from '../game/types';
 import { PICK_TRIES, clubVerdict, playContext } from '../game/validate';
@@ -70,11 +70,16 @@ export function guerraAgain(state: Pick<GuerraParty, 'scope' | 'classico' | 'lea
 /** "do Flamengo" / "da seleção do Brasil": o que cada um defende. */
 const sideOf = (state: GuerraParty, team: Team) => (isNationWar(state) ? `da seleção ${team.name}` : `do ${team.name}`);
 
-/** Clubes do sorteio: os gigantes, ou os gigantes e médios da liga (os pequenos só se faltar clube). */
+/**
+ * Clubes do sorteio: os gigantes, ou os gigantes e médios da liga (os pequenos
+ * só se faltar clube). No Brasileirão, só o G12, para ninguém pegar clube
+ * muito mais fraco que o do outro (as partidas vão até 8 pessoas).
+ */
 export function guerraClubPool(league: LeagueId | null, players: number): Team[] {
   if (!league) return CLUBS.filter((t) => t.tier === 1);
   const [big, mid, small] = LEAGUES[league].tiers;
-  const ids = big.length + mid.length >= players ? [...big, ...mid] : [...big, ...mid, ...small];
+  const ids =
+    league === 'br' && G12.length >= players ? G12 : big.length + mid.length >= players ? [...big, ...mid] : [...big, ...mid, ...small];
   return ids.map((id) => getTeam(id)).filter((t): t is Team => Boolean(t));
 }
 
@@ -86,11 +91,12 @@ export function guerraNationPool(): Team[] {
 const leagueOf = (id: string): LeagueId | undefined =>
   (Object.keys(LEAGUES) as LeagueId[]).find((lg) => LEAGUES[lg].tiers.some((tier) => tier.includes(id)));
 
-/** Clássicos do sorteio: com liga, todos os da liga; sem liga, os de clubes grandes e médios. */
+/** Clássicos do sorteio: com liga, todos os da liga (no Brasileirão, só os do G12); sem liga, os de clubes grandes e médios. */
 export function guerraClassicoPool(league: LeagueId | null): Classico[] {
   return CLASSICOS.filter((c) => {
     const teams = c.clubs.map((id) => getTeam(id));
     if (teams.some((t) => !t)) return false;
+    if (league === 'br') return c.clubs.every((id) => G12.includes(id));
     if (league) return c.clubs.every((id) => leagueOf(id) === league);
     return teams.every((t) => t!.tier <= 2);
   });

@@ -194,7 +194,7 @@ export function partyLobby(state: PartyState): ReactElement {
         : state.game === 'guerra' && state.classico
         ? `Melhor de ${PARTY_CONFIG.guerra.rounds} · clubes em pares de rivais${state.league ? ` · ${leagueLabel(state.league)}` : ''}`
         : state.game === 'guerra' && state.league
-        ? `Melhor de ${PARTY_CONFIG.guerra.rounds} · clubes da liga: ${leagueLabel(state.league)}`
+        ? `Melhor de ${PARTY_CONFIG.guerra.rounds} · ${state.league === 'br' ? 'só o G12 do Brasileirão' : `clubes da liga: ${leagueLabel(state.league)}`}`
         : state.game === 'cravada' && state.theme
         ? `${PARTY_CONFIG.cravada.rounds} rodadas · tema: ${state.theme}`
         : state.game === 'anagrama' && state.theme
