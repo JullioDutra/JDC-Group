@@ -5,6 +5,7 @@ import { guerraBoard } from './guerra';
 import { duplasBoard } from './duplas';
 import { votoAnuncio, votoCategoria, votoResumo } from './votacao';
 import { maletaBoard, maletaTeams } from './maleta';
+import { eleicaoBoard } from './eleicao';
 import { TURN_SECONDS, isBlind, totals, turnSeconds } from '../game/engine';
 import { MODES, getMode } from '../game/modes';
 import { getTeam } from '../game/teams';
@@ -402,5 +403,7 @@ export function buildImage(spec: ImageSpec): ReactElement {
       return maletaBoard(spec);
     case 'maletaTeams':
       return maletaTeams(spec);
+    case 'eleicao':
+      return eleicaoBoard(spec);
   }
 }

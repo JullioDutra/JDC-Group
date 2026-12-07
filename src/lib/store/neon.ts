@@ -432,6 +432,17 @@ export class NeonStore implements Store {
       ON CONFLICT (id) DO UPDATE SET state = EXCLUDED.state, updated_at = now()`;
   }
 
+  async saveImportStateIfRev(id: string, state: { rev: number }, expectedRev: number | null): Promise<boolean> {
+    const json = JSON.stringify(state);
+    const rows =
+      expectedRev === null
+        ? await this.sql`INSERT INTO import_state (id, state) VALUES (${id}, ${json}::jsonb) ON CONFLICT (id) DO NOTHING RETURNING id`
+        : await this.sql`
+            UPDATE import_state SET state = ${json}::jsonb, updated_at = now()
+            WHERE id = ${id} AND (state->>'rev')::int = ${expectedRev} RETURNING id`;
+    return rows.length > 0;
+  }
+
   async logLookup(row: { query: string; context?: string; outcome: string; playerId?: string | null; ms?: number }): Promise<void> {
     await this.sql`
       INSERT INTO lookup_log (query, context, outcome, player_id, ms)

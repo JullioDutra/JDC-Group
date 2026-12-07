@@ -3238,3 +3238,85 @@ Não é rodada de conteúdo novo (não entra lista, pergunta nem jogo); é ajust
 | Novidades | Entrada `2026-12-07b`: o item do G12 no topo, mais os itens da rodada 24 (a `2026-12-07` pode não ter chegado a todos os grupos). |
 | Testes | `tests/g12.test.ts` (2 testes: o sorteio e 18 partidas com 8 pessoas). Os testes antigos que esperavam médios e o Re-Pa no Brasileirão foram atualizados. |
 No total, 277 testes passando; `tsc` e `next build` sem erro.
+
+## 47. Eleições ADM: as 3 chapas que cuidam do grupo (07/12)
+
+**Pedido do dono:** um modo de votação para escolher quem ajuda a administrar o grupo. São 3 chapas, cada uma com a sua função. O admin do bot abre as candidaturas, os participantes se candidatam, o admin encerra as candidaturas e depois inicia a votação. Todas as etapas têm imagem.
+
+Não é jogo nem lista de conteúdo, mas é um modo novo que o grupo usa: segue o roteiro de rodada (plano aqui, quadro "planejado x entregue" no fim).
+
+### 47.1 As chapas e as funções
+
+| Chapa | Comando | Função (aparece na imagem de abertura) |
+| --- | --- | --- |
+| **Entretenimento** | *candidatar chapa entretenimento* | Jogos do bot, quiz, bolão, eventos e brincadeiras do grupo. |
+| **Cartola** | *candidatar chapa cartola* | A liga do Cartola do grupo: rodadas, avisos, regras e premiação. |
+| **Gestão do Grupo** | *candidatar chapa gestão* | Membros: convidar gente nova, remover (ban) quem passa dos limites, regras e organização. |
+
+O nome da chapa aceita variações: *entreterimento* (como no pedido), *diversão*, *gestão do grupo*, *gestão de membros*, *membros*, *adm*, e os números 1, 2 e 3.
+
+### 47.2 Etapas e comandos
+
+| Etapa | Quem | Comando | O que acontece | Imagem |
+| --- | --- | --- | --- | --- |
+| 1. Abertura | admin do bot | *ativar eleições adm* | Abre as candidaturas no grupo. | As 3 chapas com as funções e como se candidatar. |
+| 2. Candidatura | qualquer um | *candidatar chapa <nome>* | Entra na chapa. Uma chapa por pessoa: candidatar em outra troca de chapa. *desistir candidatura* sai. | Quadro de candidatos, com o novo em destaque. |
+| | qualquer um | *candidatos* (ou *eleições*) | Mostra a etapa atual. | O quadro da etapa. |
+| | admin | *remover candidato cartola 2* | Tira um candidato (número do quadro). | Quadro atualizado. |
+| 3. Fim das candidaturas | admin | *encerrar candidatura* | Ninguém mais entra. *reabrir candidatura* volta atrás. | Candidatos numerados por chapa; chapa com 1 candidato é eleita por aclamação; chapa sem candidato fica vaga. |
+| 4. Votação | admin | *iniciar votação* | Abre o voto. | A cédula, com o número de cada candidato. |
+| | quem vota | *votar* no grupo | O bot reage com 📩 e manda a cédula no **privado**. | A cédula, no privado. |
+| | quem vota | no privado: *2 1 3* | Um número por chapa em disputa, na ordem da cédula; 0 = branco. Um voto por pessoa, sem troca. | "Voto confirmado", só para quem votou. |
+| | qualquer um | *eleições* | Quantas pessoas já votaram (sem parcial de votos). | Participação. |
+| 5. Resultado | admin | *encerrar votação* | Fecha e apura. | Os eleitos de cada chapa, com votos e %. |
+| | admin | *cancelar eleições adm* | Cancela tudo, em qualquer etapa. | Texto. |
+
+**Voto secreto:** o voto vai no privado e fica guardado sem nome. A marca de "já votou" é um resumo cifrado do número (com a chave do bot), que serve só para barrar o segundo voto. Ninguém, nem o admin, vê em quem cada um votou.
+
+**Prova de que é do grupo:** a cédula só sai para quem mandou *votar* dentro do grupo. Quem escreve direto no privado sem ter pedido a cédula não recebe resposta nenhuma (o bot não revela o modo).
+
+**"votar" do Impostor:** o anfitrião do Impostor também usa *votar* (sozinho) para abrir a votação da rodada. Com partida aberta, o *votar* do anfitrião vai para o jogo; ele vota na eleição com *votar adm*. Os outros jogadores votam normalmente.
+
+**Empate:** a imagem do resultado mostra o empate, e o admin decide o desempate.
+
+**"iniciar votação" e "encerrar votação"** já são comandos dos Melhores do Ano. No grupo com eleição nessa etapa, eles vão para a eleição. Para não ter dúvida, também valem *iniciar votação adm* e *encerrar votação adm*; para os Melhores do Ano, *iniciar votação melhores do ano*.
+
+### 47.3 Como fica guardado
+
+- A eleição de cada grupo (etapa e candidatos) fica no `import_state` (`eleicao:<grupo>`), com número de versão: duas candidaturas no mesmo segundo não se apagam (quem chega depois relê e grava de novo, até 12 vezes, com uma espera curta sorteada entre as tentativas).
+- Os votos usam a tabela de cédulas dos Melhores do Ano, com outra edição (`eleicao:<id>`). A chave única (edição + marca cifrada) barra o voto duplo no próprio banco.
+- O "eleitor" (quem pediu a cédula no grupo) fica em `eleitor:<id do WhatsApp>`, só com o grupo, a eleição e a chave do eleitor, para o privado achar o grupo. Nome e hora não ficam guardados.
+
+### 47.4 Imagens
+
+Visual próprio, de "urna": fundo azul-noite, cada chapa com a sua cor (Entretenimento roxo, Cartola laranja, Gestão verde-água). Uma imagem por etapa: abertura, candidatos, candidaturas encerradas, cédula, voto confirmado, participação e resultado. Cada uma tem o texto de reserva, como as outras imagens do bot.
+
+### 47.5 Só o admin do bot sabe do modo
+
+Pedido do dono durante a rodada: o modo **não entra no *ajuda*** do grupo, nem na página inicial, nem nas novidades com imagem (que também anunciariam o modo ao grupo). Os comandos ficam só no *ajuda adm*, no privado do admin. O grupo só fica sabendo quando o admin manda *ativar eleições adm*. Antes disso, os comandos dos participantes não respondem nada.
+
+### 47.6 O que fica de fora
+
+- Segundo turno automático no empate: o admin decide.
+- Página na web para votar: o voto é pelo WhatsApp, como pedido.
+- Mandato, prazo de gestão e poderes reais no WhatsApp: o bot não promove ninguém a admin do grupo. O resultado é a escolha do grupo; quem é admin do grupo faz a promoção.
+- Prazo automático para fechar a votação: o admin encerra quando quiser.
+
+### 47.7 Planejado x entregue
+
+| Item | Planejado | Entregue |
+| --- | --- | --- |
+| Chapas | 3 chapas com funções e apelidos | Entregue. Entretenimento, Cartola e Gestão do Grupo, com 3 funções cada na imagem; aceita *entreterimento*, *gestão de membros*, *membros*, 1, 2 e 3. |
+| Candidatura | *candidatar chapa*, troca, desistir, remover | Entregue. Uma chapa por pessoa (até 8 por chapa); *desistir candidatura*; o admin remove pelo número do quadro. |
+| Fim das candidaturas | *encerrar candidatura* e *reabrir* | Entregue. Mostra aclamação (1 candidato) e vaga (nenhum). Sem chapa em disputa, *iniciar votação* já sai com o resultado. |
+| Votação | Voto secreto no privado, um por pessoa | Entregue. *votar* no grupo manda a cédula (imagem) no privado; resposta com um número por chapa, 0 = branco; aceita "2 1", "21", "2, 1" e "voto 2 1". |
+| Sigilo | Voto sem nome | Entregue. O voto guarda só a marca cifrada (40 letras); o 2º voto é barrado no banco. Teste confere que nome e número não ficam no voto. |
+| Participação | Quantos já votaram, sem parcial | Entregue (*eleições*). |
+| Resultado | Eleitos, votos e % | Entregue. Barras por chapa, eleito na cor da chapa, brancos à parte, empate marcado ("o admin decide"). |
+| Imagens | Uma por etapa | Entregue: abertura, candidatos, encerradas, cédula (grupo e privado), voto confirmado, participação e resultado. Conferidas com 8 candidatos de nome longo por chapa. |
+| Conflito com os Melhores do Ano | *iniciar/encerrar votação* | Entregue. Sem o "adm", só vai para a eleição na etapa certa; *iniciar votação melhores do ano* segue para a gala. |
+| Só o admin sabe | Fora do *ajuda*, da página e das novidades | Entregue. Só no *ajuda adm*. Antes de *ativar eleições adm*, nada responde; quem não é admin tentando abrir não recebe resposta. |
+| Novidades com imagem | Regra do projeto: toda mudança percebida ganha entrada | **Fora, de propósito**, por pedido do dono (47.5): a entrada anunciaria o modo ao grupo. |
+| Testes | Fluxo completo | `tests/eleicao.test.ts` (6 testes): segredo, apelidos, fluxo completo com @lid, sigilo do voto, aclamação e vaga, cancelar e recomeçar, 9 candidaturas ao mesmo tempo, *votar* do anfitrião do Impostor e as imagens de todas as etapas. |
+
+**Achados no caminho:** (1) com 9 candidaturas no mesmo instante, só 5 eram gravadas (as 5 tentativas acabavam rápido); agora são 12, com espera sorteada, e o teste cobre isso. (2) Id sem dígitos virava chave vazia de eleitor, juntando pessoas diferentes; agora cai no id inteiro. (3) O *votar* do anfitrião do Impostor seria engolido pela eleição; agora segue para o jogo.

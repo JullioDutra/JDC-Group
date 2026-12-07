@@ -11,6 +11,7 @@ import { guerraMode, guerraValue } from '../party/guerra';
 import { teamScores } from '../party/duplas';
 import { criterionLabel, parseCriterion } from '../party/gridCriteria';
 import { aproveitamentoText } from '../game/season';
+import { eleicaoText } from './eleicao';
 
 const GAME_NAME_FOR_TEXT = 'Duelo de Craques';
 
@@ -162,6 +163,8 @@ export function imageAsText(spec: ImageSpec): string | null {
       return [`*${spec.name}*`, spec.path.map((c, i) => (spec.hitStep === i + 1 ? `*${c}*` : c)).join(' → ')].join('\n');
     case 'textBoard':
       return [`*${spec.title}*`, ...spec.rows.map((r) => [`*${r.head}*`, ...r.lines].join('\n'))].join('\n\n');
+    case 'eleicao':
+      return eleicaoText(spec);
     default:
       return null;
   }

@@ -110,6 +110,12 @@ export interface Store {
   deleteRostoPhoto(id: string): Promise<void>;
   getImportState(id: string): Promise<unknown | null>;
   setImportState(id: string, state: unknown): Promise<void>;
+  /**
+   * Grava só se a versão guardada ainda for a esperada (campo "rev" do estado;
+   * null = ainda não existe). false: alguém gravou antes; quem chamou relê e
+   * tenta de novo (Eleições ADM: duas candidaturas no mesmo segundo).
+   */
+  saveImportStateIfRev(id: string, state: { rev: number }, expectedRev: number | null): Promise<boolean>;
   logLookup(row: { query: string; context?: string; outcome: string; playerId?: string | null; ms?: number }): Promise<void>;
   /** Contagem dos resultados de busca nas últimas horas (para o status). */
   lookupSummary(hours: number): Promise<Record<string, number>>;

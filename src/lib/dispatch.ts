@@ -34,7 +34,14 @@ export async function dispatch(
       } else if (out.type === 'dm') {
         // Privado (carta do Impostor): se não sair, avisa no grupo sem revelar nada.
         try {
-          await provider.sendText(out.to, out.text);
+          // Com imagem (cédula das Eleições ADM): o texto vai de legenda; se a imagem não sair, vai só o texto.
+          if (out.image) {
+            const png = await renderImage(out.image);
+            await provider.sendImage(out.to, png, out.text).catch(async (error) => {
+              console.error('imagem no privado falhou: só o texto', error);
+              await provider.sendText(out.to, out.text);
+            });
+          } else await provider.sendText(out.to, out.text);
         } catch (error) {
           console.error('privado falhou', error);
           await provider.sendText(groupJid, out.failNote ?? `📭 Não consegui te mandar a carta no privado, *${out.name}*. Mande *oi* para o bot no privado.`);

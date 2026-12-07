@@ -1,5 +1,6 @@
 import { handleAwards } from '../awards/commands';
 import { handleVotacao } from '../votacao/whatsapp';
+import { handleEleicao, handleEleicaoPrivate } from '../eleicao/whatsapp';
 import type { PlayerLookup } from '../ai';
 import type { Store } from '../store/types';
 import type { FactCheck, QuestionMaker, TeamJudge, WordCheck } from '../party/common';
@@ -433,6 +434,9 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     // Quem não é admin segue o caminho normal (ex.: resposta do Impostor da Pergunta que começa com "mandar").
     if (admin) return adminSay(msg.text.trim(), deps);
   }
+  // Eleições ADM: a resposta da cédula (só de quem pediu *votar* no grupo).
+  const voto = await handleEleicaoPrivate(msg, deps.store);
+  if (voto !== null) return voto;
   const cardWords = ['oi', 'ola', 'oi bot', 'carta', 'minha carta', 'segredo', 'meu segredo', 'pergunta', 'minha pergunta'];
   const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
   // Duplas (rodada 21): quem dá a dica pede o segredo de novo no privado.
@@ -566,6 +570,10 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   // Permissão explícita e fechada por padrão, inclusive fora do webhook de produção.
   const awards = await handleAwards(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (awards !== null) return awards;
+  // Eleições ADM (plano 47): antes dos Melhores do Ano, porque "iniciar votação" e "encerrar votação"
+  // valem para a eleição quando ela está nessa etapa. Sem eleição aberta pelo admin, nada responde.
+  const eleicao = await handleEleicao(msg, store, Boolean(deps.canManageGroup && manager), now);
+  if (eleicao !== null) return eleicao;
   // Melhores do Ano na web: anúncio, lembrete, encerramento e revelação (admin); link para todos.
   const votacao = await handleVotacao(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (votacao !== null) return votacao;

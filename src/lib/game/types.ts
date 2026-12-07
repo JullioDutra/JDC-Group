@@ -948,7 +948,7 @@ export type Outgoing =
   /** Agenda o fim da rodada (QStash). Não é enviado ao grupo. */
   | { type: 'schedule'; delaySeconds: number; token: string; /** Grupo do prazo quando a resposta sai no privado (Impostor da Pergunta). */ groupJid?: string }
   /** Mensagem no privado de uma pessoa (o segredo do Impostor). name = para avisar no grupo se falhar. */
-  | { type: 'dm'; to: string; text: string; name: string; /** Aviso se o envio falhar (padrão: o da carta do Impostor). */ failNote?: string };
+  | { type: 'dm'; to: string; text: string; name: string; /** Aviso se o envio falhar (padrão: o da carta do Impostor). */ failNote?: string; /** Imagem com o texto de legenda (cédula das Eleições ADM). */ image?: ImageSpec };
 
 export type ImageSpec =
   | { kind: 'challenge'; host: string }
@@ -998,6 +998,8 @@ export type ImageSpec =
   | { kind: 'votoAnuncio'; phase: 'aberta' | 'lembrete' | 'encerrada'; name: string; categories: number; voters?: number; logo?: string | null; deadline?: string }
   | { kind: 'votoCategoria'; edition: string; index: number; total: number; name: string; rows: Array<{ name: string; votes: number; pct: number }>; votes: number; logo?: string | null }
   | { kind: 'votoResumo'; edition: string; winners: Array<{ category: string; name: string; pct: number; tie?: boolean }>; voters: number; logo?: string | null }
+  /** Eleições ADM (plano 47): uma imagem por etapa. */
+  | { kind: 'eleicao'; phase: EleicaoImagePhase; group?: string; chapas: EleicaoChapaView[]; voters?: number; note?: string }
   /** Jogo da Maleta: quadro das maletas (focus = maleta aberta em destaque) e os times. */
   | { kind: 'maletaBoard'; state: MaletaParty; focus?: number }
   | { kind: 'maletaTeams'; state: MaletaParty; final: boolean }
@@ -1035,3 +1037,22 @@ export interface FlagSpec {
   diamond?: { color: string };
 }
 
+/** Etapas com imagem nas Eleições ADM. */
+export type EleicaoImagePhase = 'abertura' | 'candidatos' | 'fechada' | 'cedula' | 'confirmado' | 'parcial' | 'resultado';
+
+/** Uma chapa como aparece na imagem (já com nomes, números e votos prontos). */
+export interface EleicaoChapaView {
+  id: string;
+  name: string;
+  color: string;
+  duties: string[];
+  /** aberta = candidaturas abertas; disputa = 2+ candidatos; aclamacao = 1; vaga = nenhum. */
+  status: 'aberta' | 'disputa' | 'aclamacao' | 'vaga';
+  candidates: Array<{ n: number; name: string; votes?: number; pct?: number; win?: boolean; isNew?: boolean }>;
+  /** Posição da chapa na resposta do voto (1ª, 2ª...), só nas chapas em disputa. */
+  order?: number;
+  /** Voto confirmado: o nome escolhido (ou "Branco"). */
+  choice?: string;
+  brancos?: number;
+  tie?: boolean;
+}

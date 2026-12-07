@@ -252,6 +252,13 @@ export class MemoryStore implements Store {
     this.importStates.set(id, structuredClone(state));
   }
 
+  async saveImportStateIfRev(id: string, state: { rev: number }, expectedRev: number | null) {
+    const current = this.importStates.get(id) as { rev?: unknown } | undefined;
+    if (expectedRev === null ? current !== undefined : current?.rev !== expectedRev) return false;
+    this.importStates.set(id, structuredClone(state));
+    return true;
+  }
+
   async logLookup(row: { query: string; context?: string; outcome: string; playerId?: string | null }) {
     this.lookups.push(row);
   }
