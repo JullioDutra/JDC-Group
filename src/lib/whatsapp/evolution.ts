@@ -186,6 +186,8 @@ export const evolution: WhatsAppProvider = {
   },
 
   listGroups: () => evolutionGroups(),
+  groupParticipants: (groupJid: string) => evolutionParticipants(groupJid),
+  selfJid: () => evolutionSelfJid(),
 };
 
 /** Grupos da instância do jogo (só dela), em ordem alfabética. */
@@ -201,6 +203,45 @@ export async function evolutionGroups(): Promise<Array<{ jid: string; name: stri
     .filter((g) => g.id?.endsWith('@g.us'))
     .map((g) => ({ jid: g.id!, name: (g.subject ?? '').trim() || 'Grupo sem nome', ...(typeof g.size === 'number' ? { size: g.size } : {}) }))
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+}
+
+/**
+ * Membros de um grupo (avisos no privado). Com o WhatsApp novo (LID), o id pode
+ * vir como @lid: quando a Evolution manda também o número, fica o número.
+ */
+export async function evolutionParticipants(groupJid: string): Promise<string[]> {
+  const { url, instance, headers } = evolutionConfig();
+  const response = await fetch(`${url}/group/participants/${encodeURIComponent(instance)}?groupJid=${encodeURIComponent(groupJid)}`, {
+    headers,
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error(`Evolution participantes ${response.status}`);
+  const data = (await response.json().catch(() => null)) as { participants?: unknown[] } | unknown[] | null;
+  return participantIds(Array.isArray(data) ? data : data?.participants ?? []);
+}
+
+/** Ids dos participantes, preferindo o número (@s.whatsapp.net) ao @lid. Exportado para teste. */
+export function participantIds(list: unknown[]): string[] {
+  const out: string[] = [];
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
+    const fields = ['jid', 'phoneNumber', 'id', 'lid'].map((k) => (p as Record<string, unknown>)[k]).filter((v): v is string => typeof v === 'string' && v.includes('@'));
+    const id = fields.find((v) => v.endsWith('@s.whatsapp.net')) ?? fields[0];
+    if (id) out.push(id);
+  }
+  return [...new Set(out)];
+}
+
+/** Número do próprio bot (dono da instância), para não mandar aviso para si mesmo. */
+export async function evolutionSelfJid(): Promise<string | null> {
+  const { url, instance, headers } = evolutionConfig();
+  const response = await fetch(`${url}/instance/fetchInstances?instanceName=${encodeURIComponent(instance)}`, { headers, signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) return null;
+  const data = (await response.json().catch(() => null)) as Array<Record<string, unknown>> | null;
+  const row = Array.isArray(data) ? data[0] : null;
+  const inner = (row?.instance ?? {}) as Record<string, unknown>;
+  const owner = [row?.ownerJid, row?.owner, inner.ownerJid, inner.owner].find((v): v is string => typeof v === 'string' && v.length > 0);
+  return owner ?? null;
 }
 
 const RESTART_KEY = 'evolution-restart';

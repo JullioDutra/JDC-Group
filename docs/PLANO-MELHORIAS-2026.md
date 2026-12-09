@@ -3333,3 +3333,55 @@ Pedido do dono durante a rodada: o modo **não entra no *ajuda*** do grupo, nem 
 | Etapas | Também com as candidaturas encerradas | Entregue (candidatura e encerradas). Com a votação aberta, não muda mais. Se a pessoa já está em outra chapa, troca. |
 | Sigilo | Só no *ajuda adm* | Entregue. Sem novidade nem ajuda do grupo, como o resto do modo. |
 | Testes | Fluxo do comando | `tests/eleicao.test.ts`: @ com nome, chapa depois do @, nome do ranking, resposta, número digitado, erros, a pessoa adicionada desistindo sozinha, encerradas e votação aberta. |
+
+## 48. Avisos no privado: agora, 5 minutos antes e na hora (09/12)
+
+**Pedido do dono:** um comando para o bot mandar mensagem no privado de todos do grupo em três momentos: quando o admin manda o comando, quando faltam 5 minutos e quando começa (ex.: 21:30).
+
+### 48.1 Comandos
+
+| Quem | Onde | Comando | O que acontece |
+| --- | --- | --- | --- |
+| admin do bot | grupo | *avisar todos 21:30 Votação das Eleições ADM* | Confirma no grupo e manda no privado de cada membro agora; de novo às 21:25 e às 21:30. Aceita *21h30*, *21h*, *hoje 21:30* e *amanhã 21:30*. Horário que já passou hoje vale para amanhã (a confirmação diz). |
+| admin do bot | grupo | *avisar todos 21:30* (sem texto) | Com Eleições ADM em andamento no grupo, o texto é a votação das Eleições ADM; sem eleição, o bot pede o texto. |
+| admin do bot | grupo | *cancelar aviso* | Os envios das 21:25 e das 21:30 não saem mais. |
+| qualquer um | privado | *parar avisos* / *voltar avisos* | Sai (ou volta) da lista dos avisos no privado. |
+
+Faltando menos de 5 minutos, só sai o aviso de agora e o da hora. Quem não é admin manda o comando e nada acontece.
+
+### 48.2 Como funciona
+
+- **Membros:** a lista vem da Evolution (participantes do grupo), na hora de cada envio. Fica de fora o próprio número do bot e quem pediu *parar avisos*.
+- **Horários:** 21:25 e 21:30 são agendados no QStash (o mesmo que fecha as rodadas), então valem mesmo se o bot reiniciar no meio. Cada envio sai uma vez só (o estado do aviso tem versão).
+- **Ritmo:** uma mensagem a cada 2,5 a 6 segundos (sorteado), para o WhatsApp não tratar como disparo em massa. Com 40 pessoas, cada rodada de envio leva uns 3 minutos; com 100, uns 4. Duas rodadas no mesmo grupo nunca correm juntas (a segunda espera a primeira).
+- **Retorno:** no fim de cada rodada, o admin recebe no privado quantas pessoas receberam.
+- **Fuso:** horário de Brasília.
+
+### 48.3 Risco do número
+
+Mensagem no privado de gente que nunca falou com o número do bot pode ser denunciada como spam, e muitas denúncias levam o WhatsApp a bloquear o número. Por isso o ritmo é lento, a mensagem diz de que grupo vem e traz o *parar avisos*. Usar com moderação (eventos do grupo, não todo dia).
+
+### 48.4 Novidades
+
+O grupo percebe (recebe no privado), então entra nas novidades com imagem, já com o *parar avisos*.
+
+### 48.5 O que fica de fora
+
+- Iniciar sozinho o que foi avisado (ex.: a votação das Eleições ADM às 21:30): o admin ainda manda o comando do evento.
+- Parar uma rodada de envio que já começou: *cancelar aviso* vale para as próximas.
+- Imagem nos avisos: só texto (mais leve e mais rápido para muita gente).
+
+### 48.6 Planejado x entregue
+
+| Item | Planejado | Entregue |
+| --- | --- | --- |
+| Comando | *avisar todos 21:30 texto* (admin) | Entregue. Aceita *21h30*, *21h*, *às 21:30*, *hoje* e *amanhã*; horário que passou vale para amanhã; também *avisar a galera*, *aviso no privado*. Quem não é admin: nada acontece. |
+| Três envios | Agora, 5 min antes, na hora | Entregue. 21:25 e 21:30 pelo QStash, cada um uma vez só (estado com versão). Faltando menos de 5 min, só agora e na hora. Aviso atrasado (5 min antes depois da hora, ou mais de 30 min) não sai. |
+| Sem texto | Votação das Eleições ADM | Entregue (só com eleição em andamento; sem ela, pede o texto). |
+| Cancelar / trocar | *cancelar aviso* | Entregue. Um aviso novo substitui o anterior (a confirmação diz qual). |
+| Membros | Lista da Evolution | Entregue: participantes do grupo na hora do envio, preferindo o número ao @lid, sem repetidos e sem o próprio bot. |
+| Ritmo e fila | Devagar, um envio por grupo por vez | Entregue: 2,5 a 6 s entre mensagens (sorteado), em segundo plano; envios do mesmo grupo esperam o anterior. |
+| Retorno ao admin | Quantos receberam | Entregue, no privado do admin, a cada envio (ou o aviso de que a lista de membros não veio). |
+| Sair da lista | *parar avisos* / *voltar avisos* | Entregue (no privado do bot, vale para todos os grupos). |
+| Ajuda e novidades | *ajuda adm* e novidades | Entregue: seção no *ajuda adm* (com o alerta de spam) e entrada 09/12 nas novidades, já com o *parar avisos*. |
+| Testes | Fluxo e envio | `tests/avisos.test.ts` (8 testes): horários, três envios uma vez só, cancelar, trocar, atrasado, menos de 5 min, texto da eleição, parar/voltar, envio (bot, quem saiu, repetidos, falha, ritmo, retorno), fila por grupo e leitura dos membros da Evolution. |

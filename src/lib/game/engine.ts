@@ -1,6 +1,7 @@
 import { handleAwards } from '../awards/commands';
 import { handleVotacao } from '../votacao/whatsapp';
 import { handleEleicao, handleEleicaoPrivate } from '../eleicao/whatsapp';
+import { handleAviso, handleAvisoPrivate, handleAvisoTick } from '../avisos';
 import type { PlayerLookup } from '../ai';
 import type { Store } from '../store/types';
 import type { FactCheck, QuestionMaker, TeamJudge, WordCheck } from '../party/common';
@@ -366,6 +367,8 @@ export async function handleTick(
   deps: EngineDeps,
   force = false,
 ): Promise<Outgoing[]> {
+  // Avisos no privado: o envio de 5 minutos antes e o da hora (não mexem em partida).
+  if (token?.startsWith('aviso:')) return handleAvisoTick(groupJid, token, deps.store, (deps.now ?? (() => new Date()))());
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const session = await deps.store.getActiveMatch(groupJid);
@@ -427,6 +430,9 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
     return admin ? [text(adminHelpText(siteUrl()))] : [];
   }
+  // "parar avisos" / "voltar avisos": sai (ou volta) dos avisos no privado.
+  const optout = await handleAvisoPrivate(msg, deps.store);
+  if (optout !== null) return optout;
   // "grupos" e "falar 2 texto": o admin manda o bot postar no grupo, como mensagem do bot.
   if (ADMIN_GROUPS.test(norm) || ADMIN_SAY.test(msg.text.trim())) {
     const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
@@ -574,6 +580,9 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   // valem para a eleição quando ela está nessa etapa. Sem eleição aberta pelo admin, nada responde.
   const eleicao = await handleEleicao(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (eleicao !== null) return eleicao;
+  // Avisos no privado (plano 48): "avisar todos 21:30 texto" e "cancelar aviso", só o admin.
+  const aviso = await handleAviso(msg, store, Boolean(deps.canManageGroup && manager), now);
+  if (aviso !== null) return aviso;
   // Melhores do Ano na web: anúncio, lembrete, encerramento e revelação (admin); link para todos.
   const votacao = await handleVotacao(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (votacao !== null) return votacao;

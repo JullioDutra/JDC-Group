@@ -12,6 +12,7 @@ export const asText = (out: Outgoing[]) =>
       if (o.type === 'image') return `[img:${o.image.kind}] ${o.caption ?? ''}`;
       if (o.type === 'react') return `[react:${o.emoji}]`;
       if (o.type === 'dm') return `[dm:${o.name}]`; // o conteúdo do privado não aparece no grupo
+      if (o.type === 'broadcast') return `[privado de todos (${o.label})]`; // o conteúdo vai no privado
       return `[timer:${o.delaySeconds}s]`;
     })
     .join('\n');

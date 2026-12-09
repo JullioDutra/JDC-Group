@@ -64,6 +64,7 @@ export async function POST(request: Request) {
       });
     } else if (out.type === 'react') messages.push({ type: 'react', messageId: out.messageId, emoji: out.emoji });
     else if (out.type === 'schedule') messages.push({ type: 'timer', seconds: out.delaySeconds - 1 });
+    else if (out.type === 'broadcast') messages.push({ type: 'text', text: `[privado de todos do grupo] ${out.text}` });
     else if (out.type === 'dm') {
       if (out.image) messages.push({ type: 'image', caption: `[privado para ${out.name}] ${out.text}`, src: `data:image/png;base64,${(await renderImage(out.image)).toString('base64')}` });
       else messages.push({ type: 'text', text: `[privado para ${out.name}] ${out.text}` });

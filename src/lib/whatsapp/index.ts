@@ -19,6 +19,10 @@ export interface WhatsAppProvider {
   recover?(): Promise<boolean>;
   /** Grupos em que o número do jogo está (para o "falar" do admin no privado). */
   listGroups?(): Promise<Array<{ jid: string; name: string; size?: number }>>;
+  /** Membros do grupo (ids do WhatsApp; o número quando houver) — avisos no privado. */
+  groupParticipants?(groupJid: string): Promise<string[]>;
+  /** O próprio número do jogo (fica fora dos avisos). */
+  selfJid?(): Promise<string | null>;
 }
 
 export function getProvider(): WhatsAppProvider {

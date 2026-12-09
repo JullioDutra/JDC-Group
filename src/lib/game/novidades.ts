@@ -26,6 +26,14 @@ export interface News {
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-09',
+    date: '09/12',
+    items: [
+      { head: 'Avisos no privado', lines: ['O admin marca um horário e o bot avisa no', 'privado: na hora, 5 min antes e quando começar.'] },
+      { head: 'Não quer receber?', lines: ['Mande parar avisos no privado do bot.', 'Para voltar: voltar avisos.'] },
+    ],
+  },
+  {
     // Ajuste do G12 no mesmo dia: repete os itens da 07/12 (pode não ter chegado a todos os grupos).
     id: '2026-12-07b',
     date: '07/12',

@@ -2,6 +2,7 @@ import type { Outgoing } from './game/types';
 import { imageAsText } from './images/fallback';
 import { renderImage } from './images/render';
 import { scheduleTick } from './scheduler';
+import { startBroadcast } from './broadcast';
 import type { WhatsAppProvider } from './whatsapp';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -48,6 +49,9 @@ export async function dispatch(
         }
       } else if (out.type === 'schedule') {
         await scheduleTick(origin, out.groupJid ?? groupJid, out.token, out.delaySeconds).catch((e) => console.error('schedule failed', e));
+      } else if (out.type === 'broadcast') {
+        // Aviso no privado de todos (plano 48): em segundo plano, devagar; o webhook não espera.
+        void startBroadcast(provider, out);
       }
     } catch (error) {
       console.error(`envio de ${out.type} falhou`, error);

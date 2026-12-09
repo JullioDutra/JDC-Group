@@ -947,6 +947,11 @@ export type Outgoing =
   | { type: 'react'; messageId: string; senderJid: string; emoji: string; participant?: string }
   /** Agenda o fim da rodada (QStash). Não é enviado ao grupo. */
   | { type: 'schedule'; delaySeconds: number; token: string; /** Grupo do prazo quando a resposta sai no privado (Impostor da Pergunta). */ groupJid?: string }
+  /**
+   * Aviso no privado de todos os membros do grupo (plano 48). Sai em segundo
+   * plano, devagar; quem está em `skip` (dígitos do id) fica de fora.
+   */
+  | { type: 'broadcast'; groupJid: string; text: string; skip: string[]; /** Rótulo do envio no retorno ao admin ("agora", "5 minutos antes"...). */ label: string; reportTo?: string }
   /** Mensagem no privado de uma pessoa (o segredo do Impostor). name = para avisar no grupo se falhar. */
   | { type: 'dm'; to: string; text: string; name: string; /** Aviso se o envio falhar (padrão: o da carta do Impostor). */ failNote?: string; /** Imagem com o texto de legenda (cédula das Eleições ADM). */ image?: ImageSpec };
 
