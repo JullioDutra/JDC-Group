@@ -163,8 +163,8 @@ test('Avisos: membros da Evolution preferem o número ao @lid; novidade cabe na 
     participantIds([{ id: '111@lid', jid: '5511911111111@s.whatsapp.net' }, { id: '5511922222222@s.whatsapp.net', admin: 'admin' }, { id: '333@lid' }, { id: '333@lid' }, null, { foo: 1 }]),
     ['5511911111111@s.whatsapp.net', '5511922222222@s.whatsapp.net', '333@lid'],
   );
-  const news = NEWS[0];
-  assert.equal(news.id, '2026-12-09');
+  const news = NEWS.find((n) => n.id === '2026-12-09')!;
+  assert.ok(news, 'entrada dos avisos continua nas novidades');
   assert.ok(news.items.every((i) => i.lines.every((l) => l.length <= NEWS_LINE_MAX)));
   assert.match(news.items.map((i) => i.lines.join(' ')).join(' '), /parar avisos/);
 });

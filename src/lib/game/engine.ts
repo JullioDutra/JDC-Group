@@ -32,6 +32,7 @@ import { LIGAS_COMMAND, ligasOutgoing } from './ligas';
 import { SNAPSHOT_2026 } from '../sim/snapshot-2026';
 import { siteUrl } from '../sim/data';
 import { ADMIN_HELP, adminHelpText } from './adminHelp';
+import { handleSextaAdmin, mentionsBot, sextaMentionReply, stripBotMention } from './sexta';
 import {
   DuplasParty,
   TelefoneParty,
@@ -73,6 +74,8 @@ export interface EngineDeps {
   askQuestions?: QuestionMaker;
   /** Produção: anuncia as novidades da versão (1 vez por grupo). Testes: desligado. */
   announce?: boolean;
+  /** Ids do próprio bot (número e @lid), para saber quando o marcam no grupo (Sexta-Feira, plano 49). */
+  botIds?: () => Promise<string[]>;
   /** Simulador do Brasileirão: dados ao vivo (sem a função, a versão guardada). */
   brasileirao?: () => Promise<SimData>;
   /** Grupos do número do jogo (o "grupos"/"falar" do admin no privado). */
@@ -324,15 +327,33 @@ function applyPick(state: MatchState, side: Side, pick: { name: string; key: str
  * paralelo), refaz o processamento sobre o estado novo, em vez de perder a jogada.
  */
 export async function handleMessage(msg: IncomingMessage, deps: EngineDeps): Promise<Outgoing[]> {
+  // Marcaram o bot? A marcação sai do texto ("@bot ajuda" vale como "ajuda"); se nada responder, a Sexta-Feira responde.
+  const botIds = !msg.private && msg.mentions?.length && deps.botIds ? await deps.botIds().catch(() => [] as string[]) : [];
+  const called = mentionsBot(msg, botIds);
+  const input = called ? { ...msg, text: stripBotMention(msg.text, botIds) } : msg;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const out = await handleOnce(msg, deps);
+      let out = called && !input.text ? [] : await handleOnce(input, deps);
+      if (called && !out.length) out = await sextaAnswer(msg, deps);
       return deps.announce ? await withNews(msg, deps, out) : out;
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
     }
   }
   return [];
+}
+
+/** Resposta da Sexta-Feira a quem marcou o bot (o admin é o "chefe"). */
+async function sextaAnswer(msg: IncomingMessage, deps: EngineDeps): Promise<Outgoing[]> {
+  const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
+  const admin = Boolean(deps.canManageGroup && ids.some((id) => deps.canManageGroup!(id)));
+  const nowMs = (deps.now ?? (() => new Date()))().getTime();
+  try {
+    return await sextaMentionReply(msg, deps.store, admin, nowMs, deps.rng ?? Math.random);
+  } catch (error) {
+    console.error('sexta-feira falhou', error);
+    return [];
+  }
 }
 
 /**
@@ -583,6 +604,9 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   // Avisos no privado (plano 48): "avisar todos 21:30 texto" e "cancelar aviso", só o admin.
   const aviso = await handleAviso(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (aviso !== null) return aviso;
+  // Sexta-Feira (plano 49): "sexta: texto", "sexta joinha: texto" e "sexta poses", só o admin.
+  const sexta = handleSextaAdmin(msg, Boolean(deps.canManageGroup && manager));
+  if (sexta !== null) return sexta;
   // Melhores do Ano na web: anúncio, lembrete, encerramento e revelação (admin); link para todos.
   const votacao = await handleVotacao(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (votacao !== null) return votacao;

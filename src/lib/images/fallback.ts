@@ -4,6 +4,7 @@ import { firstName, formatNumber } from '../game/text';
 import { SLOTS, type ImageSpec, type Pick } from '../game/types';
 import { getConexoes } from '../party/content/conexoes';
 import { helpText } from '../game/commands';
+import { SEXTA_POSES_HELP } from '../game/sexta';
 import { getTop100 } from '../party/content/top100';
 import { cravadaThemesText } from '../party/content/cravada';
 import { cravadaRevealText, cravadaRoundText } from '../party/cravada';
@@ -165,6 +166,10 @@ export function imageAsText(spec: ImageSpec): string | null {
       return [`*${spec.title}*`, ...spec.rows.map((r) => [`*${r.head}*`, ...r.lines].join('\n'))].join('\n\n');
     case 'eleicao':
       return eleicaoText(spec);
+    case 'sexta':
+      return [`🤖 *Sexta-Feira:* ${spec.text}`, ...(spec.rows ?? []).map((r) => [`*${r.head}*`, ...r.lines].join('\n'))].join('\n\n');
+    case 'sextaPoses':
+      return `Poses da Sexta-Feira: ${SEXTA_POSES_HELP}.`;
     default:
       return null;
   }

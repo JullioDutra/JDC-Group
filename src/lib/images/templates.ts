@@ -6,6 +6,8 @@ import { duplasBoard } from './duplas';
 import { votoAnuncio, votoCategoria, votoResumo } from './votacao';
 import { maletaBoard, maletaTeams } from './maleta';
 import { eleicaoBoard } from './eleicao';
+import { sextaFala, sextaNovidades, sextaPoses } from './sexta';
+import { SEXTA_POSES } from '../game/sexta';
 import { TURN_SECONDS, isBlind, totals, turnSeconds } from '../game/engine';
 import { MODES, getMode } from '../game/modes';
 import { getTeam } from '../game/teams';
@@ -405,5 +407,11 @@ export function buildImage(spec: ImageSpec): ReactElement {
       return maletaTeams(spec);
     case 'eleicao':
       return eleicaoBoard(spec);
+    case 'sexta':
+      return spec.rows?.length
+        ? sextaNovidades(spec.pose, { title: spec.title ?? 'Novidades', tag: spec.tag ?? 'Novidades', text: spec.text, rows: spec.rows, footer: spec.footer })
+        : sextaFala(spec.pose, spec.text);
+    case 'sextaPoses':
+      return sextaPoses(SEXTA_POSES.map((p) => ({ pose: p.pose, word: p.word })));
   }
 }

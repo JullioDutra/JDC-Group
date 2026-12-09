@@ -188,6 +188,7 @@ export const evolution: WhatsAppProvider = {
   listGroups: () => evolutionGroups(),
   groupParticipants: (groupJid: string) => evolutionParticipants(groupJid),
   selfJid: () => evolutionSelfJid(),
+  botIds: (groupJid: string) => evolutionBotIds(groupJid),
 };
 
 /** Grupos da instância do jogo (só dela), em ordem alfabética. */
@@ -210,6 +211,10 @@ export async function evolutionGroups(): Promise<Array<{ jid: string; name: stri
  * vir como @lid: quando a Evolution manda também o número, fica o número.
  */
 export async function evolutionParticipants(groupJid: string): Promise<string[]> {
+  return participantIds(await participantsRaw(groupJid));
+}
+
+async function participantsRaw(groupJid: string): Promise<unknown[]> {
   const { url, instance, headers } = evolutionConfig();
   const response = await fetch(`${url}/group/participants/${encodeURIComponent(instance)}?groupJid=${encodeURIComponent(groupJid)}`, {
     headers,
@@ -217,7 +222,37 @@ export async function evolutionParticipants(groupJid: string): Promise<string[]>
   });
   if (!response.ok) throw new Error(`Evolution participantes ${response.status}`);
   const data = (await response.json().catch(() => null)) as { participants?: unknown[] } | unknown[] | null;
-  return participantIds(Array.isArray(data) ? data : data?.participants ?? []);
+  return Array.isArray(data) ? data : data?.participants ?? [];
+}
+
+/**
+ * Todos os ids do bot: o número (dono da instância) e, achando o bot na lista
+ * de membros do grupo, o @lid dele (a marcação em grupo com @lid usa esse id).
+ * Exportado para teste.
+ */
+export function botIdsFrom(self: string, list: unknown[]): string[] {
+  const digits = self.split('@')[0].split(':')[0].replace(/\D/g, '');
+  const ids = new Set<string>([self]);
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
+    const fields = ['jid', 'phoneNumber', 'id', 'lid'].map((k) => (p as Record<string, unknown>)[k]).filter((v): v is string => typeof v === 'string' && v.includes('@'));
+    if (digits && fields.some((v) => v.split('@')[0].split(':')[0].replace(/\D/g, '') === digits)) fields.forEach((v) => ids.add(v));
+  }
+  return [...ids];
+}
+
+/** Ids do bot guardados por 6 horas (o @lid não muda); sem achar o @lid, tenta de novo em 10 minutos. */
+let botIdsCache: { at: number; ids: string[]; lid: boolean } | null = null;
+
+export async function evolutionBotIds(groupJid: string): Promise<string[]> {
+  const age = botIdsCache ? Date.now() - botIdsCache.at : Infinity;
+  if (botIdsCache && age < (botIdsCache.lid ? 6 * 3_600_000 : 600_000)) return botIdsCache.ids;
+  const self = await evolutionSelfJid().catch(() => null);
+  if (!self) return botIdsCache?.ids ?? [];
+  const list = await participantsRaw(groupJid).catch(() => [] as unknown[]);
+  const ids = botIdsFrom(self, list);
+  botIdsCache = { at: Date.now(), ids, lid: ids.some((id) => id.endsWith('@lid')) };
+  return ids;
 }
 
 /** Ids dos participantes, preferindo o número (@s.whatsapp.net) ao @lid. Exportado para teste. */

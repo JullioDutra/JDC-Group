@@ -23,6 +23,8 @@ export interface WhatsAppProvider {
   groupParticipants?(groupJid: string): Promise<string[]>;
   /** O próprio número do jogo (fica fora dos avisos). */
   selfJid?(): Promise<string | null>;
+  /** Ids do próprio bot (número e @lid), para saber quando o marcam no grupo (Sexta-Feira). */
+  botIds?(groupJid: string): Promise<string[]>;
 }
 
 export function getProvider(): WhatsAppProvider {

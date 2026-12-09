@@ -955,6 +955,9 @@ export type Outgoing =
   /** Mensagem no privado de uma pessoa (o segredo do Impostor). name = para avisar no grupo se falhar. */
   | { type: 'dm'; to: string; text: string; name: string; /** Aviso se o envio falhar (padrão: o da carta do Impostor). */ failNote?: string; /** Imagem com o texto de legenda (cédula das Eleições ADM). */ image?: ImageSpec };
 
+/** Poses da Sexta-Feira, a mascote do bot (plano 49). */
+export type SextaPose = 'numero1' | 'tchau' | 'joinha' | 'atencao' | 'pensando' | 'microfone' | 'comemorando' | 'celular' | 'bracos';
+
 export type ImageSpec =
   | { kind: 'challenge'; host: string }
   | { kind: 'modes' }
@@ -986,6 +989,13 @@ export type ImageSpec =
   | { kind: 'gradeBoard'; state: GradeParty; final: boolean }
   | { kind: 'top100Board'; state: Top100Party; final: boolean }
   | { kind: 'trailBoard'; title: string; name: string; path: string[]; hitStep: number | null; who?: string; points?: number; round: number; total: number }
+  /**
+   * Sexta-Feira (plano 49). Sem rows: ela fala o texto num balão (menção ao bot,
+   * comando do admin). Com rows: imagem das novidades (title, tag e os itens).
+   */
+  | { kind: 'sexta'; pose: SextaPose; text: string; title?: string; tag?: string; rows?: Array<{ head: string; lines: string[] }>; footer?: string }
+  /** Folha com todas as poses da Sexta-Feira (para o admin). */
+  | { kind: 'sextaPoses' }
   | { kind: 'textBoard'; game: PartyGame; title: string; subtitle: string; rows: Array<{ head: string; lines: string[]; color?: string; highlight?: boolean }>; /** Etiqueta do canto (padrão: nome do jogo). */ pill?: string }
   /** Cravada: a pergunta da rodada (lista + posição pedida). */
   | { kind: 'cravadaRound'; listId: string; rank: number; round: number; total: number; seconds: number }

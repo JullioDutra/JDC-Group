@@ -131,7 +131,7 @@ test('Rodada 13: temas 20-22 (falta, finais, pênalti) com dado da IA e correç�
 });
 
 test('Rodada 13: "ligas" mostra as 7 ligas; "novidades" mostra o que mudou (Impostor só vê o do Impostor)', async () => {
-  const { NEWS, NEWS_LINE_MAX } = await import('../src/lib/game/novidades');
+  const { NEWS, NEWS_LINE_MAX, newsFor } = await import('../src/lib/game/novidades');
   const { setImpostorOnly } = await import('../src/lib/game/groupMode');
   const { store, say } = duel();
   const G = 'r13news@g.us';
@@ -140,14 +140,17 @@ test('Rodada 13: "ligas" mostra as 7 ligas; "novidades" mostra o que mudou (Impo
   assert.ok(ligas.type === 'image' && ligas.image.kind === 'textBoard' && ligas.image.rows.length === 7);
   assert.match(ligas.type === 'image' ? ligas.caption ?? '' : '', /brasileirão[\s\S]*premier[\s\S]*abrir sala 1 brasileirão/);
   const news = (await say('Ana', 'novidades', G))[0];
-  assert.ok(news.type === 'image' && news.image.kind === 'textBoard' && news.image.rows.length === NEWS[0].items.length);
+  // Desde o plano 49, a Sexta-Feira apresenta as novidades.
+  assert.ok(news.type === 'image' && news.image.kind === 'sexta' && news.image.rows?.length === NEWS[0].items.length);
   // Linhas curtas (sem corte na imagem).
   for (const n of NEWS) for (const i of n.items) for (const l of i.lines) assert.ok(l.length <= NEWS_LINE_MAX, `${l.length}: ${l}`);
   // Grupo só de Impostor: só os itens do Impostor.
   await setImpostorOnly(store, G, true);
   const imp = (await say('Ana', 'novidades', G))[0];
-  assert.ok(imp.type === 'image' && imp.image.kind === 'textBoard');
-  assert.ok(imp.type === 'image' && imp.image.kind === 'textBoard' && imp.image.rows.every((r) => /impostor/i.test(r.head)));
+  assert.ok(imp.type === 'image' && imp.image.kind === 'sexta');
+  const impHeads = NEWS.map((n) => newsFor(n, true)).find((items) => items.length)!.map((i) => i.head);
+  assert.ok(imp.type === 'image' && imp.image.kind === 'sexta' && imp.image.rows?.map((r) => r.head).join('|') === impHeads.join('|'));
+  assert.ok(NEWS.every((n) => newsFor(n, true).every((i) => i.games?.includes('impostor'))));
 });
 
 test('Rodada 13: depois de uma atualização, a imagem de novidades vai uma vez por grupo (e nunca no meio da partida)', async () => {
@@ -156,7 +159,7 @@ test('Rodada 13: depois de uma atualização, a imagem de novidades vai uma vez 
   const deps = { store, lookup: createLookup(store, lookupDemo), rng: () => 0, now: () => new Date('2026-11-25T12:00:00Z'), announce: true };
   const say = (who: string, text: string, g = 'anuncio@g.us') =>
     handleMessage({ id: `a${++id}`, groupJid: g, senderJid: `${who}@s`, senderName: who, text }, deps);
-  const hasNews = (out: Outgoing[]) => out.some((o) => o.type === 'image' && o.image.kind === 'textBoard' && o.image.pill === 'Novidades');
+  const hasNews = (out: Outgoing[]) => out.some((o) => o.type === 'image' && o.image.kind === 'sexta' && o.image.title === 'Novidades');
   assert.ok(hasNews(await say('Ana', 'ativar jogos')), 'primeira resposta leva as novidades');
   assert.ok(!hasNews(await say('Ana', 'ajuda')), 'só uma vez');
   assert.deepEqual(await say('Ana', 'conversa qualquer'), [], 'conversa não dispara nada');

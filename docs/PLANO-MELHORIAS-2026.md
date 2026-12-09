@@ -3417,16 +3417,16 @@ O grupo percebe (recebe no privado), então entra nas novidades com imagem, já 
 
 ### 49.2 Onde ela entra (inventário)
 
-| Imagem | Hoje | Com a Sexta-Feira |
-| --- | --- | --- |
-| Avisos no privado (agora, 5 min, começou) | só texto | imagem dela avisando, com o texto na voz dela |
-| Novidades | quadro de texto com a marca | ela apresenta as novidades |
-| Abertura dos jogos (modos, sala do jogo) | marca e título | ela abre o "protocolo" do jogo |
-| Resultado e ranking (placar final, ranking, temporada) | tabela | ela lê os números e comenta |
-| Ajuda e ajuda adm | menu | ela explica; no adm, fala com o chefe |
-| Telas no meio da partida (pergunta, grade, foto, mapa) | sem mudança | sem mudança: o espaço é do jogo |
+**Decisão do dono (09/12):** por agora, ela aparece só em três lugares. O inventário mais amplo (avisos, abertura dos jogos, resultado, ajuda) ficou para depois.
 
-As mensagens de texto que acompanham essas imagens ganham a voz dela. As mensagens do meio da partida continuam como estão.
+| Momento | Hoje | Com a Sexta-Feira |
+| --- | --- | --- |
+| Novidades (sozinha na 1ª resposta e no comando *novidades*) | quadro de texto com a marca | ela no alto à direita, com uma fala no balão, e os itens no painel |
+| Alguém marca o número do bot no grupo | nada | imagem dela respondendo, com o nome de quem marcou (o admin é o "chefe"); uma por minuto por grupo, e no meio disso só um 👋 |
+| Admin manda no grupo *sexta: texto* ou *sexta <pose>: texto* | não existe | imagem dela falando o texto do admin |
+| Telas dos jogos, avisos no privado, resultado, ajuda | sem mudança | sem mudança |
+
+"@bot ajuda" (marcar o bot e escrever um comando) vale como o comando. A Sexta só responde quando nada mais respondeu.
 
 ### 49.3 As três propostas de visual
 
@@ -3448,19 +3448,41 @@ Tudo é desenhado no código (SVG), sem banco de imagens nem IA de imagem, e sai
 
 As três saem do mesmo desenho: o script troca só o acabamento (modo `flat`, `toy` ou `pixel`).
 
-### 49.4 Fica de fora (por agora)
+### 49.4 Arte escolhida e poses
 
-- Figurinha de WhatsApp de verdade e animação.
-- Ela nas telas do meio da partida.
-- Áudio.
+**Escolha do dono (09/12): o adesivo chapado (a arte original).** Ele pediu mais poses, "sem a luva" também. Ficaram 9, todas no mesmo desenho (`src/lib/images/sexta.ts`):
 
-### 49.5 Próximos passos
+| Pose (palavra do comando) | Expressão | Uso típico |
+| --- | --- | --- |
+| tchau | sorriso, olhos abertos | apresentação, boas-vindas |
+| joinha | piscadinha | "mandaram bem" |
+| atenção | falando, dedo para cima | aviso curto |
+| microfone | falando | anúncio (padrão das novidades e do *sexta:*) |
+| pensando | desconfiada, mão no queixo | pergunta ao grupo (texto que termina com "?") |
+| celular | olhando o celular | "tô de olho no grupo" |
+| braços | braços cruzados, confiante | bronca leve, ordem do chefe |
+| comemorando | rindo, braços para cima | campeão, parabéns, vitória |
+| luva | rindo, mão de espuma "1" (a original) | torcida, ranking |
 
-- ~~O dono escolhe um estilo.~~ Feito: Torcedora.
-- O dono escolhe o tipo de arte (adesivo, 3D ou pixel).
-- O dono diz em que momentos ela aparece. O inventário da 49.2 é ajustado conforme essa lista.
-- Depois vêm as poses: chamando, avisando, comemorando e explicando.
-- Ela entra nas imagens do inventário e o aviso no privado ganha imagem.
-- A voz dela entra nos textos dessas telas.
-- Por último: novidades com imagem, testes e publicação na VPS.
-- O quadro "planejado x entregue" entra aqui no fim da rodada.
+Sem pose no comando, ela escolhe: parabéns/campeão → comemorando; pergunta → pensando; oi/boa noite → tchau; o resto → microfone. *sexta poses* manda a folha com todas no privado do admin.
+
+**Como o bot sabe que foi marcado:** a Evolution informa o número da instância; o @lid do bot (usado nas marcações em grupo) sai da lista de membros do grupo, pelo número. Os dois ficam guardados por 6 horas.
+
+### 49.5 Fica de fora (por agora)
+
+- Ela nos avisos no privado, na abertura dos jogos, no resultado e na ajuda (decisão do dono: só os três lugares da 49.2).
+- Figurinha de WhatsApp de verdade, animação e áudio.
+- Responder quando alguém responde (cita) uma mensagem do bot: isso acontece o tempo todo nos jogos.
+
+### 49.6 Planejado x entregue
+
+| Planejado | Entregue |
+| --- | --- |
+| 3 propostas de personagem | Pop, Y2K e Torcedora; o dono escolheu a Torcedora |
+| 3 tipos de arte | adesivo, 3D de brinquedo e pixel art; o dono escolheu o adesivo |
+| Poses, "sem a luva" também | 9 poses e 7 expressões, desenhadas em SVG no código |
+| Novidades com ela | sim: ela apresenta as novidades (pose e fala por entrada; padrão microfone) |
+| Resposta quando marcam o bot | sim, com o @lid; uma por minuto por grupo e 👋 no intervalo; "@bot comando" vale o comando |
+| Comando do admin no grupo | *sexta: texto*, *sexta <pose>: texto*, *sexta fala texto*, *sexta poses* (no privado) |
+| Avisos, abertura, resultado e ajuda com ela | fora, por decisão do dono |
+| Ajuda adm, novidades, testes e build | seção nova na *ajuda adm*; entrada 09/12 nas novidades; `tests/sexta.test.ts` (7 testes) |

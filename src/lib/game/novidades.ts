@@ -1,4 +1,4 @@
-import type { Outgoing } from './types';
+import type { Outgoing, SextaPose } from './types';
 
 /**
  * Novidades com imagem (rodada 13). Toda atualização com mudança que o grupo
@@ -20,11 +20,29 @@ export interface News {
   /** Data mostrada na imagem (DD/MM). */
   date: string;
   items: NewsItem[];
+  /** Pose e fala da Sexta-Feira na imagem (plano 49). Sem: microfone e a fala padrão. */
+  pose?: SextaPose;
+  line?: string;
 }
+
+/** Fala padrão da Sexta-Feira nas novidades. */
+export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês vão gostar disto:';
 
 /** Da mais nova para a mais antiga. Linha com até 48 letras (cabe sem cortar na imagem). */
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
+  {
+    id: '2026-12-09b',
+    date: '09/12',
+    pose: 'tchau',
+    line: 'Prazer, eu sou a Sexta-Feira, a assistente do grupo. Me marca que eu apareço.',
+    items: [
+      { head: 'Conheça a Sexta-Feira', lines: ['A assistente do grupo agora tem rosto.', 'Ela apresenta as novidades do bot.'], games: ['impostor'] },
+      { head: 'Marque o bot', lines: ['Marque o número do bot no grupo e a', 'Sexta-Feira responde. Uma vez por minuto.'], games: ['impostor'] },
+      { head: 'Marcou e pediu?', lines: ['Marque o bot e escreva o comando:', '@bot ajuda funciona como ajuda.'], games: ['impostor'] },
+      { head: 'Avisos no privado', lines: ['O bot avisa no privado na hora marcada.', 'Para não receber: mande parar avisos.'] },
+    ],
+  },
   {
     id: '2026-12-09',
     date: '09/12',
@@ -243,12 +261,13 @@ export function newsOutgoing(news: News, onlyImpostor: boolean): Outgoing | null
   return {
     type: 'image',
     image: {
-      kind: 'textBoard',
-      game: onlyImpostor ? 'impostor' : 'escalacao',
-      pill: 'Novidades',
+      kind: 'sexta',
+      pose: news.pose ?? 'microfone',
+      text: news.line ?? NEWS_LINE,
       title: 'Novidades',
-      subtitle: `Atualização de ${news.date} · mande NOVIDADES para ver de novo`,
+      tag: `Atualização de ${news.date}`,
       rows: items.map((i) => ({ head: i.head, lines: i.lines })),
+      footer: 'Mande NOVIDADES para ver de novo',
     },
     caption: `🆕 *Novidades de ${news.date}*\n${items.map((i) => `• *${i.head}*: ${i.lines.join(' ')}`).join('\n')}`,
   };
