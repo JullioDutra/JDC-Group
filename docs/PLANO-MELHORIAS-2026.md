@@ -3385,3 +3385,51 @@ O grupo percebe (recebe no privado), então entra nas novidades com imagem, já 
 | Sair da lista | *parar avisos* / *voltar avisos* | Entregue (no privado do bot, vale para todos os grupos). |
 | Ajuda e novidades | *ajuda adm* e novidades | Entregue: seção no *ajuda adm* (com o alerta de spam) e entrada 09/12 nas novidades, já com o *parar avisos*. |
 | Testes | Fluxo e envio | `tests/avisos.test.ts` (8 testes): horários, três envios uma vez só, cancelar, trocar, atrasado, menos de 5 min, texto da eleição, parar/voltar, envio (bot, quem saiu, repetidos, falha, ritmo, retorno), fila por grupo e leitura dos membros da Evolution. |
+
+## 49. Mascote do bot: um personagem com rosto (sexta, 11/12)
+
+**Pedido do dono (09/12):** "vamos criar um visual mais humanoide para a sexta feira", com três imagens de proposta. O dono escolheu o **mascote do bot**. Recado dele: nada de robô genérico de bot; tem que ser algo novo, com proposta e autenticidade.
+
+### 49.1 Onde o mascote entra (inventário)
+
+| Imagem | Hoje | Com o mascote |
+| --- | --- | --- |
+| Avisos no privado (agora, 5 min, começou) | só texto | imagem com o mascote chamando |
+| Novidades | quadro de texto com a marca | o mascote apresenta as novidades |
+| Abertura dos jogos (modos, sala do jogo) | marca e título | o mascote chama a galera |
+| Resultado e ranking (placar final, ranking, temporada) | tabela | o mascote anuncia quem ganhou |
+| Ajuda | menu | o mascote explica |
+| Telas no meio da partida (pergunta, grade, foto, mapa) | sem mudança | sem mudança: o espaço é do jogo |
+
+### 49.2 Regras do personagem
+
+- **Original:** não copia personagem, marca, clube, narrador ou juiz de verdade. Nome, bordões e rosto são inventados.
+- **Feito no código:** desenho em SVG, sem banco de imagens nem IA de imagem. Sai pelo mesmo Satori + sharp e entra no cache das imagens fixas.
+- **Cores do jogo** (noite e verde-limão) como base. O estilo de arte pode trazer uma cor de apoio.
+- **Voz própria:** o texto das imagens com o mascote fala do jeito dele.
+- **4 poses:** chamando, avisando, comemorando e explicando. O desenho é o mesmo; mudam o braço, a boca e o objeto na mão.
+
+### 49.3 As três propostas
+
+| | Personagem | Raiz | Arte | Voz | Onde brilha |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Seu Brito, o locutor** | o rádio AM no estádio, a narração que pega fogo | pôster de serigrafia retrô: raios, retícula, laranja e limão | chamada de transmissão ("Atenção, galera do grupo!") | abertura de jogo, avisos |
+| 2 | **Mestre Damião, o juiz de várzea** | o futebol de várzea e a literatura de cordel | xilogravura: tinta preta no papel, traço irregular, sol e mandacaru; só o cartão em limão | fala em versos ("Às nove e meia em ponto / o apito vai soar...") | avisos de horário, regras, cartões |
+| 3 | **Tia Neide, a dona do bolão** | a tia que organiza o bolão da família e do trabalho, e o álbum de figurinhas | figurinha de álbum com moldura brilhante e número 10 | carinhosa e mandona ("Tá tudo anotado no caderninho") | resultado, ranking, novidades |
+
+Cada proposta foi desenhada numa tela de verdade do bot: o locutor abre o Impostor, o juiz avisa que faltam 5 minutos e a tia fecha o ranking da rodada.
+
+### 49.4 Fica de fora (por agora)
+
+- Figurinha de WhatsApp (sticker) e animação. A Tia Neide é a que mais combina com isso, para uma rodada futura.
+- Mascote nas telas do meio da partida.
+- Mais de um mascote ao mesmo tempo.
+- Áudio.
+
+### 49.5 Cronograma
+
+- **09/12 (qua):** plano e as 3 propostas (esta entrega).
+- **Dono escolhe** uma proposta (ou pede mistura/ajuste).
+- **10/12 (qui):** as 4 poses, aplicação nas imagens do inventário, aviso no privado com imagem, novidades e testes.
+- **11/12 (sex):** publicar na VPS.
+- O quadro "planejado x entregue" entra aqui no fim da rodada.
