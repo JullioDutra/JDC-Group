@@ -3386,50 +3386,69 @@ O grupo percebe (recebe no privado), então entra nas novidades com imagem, já 
 | Ajuda e novidades | *ajuda adm* e novidades | Entregue: seção no *ajuda adm* (com o alerta de spam) e entrada 09/12 nas novidades, já com o *parar avisos*. |
 | Testes | Fluxo e envio | `tests/avisos.test.ts` (8 testes): horários, três envios uma vez só, cancelar, trocar, atrasado, menos de 5 min, texto da eleição, parar/voltar, envio (bot, quem saiu, repetidos, falha, ritmo, retorno), fila por grupo e leitura dos membros da Evolution. |
 
-## 49. Mascote do bot: um personagem com rosto (sexta, 11/12)
+## 49. Sexta-Feira: a mascote do bot, com rosto e personalidade
 
-**Pedido do dono (09/12):** "vamos criar um visual mais humanoide para a sexta feira", com três imagens de proposta. O dono escolheu o **mascote do bot**. Recado dele: nada de robô genérico de bot; tem que ser algo novo, com proposta e autenticidade.
+**Pedido do dono (09/12):** "vamos criar um visual mais humanoide para a sexta feira". *Sexta-Feira* é o nome da mascote (não o dia da semana). O dono pediu, nesta ordem:
+- três imagens de proposta;
+- nada de robô genérico de bot: algo novo, com proposta e autenticidade;
+- a personalidade da assistente de IA do Homem de Ferro;
+- uns 20 anos de idade, com visual extravagante e divertido.
 
-### 49.1 Onde o mascote entra (inventário)
+### 49.1 Quem é a Sexta-Feira
 
-| Imagem | Hoje | Com o mascote |
+- **O que ela é:** a assistente de IA do grupo. Tem rosto e jeito de gente, e uns 20 anos.
+- **Personalidade** (inspirada no tipo de assistente de IA dos filmes de herói):
+  - leal ao admin, que ela chama de *chefe*;
+  - rápida e eficiente;
+  - humor seco e irônico;
+  - fala com números ("pelos meus cálculos...");
+  - provoca sem ofender e nunca é grosseira.
+- **Bordões (todos nossos):**
+  - "Pode deixar, chefe."
+  - "Protocolo <jogo> no ar."
+  - "Pelos meus cálculos..."
+  - "Os números, chefe:"
+- **O que não copia:** nome de personagem, armadura, logo, cores ou frases dos filmes. A inspiração é só o jeito dela.
+- **Sinais que se repetem nos três estilos:**
+  - olhos verde-limão (o sinal de que é IA);
+  - um "glitch" de pixels saindo do cabelo (ela é digital);
+  - contorno branco de figurinha recortada (cara de figurinha de WhatsApp);
+  - as cores do jogo (noite e verde-limão), com rosa e azul de apoio.
+
+### 49.2 Onde ela entra (inventário)
+
+| Imagem | Hoje | Com a Sexta-Feira |
 | --- | --- | --- |
-| Avisos no privado (agora, 5 min, começou) | só texto | imagem com o mascote chamando |
-| Novidades | quadro de texto com a marca | o mascote apresenta as novidades |
-| Abertura dos jogos (modos, sala do jogo) | marca e título | o mascote chama a galera |
-| Resultado e ranking (placar final, ranking, temporada) | tabela | o mascote anuncia quem ganhou |
-| Ajuda | menu | o mascote explica |
+| Avisos no privado (agora, 5 min, começou) | só texto | imagem dela avisando, com o texto na voz dela |
+| Novidades | quadro de texto com a marca | ela apresenta as novidades |
+| Abertura dos jogos (modos, sala do jogo) | marca e título | ela abre o "protocolo" do jogo |
+| Resultado e ranking (placar final, ranking, temporada) | tabela | ela lê os números e comenta |
+| Ajuda e ajuda adm | menu | ela explica; no adm, fala com o chefe |
 | Telas no meio da partida (pergunta, grade, foto, mapa) | sem mudança | sem mudança: o espaço é do jogo |
 
-### 49.2 Regras do personagem
+As mensagens de texto que acompanham essas imagens ganham a voz dela. As mensagens do meio da partida continuam como estão.
 
-- **Original:** não copia personagem, marca, clube, narrador ou juiz de verdade. Nome, bordões e rosto são inventados.
-- **Feito no código:** desenho em SVG, sem banco de imagens nem IA de imagem. Sai pelo mesmo Satori + sharp e entra no cache das imagens fixas.
-- **Cores do jogo** (noite e verde-limão) como base. O estilo de arte pode trazer uma cor de apoio.
-- **Voz própria:** o texto das imagens com o mascote fala do jeito dele.
-- **4 poses:** chamando, avisando, comemorando e explicando. O desenho é o mesmo; mudam o braço, a boca e o objeto na mão.
+### 49.3 As três propostas de visual
 
-### 49.3 As três propostas
+| | Estilo | Visual | Tela de exemplo |
+| --- | --- | --- | --- |
+| 1 | **Pop** | coques verde-limão, óculos de coração na cabeça, argolas douradas, sardas de pixel, piscadinha com língua de fora e sinal de paz | abertura do Impostor: "Protocolo Impostor no ar, chefe!" |
+| 2 | **Y2K** | cabelo metade limão e metade preto, piranhas de borboleta, brincos de raio, oclinhos rosa na ponta do nariz, sobrancelha arqueada e jaqueta furta-cor | aviso de 5 minutos no privado: "Pelos meus cálculos, 3 de vocês vão chegar atrasados." |
+| 3 | **Torcedora** | black power com estrelas e faixa limão, pintura no rosto, fone no pescoço, camisa do grupo e mão de espuma "1", rindo | resultado da rodada: "Os números, chefe:" |
 
-| | Personagem | Raiz | Arte | Voz | Onde brilha |
-| --- | --- | --- | --- | --- | --- |
-| 1 | **Seu Brito, o locutor** | o rádio AM no estádio, a narração que pega fogo | pôster de serigrafia retrô: raios, retícula, laranja e limão | chamada de transmissão ("Atenção, galera do grupo!") | abertura de jogo, avisos |
-| 2 | **Mestre Damião, o juiz de várzea** | o futebol de várzea e a literatura de cordel | xilogravura: tinta preta no papel, traço irregular, sol e mandacaru; só o cartão em limão | fala em versos ("Às nove e meia em ponto / o apito vai soar...") | avisos de horário, regras, cartões |
-| 3 | **Tia Neide, a dona do bolão** | a tia que organiza o bolão da família e do trabalho, e o álbum de figurinhas | figurinha de álbum com moldura brilhante e número 10 | carinhosa e mandona ("Tá tudo anotado no caderninho") | resultado, ranking, novidades |
-
-Cada proposta foi desenhada numa tela de verdade do bot: o locutor abre o Impostor, o juiz avisa que faltam 5 minutos e a tia fecha o ranking da rodada.
+Tudo é desenhado no código (SVG), sem banco de imagens nem IA de imagem, e sai pelo mesmo Satori + sharp das outras imagens. O script `scripts/mascote-propostas.ts` gera as três telas.
 
 ### 49.4 Fica de fora (por agora)
 
-- Figurinha de WhatsApp (sticker) e animação. A Tia Neide é a que mais combina com isso, para uma rodada futura.
-- Mascote nas telas do meio da partida.
-- Mais de um mascote ao mesmo tempo.
+- Figurinha de WhatsApp de verdade e animação.
+- Ela nas telas do meio da partida.
 - Áudio.
 
-### 49.5 Cronograma
+### 49.5 Próximos passos
 
-- **09/12 (qua):** plano e as 3 propostas (esta entrega).
-- **Dono escolhe** uma proposta (ou pede mistura/ajuste).
-- **10/12 (qui):** as 4 poses, aplicação nas imagens do inventário, aviso no privado com imagem, novidades e testes.
-- **11/12 (sex):** publicar na VPS.
+- O dono escolhe um estilo (ou pede mistura ou ajuste).
+- Depois vêm as poses: chamando, avisando, comemorando e explicando.
+- Ela entra nas imagens do inventário e o aviso no privado ganha imagem.
+- A voz dela entra nos textos dessas telas.
+- Por último: novidades com imagem, testes e publicação na VPS.
 - O quadro "planejado x entregue" entra aqui no fim da rodada.
