@@ -97,7 +97,7 @@ const MOUTHS = {
   leve: `<path d="M280 410 Q300 426 320 410" fill="none" ${S(INK, 5.5)}/>`,
 };
 
-type Expr = 'riso' | 'sorriso' | 'piscada' | 'desconfiada' | 'falando' | 'confiante' | 'baixo';
+type Expr = 'riso' | 'sorriso' | 'piscada' | 'desconfiada' | 'falando' | 'confiante' | 'baixo' | 'marrenta';
 
 function expression(e: Expr): string {
   switch (e) {
@@ -115,6 +115,12 @@ function expression(e: Expr): string {
       return brow(262, 306, 3) + brow(338, 302, 10) + eyeOpen(262, 342, -1, 0, 1, 0.45) + eyeOpen(338, 342, 1, 0, 1, 0.45) + MOUTHS.canto;
     case 'baixo':
       return brow(262, 304, 5) + brow(338, 304, 7) + eyeOpen(262, 342, -1, 3, 7, 0.38) + eyeOpen(338, 342, 1, 3, 7, 0.38) + MOUTHS.leve;
+    case 'marrenta':
+      // Uma sobrancelha lá em cima, olhar de canto por cima da pálpebra, meio sorriso e bola de chiclete.
+      return brow(262, 311, -5) + brow(338, 294, 20) + eyeOpen(262, 342, -1, -6, 2, 0.5) + eyeOpen(338, 342, 1, -6, 1, 0.32) +
+        `<path d="M270 416 Q290 424 312 414" fill="none" ${S(INK, 5.5)}/>
+        <circle cx="336" cy="414" r="25" fill="#FF7EB9" ${S(INK, 4)}/>
+        <ellipse cx="328" cy="405" rx="8" ry="5" fill="#FFFFFF" opacity="0.85" transform="rotate(-30 328 405)"/>`;
   }
 }
 
@@ -335,15 +341,60 @@ export const ART_H = 740;
 
 /** SVG da Sexta-Feira na pose pedida (adesivo, cortado reto embaixo). */
 export function sextaSvg(p: SextaPose): string {
+  return characterSvg(pose(p));
+}
+
+/** Óculos escuros apoiados na faixa da cabeça (acessório da foto de perfil). */
+const SHADES = `<g transform="rotate(-4 300 206)">
+  <path d="M226 206 Q300 188 374 206" fill="none" ${S(INK, 7)}/>
+  <rect x="228" y="190" width="64" height="40" rx="16" fill="${INK}" ${S(INK, 4)}/>
+  <rect x="308" y="190" width="64" height="40" rx="16" fill="${INK}" ${S(INK, 4)}/>
+  <path d="M240 200 l18 0 M320 200 l18 0" ${S(LIME, 5)}/>
+  <path d="M292 206 h16" ${S(INK, 7)}/></g>`;
+
+/**
+ * Foto de perfil (quadrada, pensada para o recorte redondo do WhatsApp):
+ * a Sexta marrenta, de braços cruzados, óculos na cabeça e chiclete.
+ */
+export function sextaPerfilSvg(size = 1080): string {
+  const art = pose('bracos');
+  const scale = (size / 1080) * 1.52;
+  const w = ART_W * scale;
+  const hgt = ART_H * scale;
+  const left = (size - w) / 2;
+  const top = size - hgt + 6 * scale;
+  const c = size / 2;
+  const u = size / 1080;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <defs>
+    <radialGradient id="pfglow" cx="0.5" cy="0.42" r="0.55"><stop offset="0" stop-color="${LIME}" stop-opacity="0.55"/><stop offset="0.6" stop-color="${LIME}" stop-opacity="0.12"/><stop offset="1" stop-color="${LIME}" stop-opacity="0"/></radialGradient>
+    <pattern id="pfdots" width="${26 * u}" height="${26 * u}" patternUnits="userSpaceOnUse"><circle cx="${13 * u}" cy="${13 * u}" r="${4 * u}" fill="${LIME}"/></pattern>
+    <radialGradient id="pffade" cx="1" cy="0" r="0.75"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <mask id="pfmask"><rect width="${size}" height="${size}" fill="url(#pffade)"/></mask>
+  </defs>
+  <rect width="${size}" height="${size}" fill="${NIGHT}"/>
+  <rect width="${size}" height="${size}" fill="url(#pfdots)" mask="url(#pfmask)"/>
+  <circle cx="${c}" cy="${c * 0.92}" r="${c}" fill="url(#pfglow)"/>
+  <circle cx="${c}" cy="${c}" r="${c - 22 * u}" fill="none" stroke="${LIME}" stroke-width="${12 * u}"/>
+  <circle cx="${c}" cy="${c}" r="${c - 44 * u}" fill="none" stroke="${LIME}" stroke-width="${3 * u}" stroke-dasharray="${2 * u} ${16 * u}" stroke-linecap="round"/>
+  ${pixels([[150, 250, 22, LIME], [118, 300, 14, CYAN], [178, 318, 12, PINK], [880, 760, 18, LIME], [920, 720, 12, CYAN]].map(([x, y, sz, col]) => [Number(x) * u, Number(y) * u, Number(sz) * u, String(col)] as [number, number, number, string]))}
+  ${star(890 * u, 300 * u, 26 * u, LIME, 3)}${star(196 * u, 760 * u, 18 * u, PAPER, 3)}
+  <svg x="${left}" y="${top}" width="${w}" height="${hgt}" viewBox="-20 -20 ${ART_W} ${ART_H}">${characterBody({ ...art, expr: 'marrenta', front: art.front + SHADES })}</svg>
+</svg>`;
+}
+
+function characterSvg(art: PoseArt): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${ART_W}" height="${ART_H}" viewBox="-20 -20 ${ART_W} ${ART_H}">${characterBody(art)}</svg>`;
+}
+
+function characterBody(art: PoseArt): string {
   clipN = 0;
-  const art = pose(p);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${ART_W}" height="${ART_H}" viewBox="-20 -20 ${ART_W} ${ART_H}">
+  return `
   <defs>${STICKER}<clipPath id="sxcut"><rect x="-200" y="-200" width="1000" height="920"/></clipPath></defs>
   <g filter="url(#sxstk)"><g clip-path="url(#sxcut)">
     ${hairBack()}${art.back ?? ''}${torso()}${head(art.expr)}${art.front}
   </g></g>
-  ${art.extra ?? ''}
-</svg>`;
+  ${art.extra ?? ''}`;
 }
 
 const artImg = (p: SextaPose, scale: number, left: number, top: number) =>
