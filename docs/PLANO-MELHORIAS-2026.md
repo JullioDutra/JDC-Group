@@ -3438,6 +3438,16 @@ As mensagens de texto que acompanham essas imagens ganham a voz dela. As mensage
 
 Tudo é desenhado no código (SVG), sem banco de imagens nem IA de imagem, e sai pelo mesmo Satori + sharp das outras imagens. O script `scripts/mascote-propostas.ts` gera as três telas.
 
+**Escolha do dono (09/12): a Torcedora (3).** Para escolher o tipo de arte, ela foi desenhada em mais dois acabamentos. A personagem, a pose e a expressão são as mesmas nos três:
+
+| Arte | Como é | Tela de exemplo |
+| --- | --- | --- |
+| Adesivo chapado (a original) | cor lisa, contorno preto e borda branca de figurinha recortada | resultado da rodada |
+| **3D de brinquedo** | cara de boneca de vinil, com volume em cada peça, brilho e sombra macia; sem contorno preto | novidades: "Novidades, chefe!" |
+| **Pixel art** | sprite de videogame de 16 bits; a tela inteira vira pixels de 6x6 com paleta fechada, e o texto usa pixels de 4x4 com sombra dura | abertura: "Protocolo Impostor · Aperte start, chefe" |
+
+As três saem do mesmo desenho: o script troca só o acabamento (modo `flat`, `toy` ou `pixel`).
+
 ### 49.4 Fica de fora (por agora)
 
 - Figurinha de WhatsApp de verdade e animação.
@@ -3446,7 +3456,9 @@ Tudo é desenhado no código (SVG), sem banco de imagens nem IA de imagem, e sai
 
 ### 49.5 Próximos passos
 
-- O dono escolhe um estilo (ou pede mistura ou ajuste).
+- ~~O dono escolhe um estilo.~~ Feito: Torcedora.
+- O dono escolhe o tipo de arte (adesivo, 3D ou pixel).
+- O dono diz em que momentos ela aparece. O inventário da 49.2 é ajustado conforme essa lista.
 - Depois vêm as poses: chamando, avisando, comemorando e explicando.
 - Ela entra nas imagens do inventário e o aviso no privado ganha imagem.
 - A voz dela entra nos textos dessas telas.
