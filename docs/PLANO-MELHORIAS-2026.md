@@ -3554,3 +3554,69 @@ Sem pose no comando, ela escolhe: parabéns/campeão → comemorando; pergunta �
 | Testes | jogos inteiros + Sexta | 7 em `tests/rodada50.test.ts` e 5 novos em `tests/sexta.test.ts`; 310 no total, todos passando; tipos e build sem erro |
 
 **Não testado:** a marcação com o WhatsApp de verdade (daqui não há acesso à Evolution). É o primeiro teste depois de publicar.
+
+## 51. Intruso do Clube, Mata-Mata, dois jogos sem futebol, mais conteúdo e reações da Sexta (10/12)
+
+**Pedido do dono (10/12):** um intruso com um time e 5 jogadores, em que 1 nunca jogou lá; um jogo de eliminação em que cada um recebe um time e o pior valor do tema (ex.: Casca-Grossa) sai; 2 jogos novos sem futebol, com dinâmica divertida; mais conteúdo em todos os jogos; e a Sexta reagindo a sequências ("3 vitórias seguidas", "chegou a X vitórias", "azarão: tantos jogos sem vencer").
+
+### 51.1 Inventário (o que já existe e não pode repetir)
+
+- **Intruso** (169 conjuntos): 5 nomes, 4 com algo em comum. Não tem rodada de "quem nunca jogou no clube"; os conjuntos de clube que existem são escritos à mão (ex.: brasileiros do Real Madrid).
+- **Guerra de Clubes**: cada um recebe um clube, tema por rodada, o MELHOR valor leva a rodada (melhor de 5). Não tem eliminação.
+- **Jogos de descrever e adivinhar:** Duplas (futebol, em pares, 1 palavra por dica) e Telefone sem Fio (trios, no privado). Nenhum tem "palavras proibidas" nem descrição livre contra o relógio.
+- **Jogos de pensar igual ao grupo:** nenhum. O Stop zera resposta igual (o contrário).
+- **Conteúdo** (`npm run inventario`, 10/12): Top 100 17 · Que Time 63 · Conexões 92 · Top 10 116 · Sobrevivente 146 · Quem é 157 · Intruso 169 · Emoji 268 · Fato ou Fake 270 · Chute Certo 275 · Linha do Tempo 343 · Quiz 358 · Anagrama 505 · Impostor 2.362 · Caô 116 · Stop 34 categorias.
+- **Ranking:** `group_stats` guarda só os totais (jogos, vitórias, empates, derrotas) por temporada. Não guarda sequência.
+
+### 51.2 Intruso do Clube (*abrir intruso do clube*)
+
+- 5 rodadas. O bot mostra um clube (ex.: Inter de Milão) e 5 jogadores (A a E): 4 jogaram lá e 1 nunca jogou.
+- Mesmo palpite do Intruso: 1 por pessoa, letra ou nome; acertou +100, o primeiro +50.
+- **Rodadas geradas da base de jogadores**, não escritas à mão: o bot sorteia craques conhecidos e monta o clube com 4 que passaram por lá. O intruso é um craque famoso (carreira bem documentada) que passou por um rival ou por outro clube da mesma liga, para a rodada não ficar óbvia.
+- Na revelação, o bot mostra por onde o intruso passou (a prova) e os 4 que jogaram no clube.
+- Sem repetir clube no grupo até acabar os clubes.
+
+### 51.3 Mata-Mata de Clubes (*abrir mata-mata*)
+
+- 3 a 8 pessoas. Cada um recebe um clube no começo (como na Guerra).
+- A cada rodada sai um tema da Guerra (Casca-Grossa, Artilheiros, Gigantes...). Cada um manda 1 jogador que passou pelo SEU clube.
+- **O PIOR valor da rodada é eliminado.** Empate no pior: saem todos os empatados, a não ser que isso tire todo mundo (aí ninguém sai). Errou 3 vezes ou não mandou: conta como pior.
+- Vence o último de pé. Imagem da Guerra com os eliminados riscados.
+
+### 51.4 Jogos sem futebol
+
+**Palavra Proibida** (*abrir palavra proibida*, 3 a 10 pessoas)
+- Cada rodada tem um *explicador* (gira entre todos). Ele recebe no privado uma palavra e 4 palavras proibidas, e explica no grupo; os outros chutam no grupo.
+- 75 s por vez: acertou, +1 para quem acertou e +1 para o explicador, e a próxima palavra chega no privado dele. *passa* pula a palavra.
+- Se o explicador escrever uma palavra proibida (ou a própria palavra), o bot apita 🚨 e a palavra é perdida.
+- Conteúdo: 200 cartas sem futebol (bichos, comida, objetos, profissões, lugares, ações, cultura pop).
+
+**Maria vai com as Outras** (*abrir maria vai com as outras*, 3 a 12 pessoas, 6 rodadas)
+- O bot pede algo aberto: "uma fruta vermelha", "um lugar para o primeiro encontro". Cada um responde no **privado** (45 s).
+- O objetivo é pensar igual à maioria: quem deu a resposta mais repetida ganha +1.
+- Quem ficar sozinho numa resposta (o único "do contra") recebe a 🐑 *ovelha negra*, que passa para o próximo que ficar sozinho. No fim, quem está com a ovelha não pode vencer.
+- Respostas parecidas contam juntas (acento, plural, erro de 1 letra).
+- Conteúdo: 150 perguntas sem futebol.
+
+### 51.5 Mais conteúdo (todos os jogos de lista fixa)
+
+Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +10, Sobrevivente +15, Quem é +15, Intruso +20, Emoji +30, Fato ou Fake +30, Chute Certo +25, Linha do Tempo +30, Quiz +40, Anagrama +40, Caô +40 (agora também sem futebol), Stop +8 categorias, Impostor +80. Top 100 e Que Time ficam de fora desta rodada (ver 51.7).
+
+### 51.6 Reações da Sexta
+
+- Depois de cada partida (em grupo ou 1x1), o bot confere a sequência de quem jogou e a Sexta posta **no máximo 1 imagem**:
+  - **Sequência:** 3, 5, 7, 10, 15 e 20 vitórias seguidas ("Parabéns, João: 3 vitórias seguidas!").
+  - **Jejum quebrado:** venceu depois de 10 ou mais jogos sem vencer.
+  - **Marco:** chegou a 10, 25, 50, 75, 100, 150, 200... vitórias no ranking da temporada.
+  - **Azarão:** 10, 20, 30, 50 jogos sem vencer (brincadeira leve, nunca ofensa).
+- Ordem quando acontece mais de uma: sequência, jejum quebrado, marco, azarão.
+- A sequência fica guardada por grupo, a partir desta versão. Empate quebra a sequência de vitórias, mas não conta como jejum quebrado.
+- O admin desliga e liga com *sexta reações off* / *sexta reações on*.
+
+### 51.7 Fontes e o que fica de fora
+
+- **Fontes:** a base de jogadores (Wikidata, Wikipédia e correções do admin) para o Intruso do Clube e o Mata-Mata; para o conteúdo, só fatos estáveis de antes de 2026 (Wikipédia, IBGE, sites oficiais). Nada de campeonato de 2026 em andamento.
+- **Fica de fora:**
+  - Top 100 e Que Time (cada lista nova pede 100 itens conferidos ou uma escalação conferida jogo a jogo; ficam para uma rodada só deles).
+  - Rosto dos craques no Intruso do Clube (direito de imagem).
+  - Reações da Sexta a derrotas seguidas (só "azarão" sem vencer, que é mais leve).
