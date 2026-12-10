@@ -7,10 +7,17 @@ import { getStore, hasDatabase } from '../store';
  * Formatos conferidos nos tipos do SDK oficial da v2 (evolution-api-sdk).
  */
 
+interface ContextInfo {
+  mentionedJid?: string[] | null;
+  participant?: string | null;
+  stanzaId?: string | null;
+  quotedMessage?: TextContent | null;
+}
+
 interface TextContent {
   conversation?: string;
   /** contextInfo: quem foi marcado (@) e de quem é a mensagem respondida. */
-  extendedTextMessage?: { text?: string; contextInfo?: { mentionedJid?: string[]; participant?: string; stanzaId?: string; quotedMessage?: TextContent } };
+  extendedTextMessage?: { text?: string; contextInfo?: ContextInfo };
   /** Grupos com mensagens temporárias embrulham o conteúdo aqui. */
   ephemeralMessage?: { message?: TextContent };
 }
@@ -33,6 +40,11 @@ interface UpsertPayload {
     };
     participant?: string;
     participantPn?: string;
+    /**
+     * Evolution v2: o texto vem em message.conversation e o contexto (marcações,
+     * mensagem respondida) vem aqui, fora da mensagem.
+     */
+    contextInfo?: ContextInfo | null;
     pushName?: string;
     message?: TextContent;
   };
@@ -56,11 +68,40 @@ function textOf(message: TextContent | undefined, depth = 0): string | undefined
 }
 
 /** Marcações (@) e o autor da mensagem respondida, se houver. */
-function contextOf(message: TextContent | undefined, depth = 0): { mentions: string[]; quoted?: string; quotedId?: string; quotedText?: string } {
+type Context = { mentions: string[]; quoted?: string; quotedId?: string; quotedText?: string };
+
+function fromContextInfo(ctx: ContextInfo): Context {
+  return {
+    mentions: (ctx.mentionedJid ?? []).filter((v): v is string => typeof v === 'string' && v.length > 0),
+    quoted: ctx.participant || undefined,
+    quotedId: ctx.stanzaId || undefined,
+    quotedText: ctx.quotedMessage ? textOf(ctx.quotedMessage) : undefined,
+  };
+}
+
+/** Contexto dentro da mensagem (formato antigo, extendedTextMessage). */
+function messageContext(message: TextContent | undefined, depth = 0): Context {
   if (!message || depth > 2) return { mentions: [] };
   const ctx = message.extendedTextMessage?.contextInfo;
-  if (ctx) return { mentions: (ctx.mentionedJid ?? []).filter(Boolean), quoted: ctx.participant || undefined, quotedId: ctx.stanzaId, quotedText: textOf(ctx.quotedMessage) };
-  return contextOf(message.ephemeralMessage?.message, depth + 1);
+  if (ctx) return fromContextInfo(ctx);
+  return messageContext(message.ephemeralMessage?.message, depth + 1);
+}
+
+/**
+ * Marcações (@) e o autor da mensagem respondida, se houver. A Evolution v2
+ * manda o contexto em data.contextInfo (e o texto em message.conversation);
+ * versões antigas, dentro de extendedTextMessage. Vale o que tiver dado.
+ * Exportado para teste.
+ */
+export function contextOf(data: { message?: TextContent; contextInfo?: ContextInfo | null } | undefined): Context {
+  const inner = messageContext(data?.message);
+  const outer = data?.contextInfo ? fromContextInfo(data.contextInfo) : { mentions: [] };
+  return {
+    mentions: [...new Set([...outer.mentions, ...inner.mentions])],
+    quoted: outer.quoted ?? inner.quoted,
+    quotedId: outer.quotedId ?? inner.quotedId,
+    quotedText: outer.quotedText ?? inner.quotedText,
+  };
 }
 
 /** Prefere o JID de telefone (@s.whatsapp.net) ao @lid, que muda entre versões. */
@@ -126,7 +167,7 @@ export const evolution: WhatsAppProvider = {
       senderName: payload.data?.pushName?.trim() || 'Jogador',
       text,
     };
-    const ctx = contextOf(payload.data?.message);
+    const ctx = contextOf(payload.data);
     if (ctx.mentions.length) message.mentions = ctx.mentions;
     if (ctx.quoted) message.quotedParticipant = ctx.quoted;
     if (ctx.quotedId) message.quotedMessageId = ctx.quotedId;
@@ -245,6 +286,12 @@ export function botIdsFrom(self: string, list: unknown[]): string[] {
 let botIdsCache: { at: number; ids: string[]; lid: boolean } | null = null;
 
 export async function evolutionBotIds(groupJid: string): Promise<string[]> {
+  // Fora de grupo (ex.: "sexta status" no privado) não há lista de membros: usa o que já se sabe, sem mexer na memória.
+  if (!groupJid.endsWith('@g.us')) {
+    if (botIdsCache) return botIdsCache.ids;
+    const self = await evolutionSelfJid().catch(() => null);
+    return self ? [self] : [];
+  }
   const age = botIdsCache ? Date.now() - botIdsCache.at : Infinity;
   if (botIdsCache && age < (botIdsCache.lid ? 6 * 3_600_000 : 600_000)) return botIdsCache.ids;
   const self = await evolutionSelfJid().catch(() => null);

@@ -32,7 +32,7 @@ import { LIGAS_COMMAND, ligasOutgoing } from './ligas';
 import { SNAPSHOT_2026 } from '../sim/snapshot-2026';
 import { siteUrl } from '../sim/data';
 import { ADMIN_HELP, adminHelpText } from './adminHelp';
-import { handleSextaAdmin, mentionsBot, sextaMentionReply, stripBotMention } from './sexta';
+import { allBotIds, handleSextaAdmin, hasMarks, mentionsBot, sextaMentionReply, stripBotMention } from './sexta';
 import {
   DuplasParty,
   TelefoneParty,
@@ -328,7 +328,8 @@ function applyPick(state: MatchState, side: Side, pick: { name: string; key: str
  */
 export async function handleMessage(msg: IncomingMessage, deps: EngineDeps): Promise<Outgoing[]> {
   // Marcaram o bot? A marcação sai do texto ("@bot ajuda" vale como "ajuda"); se nada responder, a Sexta-Feira responde.
-  const botIds = !msg.private && msg.mentions?.length && deps.botIds ? await deps.botIds().catch(() => [] as string[]) : [];
+  // Ids do bot: os da Evolution e os que o admin ensinou com "sexta aprender @bot".
+  const botIds = !msg.private && hasMarks(msg) ? await allBotIds(deps.store, deps.botIds).catch(() => [] as string[]) : [];
   const called = mentionsBot(msg, botIds);
   const input = called ? { ...msg, text: stripBotMention(msg.text, botIds) } : msg;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -460,6 +461,13 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
     // Quem não é admin segue o caminho normal (ex.: resposta do Impostor da Pergunta que começa com "mandar").
     if (admin) return adminSay(msg.text.trim(), deps);
+  }
+  // Sexta-Feira no privado do admin: "sexta poses", "sexta status" e "sexta 2: texto" (posta no grupo 2).
+  if (/^\s*sexta/i.test(msg.text)) {
+    const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
+    const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
+    const sexta = await handleSextaAdmin({ ...msg, private: true }, admin, { store: deps.store, botIds: deps.botIds, listGroups: deps.listGroups });
+    if (sexta !== null) return sexta;
   }
   // Eleições ADM: a resposta da cédula (só de quem pediu *votar* no grupo).
   const voto = await handleEleicaoPrivate(msg, deps.store);
@@ -605,7 +613,7 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   const aviso = await handleAviso(msg, store, Boolean(deps.canManageGroup && manager), now);
   if (aviso !== null) return aviso;
   // Sexta-Feira (plano 49): "sexta: texto", "sexta joinha: texto" e "sexta poses", só o admin.
-  const sexta = handleSextaAdmin(msg, Boolean(deps.canManageGroup && manager));
+  const sexta = await handleSextaAdmin(msg, Boolean(deps.canManageGroup && manager), { store, botIds: deps.botIds, listGroups: deps.listGroups });
   if (sexta !== null) return sexta;
   // Melhores do Ano na web: anúncio, lembrete, encerramento e revelação (admin); link para todos.
   const votacao = await handleVotacao(msg, store, Boolean(deps.canManageGroup && manager), now);
