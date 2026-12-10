@@ -74,6 +74,10 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   corrida: { name: 'Corrida de Craques', maxPlayers: 6, minPlayers: 2, joinUntil: 0, seconds: 40, rounds: 10 },
   // Caô (plano 50): 75 s para a mentira (privado), 45 s para o voto (privado), 5 rodadas.
   cao: { name: 'Caô', maxPlayers: 8, minPlayers: 3, joinUntil: 0, seconds: 75, rounds: 5 },
+  // Palavra Proibida (plano 51): 75 s por explicador, uma rodada por pessoa (até 10).
+  proibida: { name: 'Palavra Proibida', maxPlayers: 10, minPlayers: 3, joinUntil: 0, seconds: 75, rounds: 10 },
+  // Maria vai com as Outras (plano 51): 45 s para responder no privado, 6 rodadas.
+  maria: { name: 'Maria vai com as Outras', maxPlayers: 12, minPlayers: 3, joinUntil: 0, seconds: 45, rounds: 6 },
 };
 
 /** Jogos 1 x 1: quem aceitar entra e a partida começa sozinha. */

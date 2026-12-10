@@ -3,6 +3,7 @@ import { CHUTE_GERAIS } from './chute-gerais';
 import { CHUTE_R11 } from './rodada11';
 import { CHUTE_R23 } from './rodada23';
 import { CHUTE_R24 } from './rodada24';
+import { CHUTE_R26 } from './rodada26';
 
 /** Chute Certo: perguntas com resposta numérica exata e estável. */
 export interface ChuteQuestion {
@@ -138,6 +139,7 @@ export const CHUTE_QUESTIONS: ChuteQuestion[] = [
   ...CHUTE_R11,
   ...CHUTE_R23,
   ...CHUTE_R24,
+  ...CHUTE_R26,
 ];
 
 export function getChute(id: string): ChuteQuestion | undefined {

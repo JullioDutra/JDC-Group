@@ -8,6 +8,7 @@ import { INTRUSO_R11 } from './rodada11';
 import { INTRUSO_R14 } from './rodada14';
 import { INTRUSO_R16 } from './rodada16';
 import { INTRUSO_R24 } from './rodada24';
+import { INTRUSO_R26 } from './rodada26';
 
 export interface IntrusoSet {
   id: string;
@@ -18,6 +19,8 @@ export interface IntrusoSet {
   intruder: string;
   /** Justificativa mostrada no fim: o que os 4 têm em comum. */
   reason: string;
+  /** Intruso do Clube (rodada 26): o clube da rodada; 4 jogaram lá e o intruso nunca jogou. */
+  club?: string;
 }
 
 export const INTRUSO_SETS: IntrusoSet[] = [
@@ -477,6 +480,7 @@ export const INTRUSO_SETS: IntrusoSet[] = [
   ...INTRUSO_R14,
   ...INTRUSO_R16,
   ...INTRUSO_R24,
+  ...INTRUSO_R26,
 ];
 
 export function getIntrusoSet(id: string): IntrusoSet | undefined {

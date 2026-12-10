@@ -54,6 +54,8 @@ export function adminHelpText(site: string): string {
     '• *sexta status* — mostra se ela reconhece quando marcam o bot',
     '• *sexta aprender @bot* — se ela não responder à marcação, marque o bot junto com esse comando',
     '   Quando alguém marca o número do bot no grupo, ela responde (uma vez por minuto; você é o "chefe"). "@bot ajuda" vale como *ajuda*.',
+    '• *sexta reações off* / *sexta reações on* (no grupo) — desliga ou liga as reações dela depois das partidas:',
+    '   3, 5, 7, 10... vitórias seguidas, jejum quebrado (10+ jogos), marco de vitórias (10, 25, 50...) e azarão (10, 20, 30... sem vencer). Uma imagem por partida, no máximo.',
     '',
     '*Eleições ADM* (só você sabe deste modo: não aparece no *ajuda* do grupo)',
     '• *ativar eleições adm* — abre as candidaturas, com a imagem das 3 chapas e as funções',

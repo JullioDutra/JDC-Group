@@ -1,3 +1,5 @@
+import { CAO_R26 } from './rodada26';
+
 /**
  * Caô (plano 50): fatos clássicos do futebol com uma lacuna (____). Todos de
  * antes de 2026, conferidos na Wikipédia (pt/en), na FIFA e nos sites dos clubes.
@@ -142,5 +144,8 @@ export const CAO_FACTS: CaoFact[] = [
   { id: 'cruzeiro-palestra', q: 'Até 1942, o Cruzeiro se chamava ____.', a: 'Palestra Itália', aliases: ['Palestra Italia', 'Palestra'], house: ['Mineiro Futebol Clube', 'Ypiranga'] },
   { id: 'botafogo-estrela', q: 'O símbolo do Botafogo é a Estrela ____.', a: 'Solitária', aliases: ['Solitaria'], house: ['Guia', 'Dalva'] },
 ];
+
+// Rodada 26: mais 40, agora também fora do futebol.
+CAO_FACTS.push(...CAO_R26);
 
 export const getCaoFact = (id: string | undefined) => CAO_FACTS.find((f) => f.id === id);

@@ -190,7 +190,9 @@ export type PartyGame =
   | 'telefone'
   | 'campeonato'
   | 'corrida'
-  | 'cao';
+  | 'cao'
+  | 'proibida'
+  | 'maria';
 
 export interface PartyPlayer {
   jid: string;
@@ -301,6 +303,12 @@ export interface IntrusoParty extends PartyBase {
   marks: Array<{ index: number; jid: string; name: string }>;
   /** Quem marcou por último: não pode marcar duas vezes seguidas. */
   lastJid: string | null;
+  /** Intruso do Clube (rodada 26): rodadas geradas da base (clube + 4 que jogaram lá + 1 que nunca jogou). */
+  clube?: boolean;
+  /** Intruso do Clube: só clubes desta liga (null = gigantes e médios de todas). */
+  league?: 'br' | 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'arg' | null;
+  /** Intruso do Clube: as rodadas sorteadas no começo (não estão na lista fixa). */
+  sets?: Array<{ id: string; members: string[]; intruder: string; reason: string; club?: string }>;
 }
 
 /** Escolha do Melhor Time: jogador, clube da rodada e "força" (pico de valor, para o desempate sem IA). */
@@ -679,9 +687,13 @@ export interface GuerraParty extends PartyBase {
   picks: Record<string, Array<{ name: string; key: string; value: number | null } | null>>;
   /** Tentativas erradas ("rodada:jid"). */
   tries: Record<string, number>;
-  /** Quem levou cada rodada (jids; empate: todos os empatados). */
+  /** Quem levou cada rodada (jids; empate: todos os empatados). No Mata-Mata: quem passou de rodada. */
   winners: string[][];
   closed: boolean;
+  /** Mata-Mata (rodada 26): o pior valor de cada rodada é eliminado; vence o último de pé. */
+  mata?: boolean;
+  /** Mata-Mata: quem saiu em cada rodada (jids). */
+  fora?: string[][];
 }
 
 /** Jogo da Maleta: maleta com jogador (lenda, bom ou fria) para montar o time. */
@@ -858,6 +870,47 @@ export interface CaoParty extends PartyBase {
   closed: boolean;
 }
 
+/**
+ * Palavra Proibida (rodada 26): em cada rodada um explicador recebe palavras
+ * no privado e explica no grupo sem usar as proibidas; os outros chutam.
+ */
+export interface ProibidaParty extends PartyBase {
+  game: 'proibida';
+  round: number;
+  totalRounds: number;
+  /** Quem explica em cada rodada (jid). */
+  turns: string[];
+  /** Ordem das cartas da partida (ids); a próxima é deck[used]. */
+  deck: string[];
+  used: number;
+  /** Carta da vez (id) ou null entre rodadas. */
+  card: string | null;
+  /** O que aconteceu com cada carta da rodada atual. */
+  log: Array<{ card: string; result: 'hit' | 'pass' | 'banned' | 'time'; by?: string; word?: string }>;
+  /** Pulos usados na rodada. */
+  passes: number;
+  closed: boolean;
+}
+
+/**
+ * Maria vai com as Outras (rodada 26): uma pergunta aberta, resposta no
+ * privado; quem acompanha a maioria pontua.
+ */
+export interface MariaParty extends PartyBase {
+  game: 'maria';
+  round: number;
+  totalRounds: number;
+  /** Ids das perguntas (MARIA_PROMPTS), uma por rodada. */
+  prompts: string[];
+  /** Resposta de cada jogador na rodada atual (null: ainda não mandou). */
+  answers: Record<string, string | null>;
+  /** Respostas agrupadas da última rodada fechada (a maior primeiro). */
+  groups: Array<{ text: string; jids: string[] }>;
+  /** Quem está com a ovelha negra (o único "do contra" mais recente). */
+  sheep: string | null;
+  closed: boolean;
+}
+
 /** Telefone sem Fio: o que passou de mão em mão num trio, na rodada atual. */
 export interface TelefoneChain {
   /** Até 3 palavras do emissor (null: não mandou). */
@@ -952,7 +1005,9 @@ export type PartyState =
   | TelefoneParty
   | CampeonatoParty
   | CorridaParty
-  | CaoParty;
+  | CaoParty
+  | ProibidaParty
+  | MariaParty;
 
 export type SessionState = MatchState | PartyState;
 

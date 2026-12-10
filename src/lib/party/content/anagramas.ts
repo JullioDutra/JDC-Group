@@ -1,4 +1,5 @@
 import type { ContentCategory } from '../../game/types';
+import { ANAGRAM_R26 } from './rodada26';
 
 /**
  * Anagrama: palavras para embaralhar, por tema. O tema aparece junto das
@@ -138,7 +139,14 @@ export const ANAGRAM_THEMES: AnagramTheme[] = [
 /** Temas do Anagrama que o Impostor não herda (ele já tem os seus, com outros nomes). */
 export const ANAGRAM_ONLY = ['figura histórica', 'personagem de anime'];
 
-export const ANAGRAMS: AnagramWord[] = ANAGRAM_THEMES.flatMap((t) => words(t.category, t.theme, t.list));
+// Rodada 26: nomes a mais em vários temas (o Impostor herda junto).
+for (const t of ANAGRAM_THEMES) if (ANAGRAM_R26[t.theme]) t.list = `${t.list}, ${ANAGRAM_R26[t.theme]}`;
+
+/** Todas as palavras, sem repetir (o mesmo nome em duas rodadas de conteúdo vale uma vez). */
+export const ANAGRAMS: AnagramWord[] = (() => {
+  const seen = new Set<string>();
+  return ANAGRAM_THEMES.flatMap((t) => words(t.category, t.theme, t.list)).filter((w) => !seen.has(w.id) && seen.add(w.id));
+})();
 
 /** Tema pedido no comando ("capitais", "clubes de fora"), ou undefined. */
 export function findAnagramTheme(raw: string): AnagramTheme | undefined {

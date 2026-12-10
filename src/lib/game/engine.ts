@@ -25,6 +25,7 @@ import { schedule as scheduleTimer } from '../party/common';
 import { duplasCard } from '../party/duplas';
 import { telefonePrivate } from '../party/telefone';
 import { caoPrivate } from '../party/cao';
+import { mariaPrivate } from '../party/maria';
 import { ACTIVATE_IMPOSTOR, IMPOSTOR_GROUP_HELP, isImpostorOnly, setImpostorOnly } from './groupMode';
 import type { SimData } from '../sim/brasileirao';
 import { SIM_COMMAND, simulatorText } from '../sim/text';
@@ -34,10 +35,12 @@ import { SNAPSHOT_2026 } from '../sim/snapshot-2026';
 import { siteUrl } from '../sim/data';
 import { ADMIN_HELP, adminHelpText } from './adminHelp';
 import { allBotIds, handleSextaAdmin, hasMarks, mentionsBot, sextaMentionReply, stripBotMention } from './sexta';
+import { duelRows, sextaAfterResults } from './sexta-reacoes';
 import {
   DuplasParty,
   TelefoneParty,
   CaoParty,
+  MariaParty,
   ImpostorParty,
   IncomingMessage,
   Match,
@@ -230,9 +233,15 @@ async function handleDuelTick(match: Match, token: string | null, deps: EngineDe
   state.updatedAt = now.getTime();
   if (!(await deps.store.saveMatch(match))) throw new ConflictError();
   if (isFinished(state) && state.winner !== null) {
-    await deps.store.recordResult(match.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner);
+    out.push(...(await recordDuel(deps.store, match.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner, deps.rng ?? Math.random)));
   }
   return out;
+}
+
+/** Grava o 1x1 no ranking e devolve a reação da Sexta, se houver (plano 51.6). */
+async function recordDuel(store: Store, groupJid: string, players: [MatchPlayer, MatchPlayer], winner: Side | 'draw', rng: () => number): Promise<Outgoing[]> {
+  await store.recordResult(groupJid, players, winner);
+  return sextaAfterResults(store, groupJid, duelRows(players, winner), rng);
 }
 
 function twistLabel(state: MatchState): string {
@@ -416,8 +425,8 @@ export async function handleTick(
         },
         force,
       );
-      await recordPartyIfFinished(session, deps.store);
-      return out;
+      const rows = await recordPartyIfFinished(session, deps.store);
+      return rows.length ? [...out, ...(await sextaAfterResults(deps.store, groupJid, rows, deps.rng ?? Math.random))] : out;
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
     }
@@ -493,6 +502,9 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
   // Caô (plano 50): a mentira e o voto vão no privado.
   const cao = await caoPrivateMessage(msg.text, ids, deps);
   if (cao) return cao;
+  // Maria vai com as Outras (plano 51): a resposta vai no privado.
+  const maria = await caoPrivateMessage(msg.text, ids, deps, 'maria');
+  if (maria) return maria;
   // Impostor da Pergunta e Interrogatório: o que não é pedido de carta vira a resposta (rodadas 21 e 23).
   for (let attempt = 0; attempt < 3; attempt++) {
     const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
@@ -526,23 +538,26 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
   return [text('Não consegui anotar agora. Manda a resposta de novo.')];
 }
 
-/** Caô no privado: anota a mentira ou o voto; null = a pessoa não está numa partida. */
-async function caoPrivateMessage(raw: string, ids: string[], deps: EngineDeps): Promise<Outgoing[] | null> {
+/**
+ * Caô e Maria vai com as Outras no privado: anota a mentira, o voto ou a
+ * resposta; null = a pessoa não está numa partida desse jogo.
+ */
+async function caoPrivateMessage(raw: string, ids: string[], deps: EngineDeps, game: 'cao' | 'maria' = 'cao'): Promise<Outgoing[] | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const matches = await deps.store.openMatchesByGame('cao').catch(() => []);
+    const matches = await deps.store.openMatchesByGame(game).catch(() => []);
     let conflict = false;
     for (const m of matches) {
-      const st = m.state as CaoParty;
+      const st = m.state as CaoParty | MariaParty;
       if (st.status !== 'PLAYING') continue;
       const jid = st.players.find((p) => sameMember(ids, p.jid))?.jid;
       if (!jid) continue;
-      const result = caoPrivate(st, jid, raw);
+      const result = st.game === 'maria' ? mariaPrivate(st, jid, raw) : caoPrivate(st as CaoParty, jid, raw);
       if (!result.changed) return [text(result.reply)];
       const nowMs = (deps.now ?? (() => new Date()))().getTime();
       const out: Outgoing[] = [text(result.reply)];
       // Todos mandaram: o prazo vence agora e o grupo avança.
       if (result.all) {
-        const timer = scheduleTimer(st, 0, nowMs, 'cao') as Extract<Outgoing, { type: 'schedule' }>;
+        const timer = scheduleTimer(st, 0, nowMs, game) as Extract<Outgoing, { type: 'schedule' }>;
         out.push({ ...timer, groupJid: m.groupJid });
       }
       st.updatedAt = nowMs;
@@ -840,8 +855,8 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
         return [text('Já existe uma sala em andamento neste grupo. Esperem terminar ou o anfitrião manda *encerrar*.')];
       }
       const out = await handlePartyMessage(msg, session, partyDeps);
-      await recordPartyIfFinished(session, store);
-      return out;
+      const rows = await recordPartyIfFinished(session, store);
+      return rows.length ? [...out, ...(await sextaAfterResults(store, msg.groupJid, rows, rng))] : out;
     }
   }
   const partyStart = parsePartyStart(norm);
@@ -906,7 +921,7 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
       // Desistir com a bola rolando conta como derrota (W.O.).
       state.winner = (1 - side) as Side;
       const saved = await save([text(`*${sender.name}* desistiu. Vitória de *${state.players[state.winner]!.name}* por W.O.`)]);
-      if (saved.length) await store.recordResult(msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner);
+      if (saved.length) saved.push(...(await recordDuel(store, msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner, rng)));
       return saved;
     }
     return save([text('Partida cancelada.')]);
@@ -979,7 +994,7 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   if (state.deadline && nowMs >= state.deadline + 2000) {
     const out = await save(duelTimeout(state, mode, nowMs));
     if (isFinished(state) && state.winner !== null) {
-      await store.recordResult(msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner);
+      out.push(...(await recordDuel(store, msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner, rng)));
     }
     return out;
   }
@@ -998,7 +1013,7 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
     }
     const out = await save(duelTimeout(state, mode, nowMs));
     if (isFinished(state) && state.winner !== null) {
-      await store.recordResult(msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner);
+      out.push(...(await recordDuel(store, msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner, rng)));
     }
     return out;
   }
@@ -1083,7 +1098,7 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   async function advance(lead: string, step: Step): Promise<Outgoing[]> {
     const saved = await save(duelAdvance(state, mode!, lead, step, nowMs));
     if (step === 'match-done' && saved.length && state.winner !== null) {
-      await store.recordResult(msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner);
+      saved.push(...(await recordDuel(store, msg.groupJid, state.players as [MatchPlayer, MatchPlayer], state.winner, rng)));
     }
     return saved;
   }

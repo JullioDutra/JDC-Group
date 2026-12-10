@@ -1,4 +1,5 @@
 import type { ContentCategory } from '../../game/types';
+import { IMPOSTOR_R26 } from './rodada26';
 import { normalize } from '../../game/text';
 import { ANAGRAM_ONLY, ANAGRAM_THEMES } from './anagramas';
 import { ANAGRAM_LABELS, EXTRA_NAMES, NEW_THEMES, type ImpostorThemeDef } from './impostor-temas';
@@ -115,7 +116,7 @@ const OWN_THEMES: ImpostorThemeDef[] = [
 
 const ORDER = ['futebol', 'geral', 'anime', 'historia'];
 const withExtra = (t: ImpostorThemeDef): ImpostorThemeDef => {
-  const extra = [EXTRA[t.theme], EXTRA_NAMES[t.theme]].filter(Boolean).join(', ');
+  const extra = [EXTRA[t.theme], EXTRA_NAMES[t.theme], IMPOSTOR_R26[t.theme]].filter(Boolean).join(', ');
   return extra ? { ...t, list: `${t.list}, ${extra}` } : t;
 };
 

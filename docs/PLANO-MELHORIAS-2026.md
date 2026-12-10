@@ -3620,3 +3620,35 @@ Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +
   - Top 100 e Que Time (cada lista nova pede 100 itens conferidos ou uma escalação conferida jogo a jogo; ficam para uma rodada só deles).
   - Rosto dos craques no Intruso do Clube (direito de imagem).
   - Reações da Sexta a derrotas seguidas (só "azarão" sem vencer, que é mais leve).
+
+### 51.8 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Intruso do Clube | 5 rodadas, clube + 5 craques, 1 nunca jogou lá; +100 e +50 para o primeiro | Feito. *abrir intruso do clube*. Rodadas geradas da base (fama 40+ para quem jogou, 70+ para o intruso, que passou por um rival ou pela mesma liga). A revelação mostra os clubes do intruso. |
+| Mata-Mata | 3 a 8 pessoas, cada um com um clube, o pior valor sai | Feito. *abrir mata-mata* (e com liga: *abrir mata-mata brasileirão*...). Até 12 rodadas; empate no pior tira todos, a não ser que tire todo mundo. Os eliminados aparecem riscados na imagem. |
+| Palavra Proibida | 3 a 10 pessoas, 200 cartas, 75 s por vez | Feito, com **230 cartas** sem futebol. Até 10 vezes, 3 pulos (*passa*) por vez; 🚨 quando o explicador diz uma palavra proibida. |
+| Maria vai com as Outras | 3 a 12 pessoas, 6 rodadas, 150 perguntas | Feito, com **150 perguntas**. Resposta no privado (45 s), ovelha negra 🐑, respostas parecidas contam juntas. |
+| Conexões | +12 | 92 → 104 (+12) |
+| Top 10 | +10 | 116 → 126 (+10) |
+| Sobrevivente | +15 | 146 → 161 (+15) |
+| Quem é | +15 | 157 → 175 (+18) |
+| Intruso | +20 | 169 → 193 (+24) |
+| Emoji | +30 | 268 → 300 (+32) |
+| Fato ou Fake | +30 | 270 → 307 (+37) |
+| Chute Certo | +25 | 275 → 302 (+27) |
+| Linha do Tempo | +30 | 343 → 376 (+33) |
+| Quiz | +40 | 358 → 400 (+42) |
+| Anagrama | +40 | 505 → 561 (+56) |
+| Caô | +40, também sem futebol | 116 → 157 (+41), metade sem futebol |
+| Stop | +8 categorias | 34 → 42 (+8). A categoria "Herói ou vilão" ganhou 24 nomes para ter 6+ por letra. |
+| Impostor | +80 | 2.362 → 2.558 (+196), em 15 temas novos (apps, festas, brincadeiras, roupas, lances, estádios...) |
+| Reações da Sexta | sequência, jejum, marco, azarão; 1 imagem no máximo | Feito, em duelos e salas. Sequência 3/5/7/10/15/20 (depois de 10 em 10), jejum de 10+, marcos 10/25/50/75/100/150/200 (depois de 100 em 100), azarão 10/20/30/50/75/100 (depois de 50 em 50). *sexta reações off/on* por grupo; a contagem continua desligada. |
+| Top 100 e Que Time | fora | Fora, como planejado. |
+
+**Também entrou:**
+- A imagem do *ajuda* ganhou um nível mais compacto, porque com 37 jogos a parte "Durante o jogo" encostava no rodapé.
+- Novidades `2026-12-10b`, com a Sexta comemorando.
+- Conteúdo revisado contra repetição: as perguntas novas que repetiam uma existente (mesmo fato com outras palavras) foram trocadas.
+
+**Não testado:** com o WhatsApp de verdade (daqui não há acesso à Evolution).

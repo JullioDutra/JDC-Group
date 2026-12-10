@@ -8,6 +8,7 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir que time é esse', 'time e ano pela escalação'],
   ['abrir quem é', 'o craque pelas dicas'],
   ['abrir intruso', 'quem não pertence'],
+  ['abrir intruso do clube', 'quem nunca jogou no clube?'],
   ['abrir emoji', 'adivinhe pelo emoji'],
   ['abrir relâmpago', 'perguntas rápidas'],
   ['abrir alfabeto', 'letra + clube ou seleção'],
@@ -35,6 +36,9 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir brasileirão', 'seu clube num campeonato de pontos corridos'],
   ['abrir corrida', 'cada um com um craque: acelera ou segura?'],
   ['abrir caô', 'invente a mentira; ache a verdade (privado)'],
+  ['abrir mata-mata', 'seu clube; o pior valor é eliminado'],
+  ['abrir palavra proibida', 'explique sem as palavras proibidas'],
+  ['abrir maria', 'pense como a maioria; sozinho = ovelha'],
   ['top 100', 'a lista do dia (1 vez por dia)'],
 ];
 

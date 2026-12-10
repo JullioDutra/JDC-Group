@@ -1,4 +1,5 @@
 import { IMPOSTOR_SECRETS } from './impostor';
+import { STOP_AVES, STOP_DOCES, STOP_EXTRA_ARGENTINOS, STOP_EXTRA_GRINGOS, STOP_PLANTAS, STOP_EXTRA_HEROIS } from './rodada26';
 
 /**
  * Stop (Adedonha): categorias e listas de palavras aceitas na hora.
@@ -274,6 +275,18 @@ STOP_CATEGORIES.push(
     id: 'giria', label: 'Gíria ou lance do futebol', kind: 'list', futebol: true, onlyFutebol: true,
     words: [...fromImpostor('gíria do futebol', 'lance do futebol'), ...GIRIAS_EXTRA],
   },
+);
+
+// Rodada 26: mais oito (seis gerais e duas só do "abrir stop futebol").
+STOP_CATEGORIES.push(
+  { id: 'doce', label: 'Doce ou sobremesa', kind: 'list', words: STOP_DOCES },
+  { id: 'planta', label: 'Flor ou planta', kind: 'list', words: STOP_PLANTAS },
+  { id: 'ave', label: 'Ave', kind: 'list', words: STOP_AVES },
+  { id: 'desenho', label: 'Personagem de desenho', kind: 'list', words: fromImpostor('personagem de desenho') },
+  { id: 'heroi', label: 'Herói ou vilão', kind: 'list', words: [...fromImpostor('herói ou vilão'), ...STOP_EXTRA_HEROIS] },
+  { id: 'novela', label: 'Novela', kind: 'list', words: fromImpostor('novela') },
+  { id: 'argentino', label: 'Jogador argentino', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('craque argentino'), ...STOP_EXTRA_ARGENTINOS] },
+  { id: 'gringo', label: 'Gringo que jogou no Brasil', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('gringo do Brasileirão'), ...STOP_EXTRA_GRINGOS] },
 );
 
 /** Categorias de cada Stop: só futebol, só as outras ou a mistura de sempre. */

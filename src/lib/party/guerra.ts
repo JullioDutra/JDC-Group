@@ -42,30 +42,55 @@ export const GUERRA_RULES = [
   'Variantes: *abrir guerra de seleções* (uma seleção para cada um) e *abrir guerra de clubes clássicos* (os clubes saem em pares de rivais).',
 ];
 
+/** Mata-Mata: rodadas no máximo (com 8 pessoas, 7 eliminações e folga para empates). */
+export const MATA_MAX_ROUNDS = 12;
+export const MATA_MIN_PLAYERS = 3;
+
 export function newGuerra(
   league: LeagueId | null = null,
   scope: 'club' | 'nation' = 'club',
   classico = false,
-): Pick<GuerraParty, 'game' | 'league' | 'clubs' | 'themes' | 'round' | 'totalRounds' | 'picks' | 'tries' | 'winners' | 'closed' | 'scope' | 'classico'> {
+  mata = false,
+): Pick<GuerraParty, 'game' | 'league' | 'clubs' | 'themes' | 'round' | 'totalRounds' | 'picks' | 'tries' | 'winners' | 'closed' | 'scope' | 'classico' | 'mata' | 'fora'> {
   return {
-    game: 'guerra', league: scope === 'nation' ? null : league, clubs: {}, themes: [], round: -1, totalRounds: PARTY_CONFIG.guerra.rounds!,
-    picks: {}, tries: {}, winners: [], closed: false, scope, classico: scope === 'club' && classico,
+    game: 'guerra', league: scope === 'nation' ? null : league, clubs: {}, themes: [], round: -1, totalRounds: mata ? MATA_MAX_ROUNDS : PARTY_CONFIG.guerra.rounds!,
+    picks: {}, tries: {}, winners: [], closed: false, scope, classico: scope === 'club' && classico && !mata,
+    ...(mata ? { mata: true, fora: [] } : {}),
   };
 }
 
 export const isNationWar = (state: Pick<GuerraParty, 'scope'>) => state.scope === 'nation';
+export const isMata = (state: Pick<GuerraParty, 'mata'>) => Boolean(state.mata);
+
+/** Rodada em que a pessoa saiu do Mata-Mata (-1: ainda está viva). */
+export function outRound(state: Pick<GuerraParty, 'fora'>, jid: string): number {
+  return (state.fora ?? []).findIndex((r) => r?.includes(jid));
+}
+
+export function alivePlayers(state: GuerraParty): PartyPlayer[] {
+  return state.players.filter((p) => outRound(state, p.jid) < 0);
+}
 
 /** Nome da variante (legendas, imagem e "jogar de novo"). */
-export function guerraTitle(state: Pick<GuerraParty, 'scope' | 'classico'>): string {
+export function guerraTitle(state: Pick<GuerraParty, 'scope' | 'classico' | 'mata'>): string {
+  if (isMata(state)) return isNationWar(state) ? 'Mata-Mata de Seleções' : 'Mata-Mata de Clubes';
   return isNationWar(state) ? 'Guerra de Seleções' : state.classico ? 'Guerra de Clássicos' : 'Guerra de Clubes';
 }
 
-export function guerraAgain(state: Pick<GuerraParty, 'scope' | 'classico' | 'league'>): string {
-  if (isNationWar(state)) return 'abrir guerra de seleções';
+export function guerraAgain(state: Pick<GuerraParty, 'scope' | 'classico' | 'league' | 'mata'>): string {
   const words: Record<LeagueId, string> = { br: 'brasileirão', eng: 'premier', esp: 'la liga', ita: 'italiano', ger: 'alemão', fra: 'francês', arg: 'argentino' };
   const league = state.league ? ` ${words[state.league]}` : '';
+  if (isMata(state)) return isNationWar(state) ? 'abrir mata-mata de seleções' : `abrir mata-mata${league}`;
+  if (isNationWar(state)) return 'abrir guerra de seleções';
   return `abrir guerra de clubes${state.classico ? ' clássicos' : ''}${league}`;
 }
+
+export const MATA_RULES = [
+  'Cada um recebe um clube sorteado, que é seu até o fim da partida.',
+  'A cada rodada sai um tema (Casca-Grossa, Artilheiros, Gigantes...). Mande 1 jogador que passou pelo SEU clube, de qualquer época.',
+  `O PIOR valor da rodada é eliminado. Empate no pior: saem todos os empatados (se todos empatarem, ninguém sai). ${PICK_TRIES} tentativas por rodada; errou todas ou não mandou: está fora.`,
+  'Vence o último de pé. Com liga: *abrir mata-mata brasileirão*, *premier*... Seleções: *abrir mata-mata de seleções*.',
+];
 
 /** "do Flamengo" / "da seleção do Brasil": o que cada um defende. */
 const sideOf = (state: GuerraParty, team: Team) => (isNationWar(state) ? `da seleção ${team.name}` : `do ${team.name}`);
@@ -117,8 +142,9 @@ export function guerraValue(mode: GameMode, value: number | null): string {
   return `${formatNumber(value)} ${mode.unit}`;
 }
 
-export function guerraRuleLine(mode: GameMode): string {
+export function guerraRuleLine(mode: GameMode, mata = false): string {
   const what = mode.tagline.split(' · ')[0];
+  if (mata) return `${what}: ${mode.direction === 'high' ? 'o MENOR número' : 'o MAIOR número'} é eliminado.`;
   return `${what}: ${mode.direction === 'high' ? 'o MAIOR número' : 'o MENOR número'} leva a rodada.`;
 }
 
@@ -165,7 +191,8 @@ export function startGuerra(state: GuerraParty, deps: PartyDeps): Outgoing[] {
     state.clubs[p.jid] = teams[i].id;
     state.picks[p.jid] = Array.from({ length: state.totalRounds }, () => null);
   });
-  state.themes = shuffle(guerraThemePool(state.league, state.scope ?? 'club'), deps.rng).slice(0, state.totalRounds);
+  state.themes = shuffle(guerraThemePool(state.league, state.scope ?? 'club'), deps.rng).slice(0, isMata(state) ? MATA_MAX_ROUNDS : state.totalRounds);
+  if (isMata(state)) state.fora = [];
   state.totalRounds = state.themes.length;
   state.status = 'PLAYING';
   state.round = -1;
@@ -178,7 +205,9 @@ export function startGuerra(state: GuerraParty, deps: PartyDeps): Outgoing[] {
     {
       type: 'image',
       image: { kind: 'guerraBoard', phase: 'sorteio', state: structuredClone(state) },
-      caption: `⚔️ *${guerraTitle(state)}* valendo! ${what}:\n${list}\n\nMelhor de ${state.totalRounds}: quem levar mais rodadas vence.`,
+      caption: isMata(state)
+        ? `💀 *${guerraTitle(state)}* valendo! ${what}:\n${list}\n\nA cada rodada, o PIOR valor sai. Vence o último de pé.`
+        : `⚔️ *${guerraTitle(state)}* valendo! ${what}:\n${list}\n\nMelhor de ${state.totalRounds}: quem levar mais rodadas vence.`,
     },
     ...openGuerraRound(state, deps),
   ];
@@ -195,7 +224,9 @@ export function openGuerraRound(state: GuerraParty, deps: PartyDeps): Outgoing[]
       type: 'image',
       image: { kind: 'guerraBoard', phase: 'rodada', state: structuredClone(state) },
       caption:
-        `⚔️ *Rodada ${state.round + 1}/${state.totalRounds}* · *${mode.name}*\n${guerraRuleLine(mode)}\n` +
+        (isMata(state)
+          ? `💀 *Rodada ${state.round + 1}* · *${mode.name}* · ${alivePlayers(state).length} de pé\n${guerraRuleLine(mode, true)}\n`
+          : `⚔️ *Rodada ${state.round + 1}/${state.totalRounds}* · *${mode.name}*\n${guerraRuleLine(mode)}\n`) +
         `${THEME_CALLS[mode.id] ? `${THEME_CALLS[mode.id]}\n` : ''}` +
         `${isNationWar(state) ? 'Mande 1 jogador da SUA seleção.' : 'Mande 1 jogador que passou pelo SEU clube.'} ${seconds}s.`,
     },
@@ -205,6 +236,7 @@ export function openGuerraRound(state: GuerraParty, deps: PartyDeps): Outgoing[]
 
 export async function guerraAnswer(state: GuerraParty, player: PartyPlayer, msg: IncomingMessage, deps: PartyDeps, save: Save): Promise<Outgoing[]> {
   if (state.closed || state.round < 0) return [];
+  if (isMata(state) && outRound(state, player.jid) >= 0) return []; // eliminado só assiste
   const picks = state.picks[player.jid];
   if (!picks || picks[state.round] !== null) return [];
   if (!looksLikePlayerName(msg.text)) return [];
@@ -254,7 +286,8 @@ export async function guerraAnswer(state: GuerraParty, player: PartyPlayer, msg:
 }
 
 function allAnswered(state: GuerraParty): boolean {
-  return activePlayers(state).every((p) => state.picks[p.jid]?.[state.round] !== null);
+  const inRound = isMata(state) ? alivePlayers(state) : activePlayers(state);
+  return inRound.every((p) => state.picks[p.jid]?.[state.round] !== null);
 }
 
 /** Quem levou a rodada: o melhor valor do tema (empate: todos os empatados). */
@@ -323,12 +356,14 @@ export function closeGuerraRound(state: GuerraParty, deps: PartyDeps, reason: st
   state.deadline = null;
   state.timerToken = null;
   for (const p of state.players) {
+    if (isMata(state) && outRound(state, p.jid) >= 0) continue;
     const picks = state.picks[p.jid];
     if (picks && picks[state.round] === null) {
       picks[state.round] = { name: 'Sem resposta', key: `none-${p.jid}-${state.round}`, value: null };
       p.missed += 1;
     }
   }
+  if (isMata(state)) return closeMataRound(state, deps, reason);
   const mode = guerraMode(state);
   const winners = roundWinners(state);
   state.winners[state.round] = winners;
@@ -356,9 +391,69 @@ export function closeGuerraRound(state: GuerraParty, deps: PartyDeps, reason: st
   return [reveal, ...pauseBeforeNext(state, deps)];
 }
 
+/** Quem sai na rodada do Mata-Mata: sem valor primeiro; senão, o pior valor (todos empatados: ninguém). */
+export function mataLosers(state: GuerraParty, round = state.round): string[] {
+  const mode = guerraMode(state, round);
+  const alive = state.players.filter((p) => {
+    const out = outRound(state, p.jid);
+    return out < 0 || out >= round;
+  });
+  const val = (jid: string) => state.picks[jid]?.[round]?.value ?? null;
+  const blanks = alive.filter((p) => val(p.jid) === null);
+  let losers = blanks;
+  if (!blanks.length) {
+    const values = alive.map((p) => val(p.jid)!);
+    const worst = mode.direction === 'high' ? Math.min(...values) : Math.max(...values);
+    losers = alive.filter((p) => val(p.jid) === worst);
+  }
+  return losers.length === alive.length ? [] : losers.map((p) => p.jid);
+}
+
+function closeMataRound(state: GuerraParty, deps: PartyDeps, reason: string): Outgoing[] {
+  const mode = guerraMode(state);
+  const alive = alivePlayers(state);
+  const losers = mataLosers(state);
+  state.fora = state.fora ?? [];
+  state.fora[state.round] = losers;
+  const survivors = alive.filter((p) => !losers.includes(p.jid));
+  state.winners[state.round] = survivors.map((p) => p.jid);
+  // Pontos = rodadas sobrevividas: quem sai depois fica na frente no placar final.
+  for (const p of survivors) award(p, 1, deps.now.getTime());
+  const nameOf = (jid: string) => firstName(state.players.find((p) => p.jid === jid)!.name);
+  const pickOf = (jid: string) => state.picks[jid]?.[state.round] ?? null;
+  const shown = (jid: string) => {
+    const pick = pickOf(jid);
+    return pick?.value === null || !pick ? 'sem valor' : `com *${pick.name}*, ${guerraValue(mode, pick.value)}`;
+  };
+  const lines: string[] = [];
+  if (losers.length) {
+    lines.push(`💀 Rodada ${state.round + 1} (${mode.name}): ${losers.length > 1 ? 'saem' : 'sai'} ${losers.map((jid) => `*${nameOf(jid)}* (${clubOf(state, jid)!.name}), ${shown(jid)}`).join(' e ')}.`);
+  } else {
+    lines.push(`😮 Rodada ${state.round + 1} (${mode.name}): todo mundo empatou no pior valor. Ninguém sai desta vez.`);
+  }
+  const best = roundWinners(state).filter((jid) => !losers.includes(jid));
+  if (best.length && losers.length) lines.push(`Melhor da rodada: ${best.map((jid) => `*${nameOf(jid)}* ${shown(jid)}`).join(' e ')}.`);
+  const last = state.round >= Math.min(state.totalRounds, state.themes.length) - 1;
+  const decided = survivors.length <= 1 || last;
+  if (!decided) lines.push(`De pé: ${survivors.map((p) => firstName(p.name)).join(', ')}.`);
+  const reveal: Outgoing = {
+    type: 'image',
+    image: { kind: 'guerraBoard', phase: 'revelacao', state: structuredClone(state) },
+    caption: `${reason} ${lines.join('\n')}`,
+  };
+  if (decided) {
+    const end =
+      survivors.length === 1
+        ? `🏆 *${firstName(survivors[0].name)}* (${clubOf(state, survivors[0].jid)!.name}) é o último de pé!`
+        : `Acabaram os temas com ${survivors.length} de pé: ${survivors.map((p) => firstName(p.name)).join(' e ')} dividem a vitória.`;
+    return [reveal, ...finishGuerra(state, end)];
+  }
+  return [reveal, ...pauseBeforeNext(state, deps)];
+}
+
 /** Fim: classificação por rodadas vencidas, na imagem da Guerra. */
 export function finishGuerra(state: GuerraParty, reason: string): Outgoing[] {
-  const out = finishByScore(state, reason, guerraAgain(state), 'rodadas');
+  const out = finishByScore(state, reason, guerraAgain(state), isMata(state) ? 'rodadas de pé' : 'rodadas');
   return out.map((o) => (o.type === 'image' ? { ...o, image: { kind: 'guerraBoard', phase: 'final', state: structuredClone(state) } } : o)) as Outgoing[];
 }
 

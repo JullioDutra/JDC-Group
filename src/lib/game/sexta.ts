@@ -2,6 +2,7 @@ import type { Store } from '../store/types';
 import { digitsOf } from './blocks';
 import { firstName, normalize } from './text';
 import type { IncomingMessage, Outgoing, SextaPose } from './types';
+import { setSextaReactions, sextaReactionsOn } from './sexta-reacoes';
 
 /**
  * Sexta-Feira, a mascote do bot (plano 49). Aparece só em três lugares:
@@ -45,6 +46,7 @@ export const SEXTA_TEXT_MAX = 280;
 const HEAD = /^\s*sexta(?:[\s-]*feira)?(?=[\s,:;\-–]|$)/i;
 const POSES_COMMAND = /^(sexta(-| )?feira poses|sexta poses|poses( da)? sexta(-| )?feira|poses da sexta)$/;
 const STATUS_COMMAND = /^sexta(-| )?(feira )?(status|diagnostico|teste)$/;
+const REACTIONS_COMMAND = /^sexta(-| )?(feira )?(reacoes|reacao|reagir) (on|off|ligar|desligar|ligada|desligada|ligadas|desligadas|liga|desliga)$/;
 const LEARN_COMMAND = /^sexta(-| )?(feira )?(aprender|aprenda|aprende|sou eu|esse e o bot|este e o bot)\b/;
 /** Palavras de pose aceitas sem os dois-pontos ("sexta joinha Mandaram bem"): só os nomes, sem sinônimos comuns na conversa. */
 const BARE_POSES: Array<[string, SextaPose]> = [
@@ -57,6 +59,7 @@ export type SextaCommand =
   | { kind: 'help' }
   | { kind: 'status' }
   | { kind: 'learn' }
+  | { kind: 'reactions'; on: boolean }
   | { kind: 'say'; pose: SextaPose; text: string; /** Número do grupo (só no privado: "sexta 2: texto"). */ group?: number }
   | { kind: 'badPose'; word: string }
   | { kind: 'tooLong'; size: number };
@@ -73,6 +76,8 @@ export function parseSextaCommand(raw: string, privateChat = false): SextaComman
   if (POSES_COMMAND.test(norm)) return { kind: 'poses' };
   if (STATUS_COMMAND.test(norm)) return { kind: 'status' };
   if (LEARN_COMMAND.test(norm)) return { kind: 'learn' };
+  const reactions = norm.match(REACTIONS_COMMAND);
+  if (reactions) return { kind: 'reactions', on: !/^(off|desl)/.test(reactions[4]) };
   if (/^sexta(-| )?(feira)?$/.test(norm)) return { kind: 'help' };
   const head = raw.match(HEAD);
   if (!head) return null;
@@ -127,6 +132,7 @@ export const SEXTA_HELP = [
   '• No privado do bot: *sexta 2: texto* posta no grupo 2 (*grupos* lista os números)',
   '• *sexta status* — mostra se ela reconhece quando marcam o bot',
   '• *sexta aprender @bot* — marque o bot junto, para ela aprender o id dela',
+  '• *sexta reações off* / *sexta reações on* (no grupo) — desliga ou liga as reações de sequência, marco e azarão',
 ].join('\n');
 
 /** Ids do bot que o admin ensinou com "sexta aprender @bot" (ficam guardados). */
@@ -189,10 +195,21 @@ export async function handleSextaAdmin(msg: IncomingMessage, admin: boolean, ctx
             lid
               ? '• Sei o @lid do bot: respondo quando me marcam. ✅'
               : '• Não sei o @lid do bot: se marcarem e eu não responder, mande *sexta aprender* e marque o bot na mesma mensagem.',
+            ...(msg.private ? [] : [`• Reações neste grupo: ${(await sextaReactionsOn(ctx.store, msg.groupJid)) ? 'ligadas' : 'desligadas'}`]),
           ].join('\n'),
         ),
       ];
     }
+    case 'reactions':
+      if (msg.private) return [say(`Mande no grupo: *sexta reações ${cmd.on ? 'on' : 'off'}*.`)];
+      await setSextaReactions(ctx.store, msg.groupJid, cmd.on);
+      return [
+        say(
+          cmd.on
+            ? 'Reações ligadas, chefe. Sequência de vitórias, marco e azarão: eu aviso.'
+            : 'Reações desligadas neste grupo, chefe. Eu continuo contando, só não comento.',
+        ),
+      ];
     case 'learn': {
       const ids = [...new Set(markedIds(msg))].filter((id) => digitsOf(id).length >= 6);
       if (!ids.length) return [say('Marque o bot na mesma mensagem: *sexta aprender @Bot*.')];

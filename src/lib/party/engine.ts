@@ -44,7 +44,7 @@ import { TOP10_CATEGORIES, TOP10_LISTS, getTop10List, top10Theme } from './top10
 import { melhorTimeAnswer, melhorTimeTimeout, melhorTimeVote, newMelhorTime, startMelhorTime } from './melhortime';
 import { ALFABETO_RULES, alfabetoAnswer, closeAlfabetoRound, finishAlfabeto, newAlfabeto, openAlfabetoRound, startAlfabeto } from './alfabeto';
 import { CHUTE_RULES, chuteAnswer, closeChuteRound, finishChute, newChute, openChuteRound, startChute } from './chute';
-import { INTRUSO_RULES, finishIntruso, intrusoAnswer, intrusoTimeout, newIntruso, openIntrusoRound, revealRound, startIntruso } from './intruso';
+import { INTRUSO_CLUBE_RULES, INTRUSO_RULES, finishIntruso, intrusoAnswer, intrusoTimeout, newIntruso, openIntrusoRound, revealRound, startIntruso, startIntrusoClube } from './intruso';
 import { SOBREVIVENTE_RULES, finishSobrevivente, newSobrevivente, sobreviventeAnswer, sobreviventeTimeout, startSobrevivente } from './sobrevivente';
 import { CONEXOES_RULES, closeConexoesRound, conexoesAnswer, newConexoes, openConexoesRound, startConexoes } from './conexoes';
 import { STOP_RULES, closeStopRound, newStop, openStopRound, startStop, stopAnswer } from './stop';
@@ -67,7 +67,7 @@ import { TOP100_LISTS, dayKey, getTop100 } from './content/top100';
 import { ANAGRAMS, findAnagramTheme } from './content/anagramas';
 import { cravadaChoice, cravadaThemesImage } from './content/cravada';
 import { newCravada } from './cravada';
-import { guerraTitle, newGuerra } from './guerra';
+import { MATA_RULES, guerraTitle, newGuerra } from './guerra';
 import { CARREIRA_INVERTIDA_RULES, TRAJETORIA_RULES, carreiraTitle, newCarreira } from './carreira';
 import { duplasPackLabel, newDuplas } from './duplas';
 import { BATATA_LIVES, newBatata } from './batata';
@@ -110,6 +110,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (ch) return { game: 'chute', rest: ch[4] ?? '' };
   const rl = norm.match(new RegExp(`^(abrir|jogar) (o )?(quiz )?relampago( ${cats})?$`));
   if (rl) return { game: 'relampago', rest: rl[5] ?? '' };
+  // Intruso do Clube (rodada 26): "abrir intruso do clube (liga)" / "abrir quem nunca jogou".
+  const icl = norm.match(/^(abrir|jogar) (o )?(intruso (do|de|dos|das) (clube|clubes|time|times)|intruso (clube|clubes|time)|quem nunca jogou( la)?)(?: (.+))?$/);
+  if (icl) return { game: 'intruso', rest: `clube ${icl[8] ?? ''}`.trim() };
   const intr = norm.match(new RegExp(`^(abrir|jogar) (o )?(intruso|quem nao pertence)( ${cats})?$`));
   if (intr) return { game: 'intruso', rest: intr[5] ?? '' };
   if (/^(abrir|jogar) (o )?(bandeiraco|bandeiras|bandeira)$/.test(norm)) return { game: 'bandeira', rest: '' };
@@ -138,6 +141,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   // "abrir impostor do futebol" sem outro tema = tema futebol.
   if (imp) return { game: 'impostor', rest: imp[4] ?? (imp[3] ? 'futebol' : '') };
   if (/^(abrir|jogar) (o |a )?(rostos? borrados?|fotos? borradas?|caras? borradas?)$/.test(norm)) return { game: 'rosto', rest: '' };
+  // Mata-Mata (rodada 26): a Guerra com eliminação ("abrir mata-mata", "abrir mata-mata brasileirão").
+  const mm = norm.match(/^(abrir|jogar) (o )?(mata mata|matamata|mata a mata|eliminacao|jogo da eliminacao)( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
+  if (mm) return { game: 'guerra', rest: `mata ${mm[5] ?? ''}`.trim() };
   const gc = norm.match(/^(abrir|jogar) (a )?guerra( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
   if (gc) return { game: 'guerra', rest: gc[4] ?? '' };
   // Batata Quente (rodada 24): "abrir batata quente (futebol|geral)".
@@ -149,6 +155,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   // Corrida de Craques e Caô (plano 50).
   if (/^(abrir|jogar) (a )?corrida( de craques| dos craques| maluca)?$/.test(norm)) return { game: 'corrida', rest: '' };
   if (/^(abrir|jogar) (o )?(cao|jogo do cao|caozeiro|mentiroso|jogo do mentiroso)$/.test(norm)) return { game: 'cao', rest: '' };
+  // Palavra Proibida e Maria vai com as Outras (plano 51).
+  if (/^(abrir|jogar) (a |o )?(palavra proibida|palavras proibidas|proibida|proibidao|tabu|jogo do tabu)$/.test(norm)) return { game: 'proibida', rest: '' };
+  if (/^(abrir|jogar) (o |a )?(maria vai com as outras|maria vai com os outros|maria|maria vai|jogo da maria|ovelha negra|jogo da ovelha|pensa igual|mente coletiva)$/.test(norm)) return { game: 'maria', rest: '' };
   // Telefone sem Fio (rodada 24): "abrir telefone sem fio (tema)".
   const tf = norm.match(/^(abrir|jogar) (o )?telefone( sem fio)?(?: (?:de |do |da |dos |das )?(.+))?$/);
   if (tf) return { game: 'telefone', rest: tf[4] ?? '' };
@@ -276,9 +285,14 @@ export async function createParty(
     // "abrir guerra de clubes brasileirão": todos os clubes da liga.
     // "abrir guerra de seleções": uma seleção para cada um.
     // "abrir guerra de clubes clássicos (liga)": os clubes saem em pares de rivais.
-    let rest = start.rest.trim().replace(/^(de|da|das|do|dos) /, '');
+    const mata = /^mata( |$)/.test(start.rest.trim());
+    let rest = start.rest.trim().replace(/^mata ?/, '').replace(/^(de|da|das|do|dos) /, '');
     if (/^(selecoes|selecao|paises|nacoes)$/.test(rest)) {
-      state = { ...base('guerra', host, nowMs), ...newGuerra(null, 'nation') } as PartyState;
+      state = { ...base('guerra', host, nowMs), ...newGuerra(null, 'nation', false, mata) } as PartyState;
+    } else if (mata) {
+      const league = rest ? extractLeague(rest).league : undefined;
+      if (rest && !league) return [text(`Não conheço a liga "${rest}". Ligas: brasileirão, premier, la liga, italiano, alemão, francês, argentino.`)];
+      state = { ...base('guerra', host, nowMs), ...newGuerra(league ?? null, 'club', false, true) } as PartyState;
     } else {
       const classico = /(^| )(classicos|classico|rivais|rivalidades|rivalidade)( |$)/.test(rest);
       rest = rest.replace(/(^| )(classicos|classico|rivais|rivalidades|rivalidade)( |$)/, ' ').trim();
@@ -337,6 +351,11 @@ export async function createParty(
     state = { ...base('fato', host, nowMs), ...newRodada('fato', contentCategory(start.rest, FACTS)) };
   } else if (start.game === 'chute') {
     state = { ...base('chute', host, nowMs), ...newChute(contentCategory(start.rest, CHUTE_QUESTIONS)) };
+  } else if (start.game === 'intruso' && /^clube( |$)/.test(start.rest)) {
+    const rest = start.rest.replace(/^clube ?/, '').replace(/^(do|da|de) /, '').trim();
+    const league = rest ? extractLeague(rest).league : undefined;
+    if (rest && !league) return [text(`Não conheço a liga "${rest}". Ligas: brasileirão, premier, la liga, italiano, alemão, francês, argentino.`)];
+    state = { ...base('intruso', host, nowMs), ...newIntruso(null, true, league ?? null) };
   } else if (start.game === 'intruso') {
     state = { ...base('intruso', host, nowMs), ...newIntruso(contentCategory(start.rest, INTRUSO_SETS)) };
   } else if (start.game === 'quetime' || start.game === 'quemeh' || start.game === 'emoji' || start.game === 'relampago' || start.game === 'bandeira') {
@@ -375,7 +394,7 @@ function lobbyCaption(state: PartyState): string {
     return [`*Desafio: ${cfg.name}*`, `*${state.host.name}* quer jogo. O primeiro que mandar *aceitar* entra e a partida começa.`].join('\n');
   }
   const title =
-    state.game === 'guerra' ? guerraTitle(state) : state.game === 'carreira' ? carreiraTitle(state) : state.game === 'impostor' && isQuestionMode(state) ? 'Impostor da Pergunta' : state.game === 'impostor' && isInterrogation(state) ? 'Impostor Interrogatório' : cfg.name;
+    state.game === 'guerra' ? guerraTitle(state) : state.game === 'intruso' && state.clube ? `Intruso do Clube${state.league ? ` (${leagueLabel(state.league)})` : ''}` : state.game === 'carreira' ? carreiraTitle(state) : state.game === 'impostor' && isQuestionMode(state) ? 'Impostor da Pergunta' : state.game === 'impostor' && isInterrogation(state) ? 'Impostor Interrogatório' : cfg.name;
   const lines = [`*Sala aberta: ${title}*`, `Quem quiser jogar, mande *entrar* (até ${cfg.maxPlayers} pessoas).`];
   if (state.game === 'escalacao') {
     const mode = getMode(state.modeId);
@@ -401,6 +420,12 @@ function lobbyCaption(state: PartyState): string {
         ? `🎭🎭 *2 impostores* (vale com ${IMPOSTOR_TWO_MIN} ou mais na mesa).`
         : `Com ${IMPOSTOR_TWO_MIN} ou mais na mesa, o anfitrião pode mandar *2 impostores*.`,
       `${state.host.name}, mande *começar* quando todos entrarem (mínimo ${cfg.minPlayers}).`,
+    );
+  } else if (state.game === 'guerra' && state.mata) {
+    lines.push(
+      `💀 Cada um recebe ${state.scope === 'nation' ? 'uma seleção' : 'um clube'} no começar. A cada rodada, o PIOR valor do tema sai. Vence o último de pé.`,
+      state.scope === 'nation' ? 'Vale jogador do país da sua seleção.' : state.league === 'br' ? 'Clubes: só o *G12* do Brasileirão.' : state.league ? `Clubes da liga: *${leagueLabel(state.league)}*.` : 'Clubes: os gigantes. Com liga: *abrir mata-mata brasileirão*, *premier*...',
+      `${state.host.name}, mande *começar* quando todos entrarem (até ${cfg.maxPlayers}).`,
     );
   } else if (state.game === 'guerra') {
     if (state.scope === 'nation') {
@@ -435,6 +460,16 @@ function lobbyCaption(state: PartyState): string {
   } else if (state.game === 'cao') {
     lines.push(
       'Cada um inventa um caô (resposta falsa) no *privado do bot*; depois todos votam, no privado, na verdade.',
+      `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'proibida') {
+    lines.push(
+      'Cada um explica uma vez: a palavra e as 4 proibidas chegam no *privado do bot*. Quem acertar chuta aqui no grupo.',
+      `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'maria') {
+    lines.push(
+      'Responda no *privado do bot* o que a MAIORIA vai responder. Quem fica sozinho leva a 🐑 ovelha negra.',
       `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
     );
   } else if (state.game === 'batata') {
@@ -633,7 +668,7 @@ export async function handlePartyMessage(
       if (isBaseGame(state)) return begin(await moduleOf(state).start(state, sdeps));
       if (state.game === 'escalacao') return begin(startEscalacao(state, sdeps));
       if (state.game === 'top10') return begin(startTop10(state, sdeps));
-      if (state.game === 'intruso') return begin(startIntruso(state, sdeps));
+      if (state.game === 'intruso') return begin(state.clube ? await startIntrusoClube(state, sdeps) : startIntruso(state, sdeps));
       if (state.game === 'melhortime') return begin(startMelhorTime(state, sdeps));
       if (state.game === 'alfabeto') return begin(startAlfabeto(state, sdeps));
       if (state.game === 'chute') return begin(startChute(state, sdeps));
@@ -871,6 +906,8 @@ function rulesText(state: PartyState): string {
         ? TRAJETORIA_RULES
         : state.game === 'carreira' && state.inverted
         ? CARREIRA_INVERTIDA_RULES
+        : state.game === 'guerra' && state.mata
+          ? MATA_RULES
         : state.game === 'impostor' && isQuestionMode(state)
           ? IMPOSTOR_PERGUNTA_RULES
           : state.game === 'impostor' && isInterrogation(state)
@@ -900,6 +937,7 @@ function rulesText(state: PartyState): string {
   }
   if (state.game === 'alfabeto') return [`*${cfg.name}*`, ...ALFABETO_RULES, ...common.slice(0, 2)].join('\n');
   if (state.game === 'chute') return [`*${cfg.name}*`, ...CHUTE_RULES, ...common.slice(0, 2)].join('\n');
+  if (state.game === 'intruso' && state.clube) return ['*Intruso do Clube*', ...INTRUSO_CLUBE_RULES, ...common.slice(0, 2)].join('\n');
   if (state.game === 'intruso') {
     return [`*${cfg.name}*`, 'O bot mostra 5 nomes: 4 têm algo em comum e 1 é o intruso.', ...INTRUSO_RULES, ...common.slice(0, 2)].join('\n');
   }
@@ -1301,13 +1339,17 @@ function seenItems(state: PartyState): string[] {
   return 'order' in state && Array.isArray(state.order) ? state.order : [];
 }
 
-/** Depois de salvar o estado final, grava vitórias/derrotas no ranking do grupo. */
-export async function recordPartyIfFinished(match: Session, store: Store): Promise<void> {
+/**
+ * Depois de salvar o estado final, grava vitórias/derrotas no ranking do grupo.
+ * Devolve as linhas gravadas (vazio se a sala não terminou), para as reações da Sexta.
+ */
+export async function recordPartyIfFinished(match: Session, store: Store): Promise<Array<{ player: MatchPlayer; result: 'win' | 'draw' | 'loss' }>> {
   const state = match.state as PartyState;
   const rows = pendingResults.get(state);
-  if (state.status !== 'FINISHED' || !rows) return;
+  if (state.status !== 'FINISHED' || !rows) return [];
   pendingResults.delete(state);
   await store.recordResults(match.groupJid, rows);
+  return rows;
 }
 
 export { PARTY_CONFIG, TOP10_CATEGORIES };

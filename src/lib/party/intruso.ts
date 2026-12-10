@@ -1,7 +1,9 @@
 import { firstName, normalize } from '../game/text';
 import type { IncomingMessage, IntrusoParty, Outgoing, PartyPlayer } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, activePlayers, answerMatches, award, pendingResults, react, schedule, text, pauseBeforeNext, freshFirst } from './common';
-import { INTRUSO_SETS, getIntrusoSet } from './content/intruso';
+import { INTRUSO_SETS, getIntrusoSet, type IntrusoSet } from './content/intruso';
+import { INTRUSO_CLUBE_ROUNDS, INTRUSO_CLUBE_SAMPLE, buildClubSets } from './intruso-clube';
+import type { LeagueId } from '../game/teams';
 
 /**
  * Intruso (regra de 18/11/2026): o bot mostra 5 nomes (A a E); 4 têm algo em
@@ -27,8 +29,43 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 
 export function newIntruso(
   category: IntrusoParty['category'] = null,
-): Pick<IntrusoParty, 'game' | 'category' | 'round' | 'totalRounds' | 'order' | 'options' | 'intruderIndex' | 'marks' | 'lastJid'> {
-  return { game: 'intruso', category, round: -1, totalRounds: PARTY_CONFIG.intruso.rounds!, order: [], options: [], intruderIndex: -1, marks: [], lastJid: null };
+  clube = false,
+  league: LeagueId | null = null,
+): Pick<IntrusoParty, 'game' | 'category' | 'round' | 'totalRounds' | 'order' | 'options' | 'intruderIndex' | 'marks' | 'lastJid' | 'clube' | 'league'> {
+  return {
+    game: 'intruso', category: clube ? null : category, round: -1, totalRounds: clube ? INTRUSO_CLUBE_ROUNDS : PARTY_CONFIG.intruso.rounds!,
+    order: [], options: [], intruderIndex: -1, marks: [], lastJid: null, ...(clube ? { clube: true, league } : {}),
+  };
+}
+
+/** O conjunto da rodada: os sorteados do Intruso do Clube ou a lista fixa. */
+export function intrusoSetOf(state: IntrusoParty, id = state.order[state.round]): IntrusoSet | undefined {
+  return state.sets?.find((s) => s.id === id) ?? getIntrusoSet(id);
+}
+
+export const intrusoAgain = (state: IntrusoParty) => (state.clube ? 'abrir intruso do clube' : 'abrir intruso');
+
+export const INTRUSO_CLUBE_RULES = [
+  'Cada rodada mostra um clube e 5 craques (A a E): 4 jogaram lá e 1 NUNCA jogou.',
+  'Cada um dá 1 palpite por rodada: a letra ou o nome de quem nunca jogou no clube.',
+  `Acertou: +${INTRUSO_POINTS.hit}. O primeiro a acertar ganha +${INTRUSO_POINTS.firstBonus}. ${INTRUSO_CLUBE_ROUNDS} rodadas.`,
+  'No fim da rodada, o bot mostra por onde o intruso passou. Com liga: *abrir intruso do clube brasileirão*, *premier*...',
+];
+
+/** Intruso do Clube: sorteia as rodadas na base de jogadores. */
+export async function startIntrusoClube(state: IntrusoParty, deps: PartyDeps): Promise<Outgoing[]> {
+  const sample = await deps.store.samplePlayers({ minSitelinks: 40, minClubs: 2, limit: INTRUSO_CLUBE_SAMPLE });
+  const sets = buildClubSets(sample, INTRUSO_CLUBE_ROUNDS, deps.rng, deps.seen, state.league ?? null);
+  if (sets.length < 3) {
+    state.status = 'CANCELLED';
+    return [text('A base de jogadores ainda está carregando (ou essa liga tem poucos craques conhecidos nela). Tente de novo mais tarde ou sem a liga.')];
+  }
+  state.sets = sets;
+  state.order = sets.map((s) => s.id);
+  state.totalRounds = sets.length;
+  state.status = 'PLAYING';
+  state.round = -1;
+  return [text(`*Intruso do Clube* valendo! ${state.players.length} jogadores, ${state.totalRounds} rodadas. Em cada clube, 1 dos 5 nunca jogou lá.`), ...openIntrusoRound(state, deps)];
 }
 
 export const INTRUSO_RULES = [
@@ -51,7 +88,7 @@ export function startIntruso(state: IntrusoParty, deps: PartyDeps): Outgoing[] {
 
 export function openIntrusoRound(state: IntrusoParty, deps: PartyDeps): Outgoing[] {
   state.round += 1;
-  const set = getIntrusoSet(state.order[state.round])!;
+  const set = intrusoSetOf(state)!;
   state.options = shuffle([...set.members, set.intruder], deps.rng);
   state.intruderIndex = state.options.indexOf(set.intruder);
   state.marks = [];
@@ -61,9 +98,11 @@ export function openIntrusoRound(state: IntrusoParty, deps: PartyDeps): Outgoing
     {
       type: 'image',
       image: { kind: 'intrusoBoard', state: structuredClone(state), reason: '', reveal: false },
-      caption:
-        `*Rodada ${state.round + 1}/${state.totalRounds} · Quem é o intruso?*\n` +
-        `4 nomes têm algo em comum. Mande a *letra* do que não pertence: 1 palpite por pessoa. ${PARTY_CONFIG.intruso.seconds}s.`,
+      caption: set.club
+        ? `*Rodada ${state.round + 1}/${state.totalRounds} · Clube: ${set.club}*\n` +
+          `4 destes jogaram lá. Mande a *letra* de quem NUNCA jogou: 1 palpite por pessoa. ${PARTY_CONFIG.intruso.seconds}s.`
+        : `*Rodada ${state.round + 1}/${state.totalRounds} · Quem é o intruso?*\n` +
+          `4 nomes têm algo em comum. Mande a *letra* do que não pertence: 1 palpite por pessoa. ${PARTY_CONFIG.intruso.seconds}s.`,
     },
     schedule(state, PARTY_CONFIG.intruso.seconds, deps.now.getTime(), 'in'),
   ];
@@ -99,7 +138,7 @@ export async function intrusoAnswer(
 }
 
 export function revealRound(state: IntrusoParty, deps: PartyDeps, reason: string): Outgoing[] {
-  const set = getIntrusoSet(state.order[state.round])!;
+  const set = intrusoSetOf(state)!;
   const nowMs = deps.now.getTime();
   const hits = state.marks.filter((m) => m.index === state.intruderIndex);
   const lines: string[] = [];
@@ -116,8 +155,8 @@ export function revealRound(state: IntrusoParty, deps: PartyDeps, reason: string
   const intruder = state.options[state.intruderIndex];
   const caption = [
     reason,
-    `O intruso era *${LETTERS[state.intruderIndex]}) ${intruder}*.`,
-    `Por quê: ${set.reason}`,
+    set.club ? `Quem nunca jogou no clube ${set.club}: *${LETTERS[state.intruderIndex]}) ${intruder}*.` : `O intruso era *${LETTERS[state.intruderIndex]}) ${intruder}*.`,
+    `${set.club ? 'Prova' : 'Por quê'}: ${set.reason}`,
     lines.length ? `Acertaram: ${lines.join(' · ')}` : 'Ninguém acertou.',
     misses.length ? `Erraram: ${misses.join(', ')}` : '',
   ].filter(Boolean).join('\n');
@@ -159,7 +198,7 @@ export function finishIntruso(state: IntrusoParty, reason = ''): Outgoing[] {
     {
       type: 'image',
       image: { kind: 'partyScore', state: structuredClone(state), title: 'Resultado final', final: true },
-      caption: [reason, headline, ranked.map((p, i) => `${i + 1}º ${p.name} — ${p.score}`).join('\n'), 'Mande *abrir intruso* para jogar de novo.']
+      caption: [reason, headline, ranked.map((p, i) => `${i + 1}º ${p.name} — ${p.score}`).join('\n'), `Mande *${intrusoAgain(state)}* para jogar de novo.`]
         .filter(Boolean)
         .join('\n\n'),
     },

@@ -7,6 +7,7 @@ import { WHOIS_GERAIS } from './whois-gerais';
 import { WHOIS_R14 } from './rodada14';
 import { WHOIS_R16 } from './rodada16';
 import { WHOIS_R24 } from './rodada24';
+import { WHOIS_R26 } from './rodada26';
 
 export interface WhoIsCard {
   id: string;
@@ -808,6 +809,7 @@ export const WHOIS: WhoIsCard[] = [
   ...WHOIS_R14,
   ...WHOIS_R16,
   ...WHOIS_R24,
+  ...WHOIS_R26,
 ];
 
 export function getWhoIs(id: string): WhoIsCard | undefined {

@@ -253,8 +253,8 @@ test('Caô: mentira e voto no privado, pontos e fim de jogo', async () => {
 });
 
 test('Novidades de 10/12: os dois jogos e a Sexta, com linhas que cabem', () => {
-  const top = NEWS[0];
-  assert.equal(top.id, '2026-12-10');
+  const top = NEWS.find((n) => n.id === '2026-12-10')!;
+  assert.ok(top, 'entrada de 10/12');
   assert.match(top.items.map((i) => i.head).join(' | '), /Corrida de Craques[\s\S]*Caô[\s\S]*Sexta-Feira/);
   for (const i of top.items) for (const l of i.lines) assert.ok(l.length <= NEWS_LINE_MAX, l);
   const out = newsOutgoing(top, false);

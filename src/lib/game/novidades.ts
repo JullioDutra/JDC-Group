@@ -32,6 +32,21 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-10b',
+    date: '10/12',
+    pose: 'comemorando',
+    line: 'Quatro jogos novos, um caminhão de conteúdo e agora eu comento as vitórias de vocês.',
+    items: [
+      { head: 'Jogo novo: Intruso do Clube', lines: ['Mande: abrir intruso do clube. Aparece um', 'clube e 5 craques: quem nunca jogou lá?'] },
+      { head: 'Jogo novo: Mata-Mata', lines: ['Mande: abrir mata-mata. Cada um ganha um', 'clube; o pior valor da rodada é eliminado.'] },
+      { head: 'Jogo novo: Palavra Proibida', lines: ['Mande: abrir palavra proibida. Explique a', 'palavra sem dizer nenhuma das proibidas.'] },
+      { head: 'Jogo novo: Maria vai com as Outras', lines: ['Mande: abrir maria. Responda no privado', 'igual à maioria; quem fica sozinho é ovelha.'] },
+      { head: 'Mais conteúdo em todos os jogos', lines: ['Centenas de perguntas, listas e nomes', 'novos, com e sem futebol.'] },
+      { head: 'Impostor com mais nomes', lines: ['Quase 200 segredos novos: apps, festas,', 'brincadeiras, roupas, lances e mais.'], games: ['impostor'] },
+      { head: 'A Sexta-Feira comenta', lines: ['Vitórias seguidas, marcos e azarão: ela', 'aparece depois das partidas.'], games: ['impostor'] },
+    ],
+  },
+  {
     id: '2026-12-10',
     date: '10/12',
     pose: 'comemorando',

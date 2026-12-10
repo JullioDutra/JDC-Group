@@ -5,7 +5,7 @@ import { PARTY_CONFIG, PartyDeps, Save, activePlayers, answerMatches, award, fin
 import { CAO_FACTS, getCaoFact } from './content/cao';
 
 /**
- * Caô (plano 50): o bot mostra um fato do futebol com uma lacuna. Cada um
+ * Caô (plano 50): o bot mostra um fato (do futebol ou não) com uma lacuna. Cada um
  * inventa, no privado do bot, uma resposta FALSA que pareça verdade. Depois o
  * grupo vê as opções (as mentiras + a verdade, embaralhadas) e cada um vota,
  * também no privado, na que acha que é a verdade.
@@ -21,7 +21,7 @@ const LIE_MAX = 40;
 const MIN_OPTIONS = 4;
 
 export const CAO_RULES = [
-  'O bot mostra um fato do futebol com uma lacuna: "O nome de batismo do Zico é ____".',
+  'O bot mostra um fato, do futebol ou não, com uma lacuna: "O nome de batismo do Zico é ____".',
   `Mande no *privado do bot* uma resposta FALSA que pareça verdade (${CAO_LIE_SECONDS}s). Mandou a verdade? O bot pede outra.`,
   `Depois saem as opções numeradas no grupo. Vote no *privado do bot*, só o número (${CAO_VOTE_SECONDS}s). Não vale votar na própria mentira.`,
   `Achou a verdade: +${CAO_TRUTH_POINTS}. Cada pessoa que cair no seu caô: +${CAO_FOOL_POINTS} para você.`,

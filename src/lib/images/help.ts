@@ -5,14 +5,14 @@ import { C, DISPLAY, box, brand, pill, stage, txt } from './theme';
 /** Imagem da ajuda: todos os comandos numa tela. */
 const upper = (s: string) => s.toLocaleUpperCase('pt-BR');
 
-function gameCard([command, what]: [string, string], compact: boolean, dense: boolean): ReactElement {
+function gameCard([command, what]: [string, string], compact: boolean, dense: boolean, tight: boolean): ReactElement {
   return box(
     {
-      flexDirection: 'column', justifyContent: 'center', width: 476, height: dense ? 42 : compact ? 47 : 54, padding: '0 16px', borderRadius: dense ? 10 : 12,
+      flexDirection: 'column', justifyContent: 'center', width: 476, height: tight ? 38 : dense ? 42 : compact ? 47 : 54, padding: '0 16px', borderRadius: dense ? 10 : 12,
       backgroundColor: C.panel, border: `2px solid ${C.panelLine}`,
     },
-    txt(upper(command), { fontFamily: DISPLAY, fontSize: dense ? 20 : compact ? 22 : 24, color: C.lime, lineHeight: 1.05 }),
-    txt(what, { fontSize: dense ? 15 : compact ? 16 : 18, color: C.muted, fontWeight: 600, lineHeight: 1.1 }),
+    txt(upper(command), { fontFamily: DISPLAY, fontSize: tight ? 18 : dense ? 20 : compact ? 22 : 24, color: C.lime, lineHeight: 1.05 }),
+    txt(what, { fontSize: tight ? 14 : dense ? 15 : compact ? 16 : 18, color: C.muted, fontWeight: 600, lineHeight: 1.1 }),
   );
 }
 
@@ -30,7 +30,10 @@ export function helpMenu(): ReactElement {
   const compact = half > 12;
   // Rodada 24: com mais de 15 por coluna, mais baixos ainda.
   const dense = half > 15;
-  const column = (list: typeof GROUP_GAMES) => box({ flexDirection: 'column', gap: dense ? 4 : compact ? 5 : 6 }, ...list.map((g) => gameCard(g, compact, dense)));
+  // Rodada 26: com mais de 18 por coluna, o mínimo que ainda se lê no celular.
+  const tight = half > 18;
+  const column = (list: typeof GROUP_GAMES) =>
+    box({ flexDirection: 'column', gap: tight ? 3 : dense ? 4 : compact ? 5 : 6 }, ...list.map((g) => gameCard(g, compact, dense, tight)));
   return stage(
     box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.75), pill('COMANDOS', C.lime, C.ink, 24)),
     section(

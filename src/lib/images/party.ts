@@ -40,6 +40,14 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
     subtitle: `${PARTY_CONFIG.cao.rounds} rodadas · 3 a 8 pessoas · tudo no privado`,
     rules: ['O bot mostra um fato com uma lacuna.', 'Invente no privado um caô que pareça verdade.', 'Vote na verdade: +2. Cada um que cair no seu caô: +1.'],
   },
+  proibida: {
+    subtitle: `Uma vez para cada um · ${PARTY_CONFIG.proibida.seconds}s por vez · 3 a 10 pessoas`,
+    rules: ['Quem explica recebe no privado a palavra e 4 proibidas.', 'Explica aqui no grupo; os outros chutam aqui também.', 'Acertou: +1 para os dois. Falou proibida: -1 e perde a palavra.'],
+  },
+  maria: {
+    subtitle: `${PARTY_CONFIG.maria.rounds} rodadas · 3 a 12 pessoas · resposta no privado`,
+    rules: ['O bot pede algo aberto: "uma fruta vermelha".', 'Responda no privado o que a MAIORIA vai responder.', 'Maioria: +1. Ficou sozinho: ovelha negra, não pode vencer.'],
+  },
   campeonato: {
     subtitle: 'Pontos corridos · 3 a 8 clubes brasileiros',
     rules: ['Cada um recebe um clube; todos jogam contra todos.', 'Tema por rodada: mande 1 jogador do SEU clube.', 'Atropelo 3x0, normal 2x1, triz 1x0. Clássico vale o dobro.'],
@@ -145,7 +153,7 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
 export function partyLobby(state: PartyState): ReactElement {
   const cfg = PARTY_CONFIG[state.game];
   const question = state.game === 'impostor' && state.variant === 'pergunta';
-  const title = state.game === 'guerra' ? guerraTitle(state) : state.game === 'carreira' ? carreiraTitle(state) : question ? 'Impostor da Pergunta' : cfg.name;
+  const title = state.game === 'guerra' ? guerraTitle(state) : state.game === 'carreira' ? carreiraTitle(state) : question ? 'Impostor da Pergunta' : state.game === 'intruso' && state.clube ? 'Intruso do Clube' : cfg.name;
   const oneXOne = ONE_X_ONE.includes(state.game);
   const mode = state.game === 'escalacao' ? getMode(state.modeId) : undefined;
   let subtitle: string;
@@ -171,6 +179,20 @@ export function partyLobby(state: PartyState): ReactElement {
       'A cada rodada sai um clube: escolha um jogador que passou por ele.',
       'Diga a posição junto: "atacante Fulano". A ordem é livre.',
       state.judge === 'ia' ? 'No fim, a IA decide o melhor time.' : 'No fim, quem não jogou vota no melhor time.',
+    ];
+  } else if (state.game === 'guerra' && state.mata) {
+    subtitle = `Eliminação · ${state.scope === 'nation' ? 'uma seleção' : 'um clube'} sorteado para cada um`;
+    rules = [
+      `Cada um recebe ${state.scope === 'nation' ? 'uma seleção' : 'um clube'}, que é seu até o fim.`,
+      'A cada rodada, um tema: mande 1 jogador do SEU time.',
+      'O PIOR valor da rodada é eliminado. Vence o último de pé.',
+    ];
+  } else if (state.game === 'intruso' && state.clube) {
+    subtitle = `${state.totalRounds} rodadas · 1 clube, 5 craques`;
+    rules = [
+      'Cada rodada mostra um clube e 5 craques.',
+      '4 jogaram lá. Mande a letra de quem NUNCA jogou.',
+      '1 palpite por pessoa. Acertou: 100 pontos; o primeiro, +50.',
     ];
   } else if (state.game === 'intruso') {
     subtitle = `${PARTY_CONFIG.intruso.rounds} rodadas · 5 nomes, 1 intruso`;
@@ -519,15 +541,31 @@ const INTRUSO_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const RED = '#F87171';
 
 export function intrusoBoard(state: IntrusoParty, reason: string, reveal: boolean): ReactElement {
-  const rowH = reveal ? 118 : 138;
+  // Intruso do Clube (rodada 26): o clube da rodada no topo, com as cores dele.
+  const clubSet = state.sets?.find((x) => x.id === state.order[state.round]);
+  const team = clubSet ? getTeam(clubSet.id.replace(/^clube:/, '')) : undefined;
+  const rowH = reveal ? (clubSet ? 108 : 118) : 138;
+  const header = clubSet
+    ? [
+        txt('QUEM NUNCA JOGOU LÁ?', { fontFamily: DISPLAY, fontSize: 70, lineHeight: 1.1, marginTop: 14 }),
+        box(
+          { alignItems: 'center', gap: 16, marginTop: 6, marginBottom: 16 },
+          box({ width: 18, height: 56, borderRadius: 6, backgroundColor: team?.colors[0] ?? C.lime, border: `3px solid ${team?.colors[1] ?? C.ink}` }),
+          txt(fit(clubSet.club ?? '', 24), { fontFamily: DISPLAY, fontSize: 46, color: C.lime }),
+          txt(reveal ? '· quem palpitou em cada um' : '· 4 jogaram lá, 1 nunca', { fontSize: 26, color: C.muted, fontWeight: 500 }),
+        ),
+      ]
+    : [
+        txt('QUEM É O INTRUSO?', { fontFamily: DISPLAY, fontSize: 80, lineHeight: 1.1, marginTop: 18 }),
+        txt(reveal ? 'Quem palpitou em cada um' : '4 têm algo em comum. Qual não pertence?', { fontSize: 30, color: C.muted, fontWeight: 500, marginBottom: 20 }),
+      ];
   return stage(
     box(
       { justifyContent: 'space-between', alignItems: 'center' },
       brand(0.75),
       pill(reveal ? 'REVELAÇÃO' : `RODADA ${state.round + 1} DE ${state.totalRounds}`, reveal ? C.lime : C.panel, reveal ? C.ink : C.lime, 24),
     ),
-    txt('QUEM É O INTRUSO?', { fontFamily: DISPLAY, fontSize: 80, lineHeight: 1.1, marginTop: 18 }),
-    txt(reveal ? 'Quem palpitou em cada um' : '4 têm algo em comum. Qual não pertence?', { fontSize: 30, color: C.muted, fontWeight: 500, marginBottom: 20 }),
+    ...header,
     box(
       { flexDirection: 'column', gap: 12 },
       ...state.options.map((name, i) => {
@@ -538,7 +576,7 @@ export function intrusoBoard(state: IntrusoParty, reason: string, reveal: boolea
         let tag: ReactElement | null = null;
         if (reveal && isIntruder) {
           border = C.lime;
-          tag = pill('INTRUSO', C.lime, C.ink, 22);
+          tag = pill(clubSet ? 'NUNCA JOGOU' : 'INTRUSO', C.lime, C.ink, 22);
         } else if (reveal && votes.length) {
           border = RED;
           tag = pill('ERRADO', RED, C.ink, 22);
@@ -569,12 +607,12 @@ export function intrusoBoard(state: IntrusoParty, reason: string, reveal: boolea
             flexDirection: 'column', marginTop: 22, flexGrow: 1, backgroundColor: C.panel, borderRadius: 20,
             border: `2px solid ${C.panelLine}`, padding: '20px 26px',
           },
-          txt('POR QUÊ', { fontSize: 22, fontWeight: 700, letterSpacing: 3, color: C.lime }),
-          txt(reason, { fontSize: 30, fontWeight: 500, lineHeight: 1.25, marginTop: 8 }),
+          txt(clubSet ? 'PROVA' : 'POR QUÊ', { fontSize: 22, fontWeight: 700, letterSpacing: 3, color: C.lime }),
+          txt(reason, { fontSize: reason.length > 190 ? 26 : 30, fontWeight: 500, lineHeight: 1.25, marginTop: 8 }),
         )
       : box(
           { flexGrow: 1, alignItems: 'flex-end', justifyContent: 'space-between' },
-          txt('Mande a letra do intruso · 1 palpite por pessoa', { fontSize: 28, fontWeight: 700, color: C.lime }),
+          txt(clubSet ? 'Mande a letra de quem nunca jogou' : 'Mande a letra do intruso · 1 palpite por pessoa', { fontSize: 28, fontWeight: 700, color: C.lime }),
           txt(`${state.marks.length} palpite${state.marks.length === 1 ? '' : 's'}`, { fontSize: 28, color: C.muted, fontWeight: 700 }),
         ),
   );
