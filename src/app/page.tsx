@@ -39,6 +39,8 @@ const COMMANDS: Array<[string, string]> = [
   ['abrir maleta brasil / gringa', 'só temas do futebol brasileiro, ou só de fora'],
   ['abrir duplas', 'duplas sorteadas: um recebe o segredo no privado e dá a dica, o outro adivinha; 5 rodadas'],
   ['abrir duplas geral / filmes / capitais…', 'Duplas com tema: geral, tudo ou qualquer tema do Impostor'],
+  ['abrir corrida', 'cada um recebe um craque sorteado; a cada rodada sai uma categoria (gols, altura, clubes...) e você escolhe acelera, segura ou nitro. Craque bem na categoria anda; mal, volta'],
+  ['abrir caô', 'o bot mostra um fato com uma lacuna; cada um inventa no privado uma resposta falsa que pareça verdade, e depois todos votam na verdade'],
   ['abrir batata quente', 'categoria + letra: resposta certa passa a batata para outra pessoa; o pavio é secreto e quem estourar perde 1 vida (+ futebol, geral)'],
   ['abrir telefone sem fio', 'trios: o emissor vê o segredo e manda 3 palavras, a ponte passa 2 novas, o receptor chuta; tudo no privado (+ tema do Impostor)'],
   ['abrir brasileirão', 'cada um recebe um clube do G12; pontos corridos, tema por rodada, clássico vale o dobro (+ ida e volta)'],

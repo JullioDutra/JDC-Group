@@ -32,6 +32,17 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-10',
+    date: '10/12',
+    pose: 'comemorando',
+    line: 'Dois jogos novos na pista, galera. E agora eu respondo quando me marcam. Prometo.',
+    items: [
+      { head: 'Jogo novo: Corrida de Craques', lines: ['Mande: abrir corrida. Cada um recebe um', 'craque; acelera, segura ou nitro por rodada.'] },
+      { head: 'Jogo novo: Caô', lines: ['Mande: abrir caô. Invente uma mentira no', 'privado e ache a verdade entre os caôs.'] },
+      { head: 'A Sexta-Feira atende', lines: ['Marque o bot no grupo e ela responde.', 'Marque e escreva: @bot ajuda.'], games: ['impostor'] },
+    ],
+  },
+  {
     id: '2026-12-09b',
     date: '09/12',
     pose: 'tchau',

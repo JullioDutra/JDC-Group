@@ -7,7 +7,7 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
-import type { AnagramaParty, BatataParty, CampeonatoParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
+import type { AnagramaParty, BatataParty, CampeonatoParty, CaoParty, CorridaParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
 import { GUERRA_RULES, finishGuerra, guerraAnswer, guerraTimeout, newGuerra, openGuerraRound, skipGuerra, startGuerra } from './guerra';
 import { DUPLAS_RULES, duplasAnswer, duplasTimeout, finishDuplas, newDuplas, openDuplasRound, skipDuplas, startDuplas } from './duplas';
 import { MALETA_RULES, finishMaleta, maletaAnswer, maletaTimeout, newMaleta, openMaletaRound, skipMaleta, startMaleta } from './maleta';
@@ -18,13 +18,15 @@ import { TOP100_RULES, finishTop100, newTop100, playedTodayKey, startTop100, top
 import { BATATA_RULES, batataAnswer, batataBoard, batataTimeout, finishBatata, newBatata, openBatataRound, skipBatata, startBatata } from './batata';
 import { TELEFONE_RULES, finishTelefone, newTelefone, openTelefoneRound, skipTelefone, startTelefone, telefoneAnswer, telefoneBoard, telefoneTimeout } from './telefone';
 import { CAMPEONATO_RULES, campeonatoAnswer, campeonatoBoard, campeonatoTimeout, finishCampeonato, newCampeonato, openCampeonatoRound, skipCampeonato, startCampeonato } from './campeonato';
+import { CAO_RULES, caoAnswer, caoTimeout, finishCao, newCao, openCaoRound, skipCao, startCao } from './cao';
+import { CORRIDA_RULES, corridaAnswer, corridaTimeout, finishCorrida, newCorrida, openCorridaRound, skipCorrida, startCorrida } from './corrida';
 import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagramaRound, skipAnagrama, startAnagrama } from './anagrama';
 
 /**
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty;
 
 export interface PartyModule {
   rules: string[];
@@ -248,7 +250,32 @@ const campeonato: PartyModule = {
   seenItems: (s) => [...new Set((s as CampeonatoParty).themes)],
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato };
+const corrida: PartyModule = {
+  rules: CORRIDA_RULES,
+  create: () => newCorrida(),
+  start: (s, d) => startCorrida(s as CorridaParty, d),
+  answer: (s, p, m, d, save) => corridaAnswer(s as CorridaParty, p, m, d, save),
+  timeout: (s, d) => corridaTimeout(s as CorridaParty, d),
+  skip: (s, d) => skipCorrida(s as CorridaParty, d),
+  resume: (s, d) => openCorridaRound(s as CorridaParty, d),
+  finish: (s, reason) => finishCorrida(s as CorridaParty, reason),
+  board: (s, final) => ({ type: 'image', image: { kind: 'corridaBoard', phase: final ? 'final' : 'largada', state: structuredClone(s as CorridaParty) } }),
+  seenItems: (s) => Object.values((s as CorridaParty).cars).map((c) => c.id),
+};
+
+const cao: PartyModule = {
+  rules: CAO_RULES,
+  create: () => newCao(),
+  start: async (s, d) => startCao(s as CaoParty, d),
+  answer: (s, p, m, d, save) => caoAnswer(s as CaoParty, p, m, d, save),
+  timeout: (s, d) => caoTimeout(s as CaoParty, d),
+  skip: (s, d) => skipCao(s as CaoParty, d),
+  resume: (s, d) => openCaoRound(s as CaoParty, d),
+  finish: (s, reason) => finishCao(s as CaoParty, reason),
+  seenItems: (s) => (s as CaoParty).facts,
+};
+
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

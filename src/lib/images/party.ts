@@ -32,6 +32,14 @@ function colorOf(state: PartyState, jid: string): string {
 // ---------- Sala aberta ----------
 
 const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: string[] }>> = {
+  corrida: {
+    subtitle: `Até ${PARTY_CONFIG.corrida.rounds} categorias · 2 a 6 pilotos`,
+    rules: ['Cada um recebe um craque sorteado: é o seu carro.', 'Rodada: uma categoria. Acelera, segura ou nitro.', 'Craque bem na categoria anda; mal, volta. 1º na bandeira vence.'],
+  },
+  cao: {
+    subtitle: `${PARTY_CONFIG.cao.rounds} rodadas · 3 a 8 pessoas · tudo no privado`,
+    rules: ['O bot mostra um fato com uma lacuna.', 'Invente no privado um caô que pareça verdade.', 'Vote na verdade: +2. Cada um que cair no seu caô: +1.'],
+  },
   campeonato: {
     subtitle: 'Pontos corridos · 3 a 8 clubes brasileiros',
     rules: ['Cada um recebe um clube; todos jogam contra todos.', 'Tema por rodada: mande 1 jogador do SEU clube.', 'Atropelo 3x0, normal 2x1, triz 1x0. Clássico vale o dobro.'],

@@ -112,8 +112,8 @@ test('Sexta: reconhece o bot pelo número e pelo @lid', () => {
   assert.deepEqual(botIdsFrom('5511988887777:3@s.whatsapp.net', []), ['5511988887777:3@s.whatsapp.net']);
 });
 
-test('Sexta: as novidades saem com ela, e a primeira entrada é a apresentação', () => {
-  const top = NEWS[0];
+test('Sexta: as novidades saem com ela, e a entrada de 09/12 é a apresentação', () => {
+  const top = NEWS.find((n) => n.id === '2026-12-09b')!;
   assert.equal(top.pose, 'tchau');
   assert.match(top.items.map((i) => i.head).join(' '), /Sexta-Feira/);
   for (const i of top.items) for (const l of i.lines) assert.ok(l.length <= NEWS_LINE_MAX, l);

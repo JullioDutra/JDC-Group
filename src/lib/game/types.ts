@@ -188,7 +188,9 @@ export type PartyGame =
   | 'duplas'
   | 'batata'
   | 'telefone'
-  | 'campeonato';
+  | 'campeonato'
+  | 'corrida'
+  | 'cao';
 
 export interface PartyPlayer {
   jid: string;
@@ -796,6 +798,66 @@ export interface BatataParty extends PartyBase {
   closed: boolean;
 }
 
+/** Corrida de Craques: a escolha de cada piloto na rodada. */
+export type CorridaChoice = 'acelera' | 'segura' | 'nitro';
+
+/**
+ * Corrida de Craques (plano 50): cada piloto recebe um craque. Cada rodada abre
+ * uma categoria (gols, altura...) e cada um decide: acelera, segura ou nitro.
+ * O ranking da categoria entre os craques da corrida move os carros na pista.
+ */
+export interface CorridaParty extends PartyBase {
+  game: 'corrida';
+  round: number;
+  totalRounds: number;
+  /** Craque de cada piloto, com o número de cada categoria da corrida. */
+  cars: Record<string, { id: string; name: string; nationality: string | null; values: Record<string, number> }>;
+  /** Categorias das rodadas (ids de CORRIDA_CATS), na ordem. */
+  cats: string[];
+  /** Casa de cada piloto: 0 = largada; a chegada é CORRIDA_FINISH (passar dela conta no desempate). */
+  pos: Record<string, number>;
+  /** Escolha de cada piloto na rodada atual (null: ainda não escolheu). */
+  choices: Record<string, CorridaChoice | null>;
+  /** Quem já gastou o nitro. */
+  nitroUsed: string[];
+  /** Por rodada: escolha, colocação na categoria, número e quanto andou cada piloto. */
+  log: Array<Record<string, { choice: CorridaChoice; rank: number; value: number; move: number; auto?: boolean }>>;
+  closed: boolean;
+  /** Vencedores (mais de um = empate), quando a corrida acaba. */
+  winners?: string[];
+}
+
+/** Caô: uma opção da votação (mentira de um ou mais jogadores, da casa, ou a verdade). */
+export interface CaoOption {
+  text: string;
+  authors: string[];
+  truth?: boolean;
+  house?: boolean;
+}
+
+/**
+ * Caô (plano 50): o bot mostra um fato com uma lacuna; cada um inventa, no
+ * privado, uma resposta falsa que pareça verdade. Depois todos votam (no
+ * privado) na opção que acham que é a verdade.
+ */
+export interface CaoParty extends PartyBase {
+  game: 'cao';
+  round: number;
+  totalRounds: number;
+  /** Ids dos fatos (CAO_FACTS), um por rodada. */
+  facts: string[];
+  phase: 'lies' | 'votes';
+  /** Mentira de cada jogador na rodada atual. */
+  lies: Record<string, string | null>;
+  /** Opções numeradas da votação (na ordem mostrada). */
+  options: CaoOption[];
+  /** Voto de cada jogador (índice em options). */
+  votes: Record<string, number>;
+  /** Pontos de cada jogador por rodada (para a imagem). */
+  gains: Array<Record<string, number>>;
+  closed: boolean;
+}
+
 /** Telefone sem Fio: o que passou de mão em mão num trio, na rodada atual. */
 export interface TelefoneChain {
   /** Até 3 palavras do emissor (null: não mandou). */
@@ -888,7 +950,9 @@ export type PartyState =
   | DuplasParty
   | BatataParty
   | TelefoneParty
-  | CampeonatoParty;
+  | CampeonatoParty
+  | CorridaParty
+  | CaoParty;
 
 export type SessionState = MatchState | PartyState;
 
@@ -1009,6 +1073,8 @@ export type ImageSpec =
   /** Guerra de Clubes: sorteio dos clubes, rodada, revelação e final. */
   | { kind: 'guerraBoard'; phase: 'sorteio' | 'rodada' | 'revelacao' | 'final'; state: GuerraParty }
   | { kind: 'duplasBoard'; phase: 'sorteio' | 'rodada' | 'resultado' | 'final'; state: DuplasParty }
+  /** Corrida de Craques: a pista (largada, rodada, revelação e bandeirada). */
+  | { kind: 'corridaBoard'; phase: 'largada' | 'rodada' | 'revelacao' | 'final'; state: CorridaParty }
   // Melhores do Ano na web (plano 43.1): logo em data URL; prazo já em texto.
   | { kind: 'votoAnuncio'; phase: 'aberta' | 'lembrete' | 'encerrada'; name: string; categories: number; voters?: number; logo?: string | null; deadline?: string }
   | { kind: 'votoCategoria'; edition: string; index: number; total: number; name: string; rows: Array<{ name: string; votes: number; pct: number }>; votes: number; logo?: string | null }

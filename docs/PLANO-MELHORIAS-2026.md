@@ -3518,11 +3518,11 @@ Sem pose no comando, ela escolhe: parabéns/campeão → comemorando; pergunta �
 - 3 a 8 pessoas, 5 rodadas.
 - O bot posta um fato do futebol com uma lacuna: "O nome de batismo do Zico é ____".
 - Cada um manda no **privado do bot** uma resposta **falsa** que pareça verdade (75 s). Se mandar a verdade, o bot pede outra.
-- O bot posta no grupo as opções numeradas: as mentiras de todos + a verdade, embaralhadas (mentiras iguais viram uma só; com menos de 3 opções, entram mentiras da casa).
+- O bot posta no grupo as opções numeradas: as mentiras de todos + a verdade, embaralhadas (mentiras iguais viram uma só; com menos de 4 opções, entram mentiras da casa).
 - Cada um vota **no privado** no número que acha que é a verdade (45 s). Não vale votar na própria mentira.
 - Pontos: **+2** para quem acha a verdade; **+1** para o autor por pessoa enganada.
 - Revelação: a verdade, quem escreveu cada mentira e quem caiu em cada uma.
-- **Conteúdo:** 70 fatos clássicos (apelidos, nomes de batismo, mascotes, estádios, Copas, fundação de clubes), todos de antes de 2026 e conferidos na Wikipédia (pt/en), FIFA e sites dos clubes. Cada fato traz a resposta, apelidos aceitos e 2 mentiras da casa.
+- **Conteúdo:** 70 fatos clássicos (meta; entregues 116, ver 50.6) (apelidos, nomes de batismo, mascotes, estádios, Copas, fundação de clubes), todos de antes de 2026 e conferidos na Wikipédia (pt/en), FIFA e sites dos clubes. Cada fato traz a resposta, apelidos aceitos e 2 mentiras da casa.
 
 ### 50.4 Sexta-Feira: por que os comandos não funcionavam
 
@@ -3536,3 +3536,21 @@ Sem pose no comando, ela escolhe: parabéns/campeão → comemorando; pergunta �
 - Rosto de verdade dos craques na pista (direito de imagem; vai o "carro" com as iniciais e a cor do piloto).
 - Caô com temas fora do futebol (fica para uma rodada de conteúdo).
 - Votação do Caô no grupo (o voto público deixa copiar).
+
+### 50.6 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Corrida de Craques | 2 a 6 pilotos, 10 rodadas, chegada na casa 7 | Igual. Sorteia craques conhecidos (Wikipédia ≥ 80 idiomas, sem goleiro) com os números das 6 categorias básicas; base vazia cancela com aviso |
+| Categorias da Corrida | as da base de jogadores | 12 (gols, jogos, seleção, gols na seleção, gigantes, baixinhos, rodados, veterano, garotada, fama, Copas, garçons); categorias opostas nunca seguidas |
+| Escolhas | acelera, segura, nitro (1 vez) | Igual; quem não escolhe segura e perde a vez (2 faltas = fora); a rodada fecha antes quando todos escolhem |
+| Imagem da pista | uma linha por piloto + chegada quadriculada | Largada, rodada, revelação (com a casa anterior tracejada e "acelerou +2"/"NITRO") e final |
+| Caô | 3 a 8 pessoas, 5 rodadas, mentira e voto no privado | Igual; *carta* no grupo manda o privado de novo; número no grupo durante o voto ganha aviso |
+| Fatos do Caô | 70 | 116, com resposta, apelidos aceitos e 2 mentiras da casa |
+| Pontos do Caô | +2 verdade, +1 por enganado | Igual; revelação mostra o "melhor caô" da rodada |
+| Sexta: marcação | ler `data.contextInfo` | Feito, mais o "@número" escrito no texto |
+| Sexta: comandos | pose sem dois-pontos, status, aprender, privado | Feito; *sexta* sozinho mostra como usar; "sexta às 21:30..." continua ignorado |
+| Novidades | entrada de 10/12 | Feita (Corrida, Caô e a Sexta atendendo; a da Sexta também vai para grupo só de Impostor) |
+| Testes | jogos inteiros + Sexta | 7 em `tests/rodada50.test.ts` e 5 novos em `tests/sexta.test.ts`; 310 no total, todos passando; tipos e build sem erro |
+
+**Não testado:** a marcação com o WhatsApp de verdade (daqui não há acesso à Evolution). É o primeiro teste depois de publicar.

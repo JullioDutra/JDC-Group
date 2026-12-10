@@ -33,6 +33,8 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir batata quente', 'resposta certa passa a batata; pavio secreto'],
   ['abrir telefone sem fio', 'trios: a dica passa de mão em mão no privado'],
   ['abrir brasileirão', 'seu clube num campeonato de pontos corridos'],
+  ['abrir corrida', 'cada um com um craque: acelera ou segura?'],
+  ['abrir caô', 'invente a mentira; ache a verdade (privado)'],
   ['top 100', 'a lista do dia (1 vez por dia)'],
 ];
 

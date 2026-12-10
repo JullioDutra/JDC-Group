@@ -70,6 +70,10 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   telefone: { name: 'Telefone sem Fio', maxPlayers: 12, minPlayers: 3, joinUntil: 0, seconds: 45, rounds: 6 },
   // Brasileirão do Grupo (rodada 24): 75 s por rodada; as rodadas saem da tabela (todos contra todos).
   campeonato: { name: 'Brasileirão do Grupo', maxPlayers: 8, minPlayers: 3, joinUntil: 0, seconds: 75 },
+  // Corrida de Craques (plano 50): 40 s por rodada, até 10 categorias; cada um tem um craque (ninguém entra depois).
+  corrida: { name: 'Corrida de Craques', maxPlayers: 6, minPlayers: 2, joinUntil: 0, seconds: 40, rounds: 10 },
+  // Caô (plano 50): 75 s para a mentira (privado), 45 s para o voto (privado), 5 rodadas.
+  cao: { name: 'Caô', maxPlayers: 8, minPlayers: 3, joinUntil: 0, seconds: 75, rounds: 5 },
 };
 
 /** Jogos 1 x 1: quem aceitar entra e a partida começa sozinha. */

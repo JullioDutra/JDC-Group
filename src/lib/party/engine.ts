@@ -146,6 +146,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   // Brasileirão do Grupo (rodada 24): "abrir brasileirão (ida e volta)". Só "brasileirão" continua sendo o simulador.
   const cp = norm.match(/^(abrir|jogar) (o )?(brasileirao|campeonato|campeonato brasileiro)( do grupo)?( (ida e volta|turno e returno|dois turnos|2 turnos))?$/);
   if (cp) return { game: 'campeonato', rest: cp[5] ? 'ida e volta' : '' };
+  // Corrida de Craques e Caô (plano 50).
+  if (/^(abrir|jogar) (a )?corrida( de craques| dos craques| maluca)?$/.test(norm)) return { game: 'corrida', rest: '' };
+  if (/^(abrir|jogar) (o )?(cao|jogo do cao|caozeiro|mentiroso|jogo do mentiroso)$/.test(norm)) return { game: 'cao', rest: '' };
   // Telefone sem Fio (rodada 24): "abrir telefone sem fio (tema)".
   const tf = norm.match(/^(abrir|jogar) (o )?telefone( sem fio)?(?: (?:de |do |da |dos |das )?(.+))?$/);
   if (tf) return { game: 'telefone', rest: tf[4] ?? '' };
@@ -423,6 +426,16 @@ function lobbyCaption(state: PartyState): string {
     lines.push(
       `Tema: *${telefonePackLabel(state)}*.${state.pack ? '' : ' Outros: *abrir telefone sem fio futebol*, *geral* ou um tema do Impostor.'}`,
       `Em trios: 3, 6, 9 ou 12 pessoas. Tudo acontece no *privado do bot*. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'corrida') {
+    lines.push(
+      'Cada piloto recebe um craque sorteado no começar. A cada rodada, uma categoria: *acelera*, *segura* ou *nitro*.',
+      `De ${cfg.minPlayers} a ${cfg.maxPlayers} pilotos. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'cao') {
+    lines.push(
+      'Cada um inventa um caô (resposta falsa) no *privado do bot*; depois todos votam, no privado, na verdade.',
+      `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
     );
   } else if (state.game === 'batata') {
     lines.push(

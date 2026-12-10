@@ -24,6 +24,7 @@ import { IMPOSTOR_RULES, answersInPrivate, cardText, impostorThemesText, questio
 import { schedule as scheduleTimer } from '../party/common';
 import { duplasCard } from '../party/duplas';
 import { telefonePrivate } from '../party/telefone';
+import { caoPrivate } from '../party/cao';
 import { ACTIVATE_IMPOSTOR, IMPOSTOR_GROUP_HELP, isImpostorOnly, setImpostorOnly } from './groupMode';
 import type { SimData } from '../sim/brasileirao';
 import { SIM_COMMAND, simulatorText } from '../sim/text';
@@ -36,6 +37,7 @@ import { allBotIds, handleSextaAdmin, hasMarks, mentionsBot, sextaMentionReply, 
 import {
   DuplasParty,
   TelefoneParty,
+  CaoParty,
   ImpostorParty,
   IncomingMessage,
   Match,
@@ -488,6 +490,9 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
   // Telefone sem Fio (rodada 24): cada etapa é respondida no privado.
   const tel = await telefonePrivateMessage(msg.text, ids, deps);
   if (tel) return tel;
+  // Caô (plano 50): a mentira e o voto vão no privado.
+  const cao = await caoPrivateMessage(msg.text, ids, deps);
+  if (cao) return cao;
   // Impostor da Pergunta e Interrogatório: o que não é pedido de carta vira a resposta (rodadas 21 e 23).
   for (let attempt = 0; attempt < 3; attempt++) {
     const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
@@ -519,6 +524,37 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     if (!conflict) return [];
   }
   return [text('Não consegui anotar agora. Manda a resposta de novo.')];
+}
+
+/** Caô no privado: anota a mentira ou o voto; null = a pessoa não está numa partida. */
+async function caoPrivateMessage(raw: string, ids: string[], deps: EngineDeps): Promise<Outgoing[] | null> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const matches = await deps.store.openMatchesByGame('cao').catch(() => []);
+    let conflict = false;
+    for (const m of matches) {
+      const st = m.state as CaoParty;
+      if (st.status !== 'PLAYING') continue;
+      const jid = st.players.find((p) => sameMember(ids, p.jid))?.jid;
+      if (!jid) continue;
+      const result = caoPrivate(st, jid, raw);
+      if (!result.changed) return [text(result.reply)];
+      const nowMs = (deps.now ?? (() => new Date()))().getTime();
+      const out: Outgoing[] = [text(result.reply)];
+      // Todos mandaram: o prazo vence agora e o grupo avança.
+      if (result.all) {
+        const timer = scheduleTimer(st, 0, nowMs, 'cao') as Extract<Outgoing, { type: 'schedule' }>;
+        out.push({ ...timer, groupJid: m.groupJid });
+      }
+      st.updatedAt = nowMs;
+      if (!(await deps.store.saveMatch(m))) {
+        conflict = true;
+        break;
+      }
+      return out;
+    }
+    if (!conflict) return null;
+  }
+  return [text('Não consegui anotar agora. Manda de novo.')];
 }
 
 /** Telefone sem Fio no privado: anota a parte de quem está na vez; null = a pessoa não está numa partida. */
