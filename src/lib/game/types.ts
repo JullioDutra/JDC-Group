@@ -192,7 +192,8 @@ export type PartyGame =
   | 'corrida'
   | 'cao'
   | 'proibida'
-  | 'maria';
+  | 'maria'
+  | 'abecedario';
 
 export interface PartyPlayer {
   jid: string;
@@ -893,6 +894,37 @@ export interface ProibidaParty extends PartyBase {
 }
 
 /**
+ * Abecedário (rodada 27): um tema e as letras de A a Z, em ordem. Cada um, na
+ * sua vez, diz uma resposta com a letra; errou, repetiu ou estourou o tempo,
+ * está fora. Sobra 1.
+ */
+export interface AbecedarioParty extends PartyBase {
+  game: 'abecedario';
+  /** Tema (id) escolhido na abertura; null = sorteado no começar. */
+  theme: string | null;
+  /** Filtro do sorteio do tema. */
+  pack: 'futebol' | 'geral' | null;
+  /** Ordem da vez (jids), sorteada no começar. */
+  order: string[];
+  /** Letras do tema, em ordem (as impossíveis ficam de fora). */
+  letters: string[];
+  /** Posição na lista de letras, volta (0 = 1ª) e quem está na vez (posição em order). */
+  letter: number;
+  lap: number;
+  turn: number;
+  /** Respostas certas, na ordem. */
+  log: Array<{ letter: string; jid: string; word: string; lap: number }>;
+  /** Respostas já ditas (forma normalizada da lista, para não repetir). */
+  used: string[];
+  /** Eliminados, na ordem em que caíram. */
+  out: Array<{ jid: string; letter: string; why: 'erro' | 'repetida' | 'tempo'; word?: string }>;
+  /** Última eliminação por resposta recusada que o "vale" ainda desfaz. */
+  appeal: { jid: string; word: string; key: string; letter: string; lap: number; log: number; out: number } | null;
+  /** Quantas respostas certas cada um deu. */
+  hits: Record<string, number>;
+}
+
+/**
  * Maria vai com as Outras (rodada 26): uma pergunta aberta, resposta no
  * privado; quem acompanha a maioria pontua.
  */
@@ -981,6 +1013,7 @@ export type PartyState =
   | QuizParty
   | IntrusoParty
   | MelhorTimeParty
+  | AbecedarioParty
   | AlfabetoParty
   | ChuteParty
   | SobreviventeParty
@@ -1029,6 +1062,8 @@ export interface RankingRow {
   wins: number;
   draws: number;
   losses: number;
+  /** Pontos tirados pelo admin por trapaça comprovada (plano 52); some na virada de temporada. */
+  penalty?: number;
 }
 
 /** Mensagem recebida do WhatsApp, já normalizada pelo adaptador. */

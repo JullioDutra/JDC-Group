@@ -32,6 +32,17 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-10c',
+    date: '10/12',
+    pose: 'atencao',
+    line: 'Jogo novo de A a Z. E um recado: trapaça agora custa pontos no ranking. Tô de olho.',
+    items: [
+      { head: 'Jogo novo: Abecedário', lines: ['Mande: abrir abecedário times. Um por vez,', 'de A a Z; errou ou travou, está fora.'] },
+      { head: '36 temas no Abecedário', lines: ['Times, craques, cidades, nomes, frutas...', 'Mande: temas do abecedário.'] },
+      { head: 'Trapaça custa pontos', lines: ['Trapaça comprovada: o admin tira pontos', 'do ranking. Mande: punições.'], games: ['impostor'] },
+    ],
+  },
+  {
     id: '2026-12-10b',
     date: '10/12',
     pose: 'comemorando',

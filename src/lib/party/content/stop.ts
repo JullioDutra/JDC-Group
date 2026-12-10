@@ -1,4 +1,5 @@
 import { IMPOSTOR_SECRETS } from './impostor';
+import { ABC_EXTRA_CORES, ABC_EXTRA_ESPORTES, ABC_EXTRA_FRUTAS, ABC_EXTRA_INSTRUMENTOS, ABC_EXTRA_TECNICOS } from './abecedario-listas';
 import { STOP_AVES, STOP_DOCES, STOP_EXTRA_ARGENTINOS, STOP_EXTRA_GRINGOS, STOP_PLANTAS, STOP_EXTRA_HEROIS } from './rodada26';
 
 /**
@@ -160,9 +161,9 @@ export const STOP_CATEGORIES: StopCategory[] = [
   { id: 'pais', label: 'País', kind: 'list', words: PAISES },
   { id: 'cidade', label: 'Cidade', kind: 'list', words: [...CIDADES] },
   { id: 'animal', label: 'Animal', kind: 'list', words: ANIMAIS },
-  { id: 'fruta', label: 'Fruta', kind: 'list', words: FRUTAS },
+  { id: 'fruta', label: 'Fruta', kind: 'list', words: [...FRUTAS, ...ABC_EXTRA_FRUTAS] },
   { id: 'profissao', label: 'Profissão', kind: 'list', words: PROFISSOES },
-  { id: 'cor', label: 'Cor', kind: 'list', words: CORES },
+  { id: 'cor', label: 'Cor', kind: 'list', words: [...CORES, ...ABC_EXTRA_CORES] },
   { id: 'comida', label: 'Comida', kind: 'list', words: COMIDAS },
   { id: 'time', label: 'Time de futebol', kind: 'team', futebol: true },
   { id: 'jogador', label: 'Jogador de futebol', kind: 'player', futebol: true },
@@ -173,7 +174,7 @@ export const STOP_CATEGORIES: StopCategory[] = [
   { id: 'filme', label: 'Filme ou série', kind: 'list', words: fromImpostor('filme', 'série') },
   { id: 'carro', label: 'Carro', kind: 'list', words: [...fromImpostor('carro'), ...CARROS_EXTRA] },
   { id: 'bebida', label: 'Bebida', kind: 'list', words: fromImpostor('bebida') },
-  { id: 'esporte', label: 'Esporte', kind: 'list', words: fromImpostor('esporte') },
+  { id: 'esporte', label: 'Esporte', kind: 'list', words: [...fromImpostor('esporte'), ...ABC_EXTRA_ESPORTES] },
   {
     id: 'artista', label: 'Cantor ou banda', kind: 'list',
     words: fromImpostor('artista brasileiro', 'cantor internacional', 'banda brasileira', 'banda internacional'),
@@ -182,7 +183,7 @@ export const STOP_CATEGORIES: StopCategory[] = [
 
 // Rodada 11: categorias do "abrir stop futebol" e mais duas gerais (história e anime).
 STOP_CATEGORIES.push(
-  { id: 'tecnico', label: 'Técnico de futebol', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('técnico'), ...TECNICOS_EXTRA] },
+  { id: 'tecnico', label: 'Técnico de futebol', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('técnico'), ...TECNICOS_EXTRA, ...ABC_EXTRA_TECNICOS] },
   { id: 'estadio', label: 'Estádio', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('estádio'), ...ESTADIOS_EXTRA] },
   { id: 'goleiro', label: 'Goleiro', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('goleiro'), ...GOLEIROS_EXTRA] },
   { id: 'narrador', label: 'Narrador ou comentarista', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('narrador e comentarista'), ...NARRADORES_EXTRA] },
@@ -269,7 +270,7 @@ STOP_CATEGORIES.push(
     id: 'famoso', label: 'Famoso da TV', kind: 'list',
     words: [...fromImpostor('apresentador de TV', 'comediante', 'ator ou atriz brasileira'), ...FAMOSOS_EXTRA],
   },
-  { id: 'instrumento', label: 'Instrumento musical', kind: 'list', words: [...fromImpostor('instrumento musical'), ...INSTRUMENTOS_EXTRA] },
+  { id: 'instrumento', label: 'Instrumento musical', kind: 'list', words: [...fromImpostor('instrumento musical'), ...INSTRUMENTOS_EXTRA, ...ABC_EXTRA_INSTRUMENTOS] },
   { id: 'competicao', label: 'Competição de futebol', kind: 'list', futebol: true, onlyFutebol: true, words: [...fromImpostor('competição'), ...COMPETICOES_EXTRA] },
   {
     id: 'giria', label: 'Gíria ou lance do futebol', kind: 'list', futebol: true, onlyFutebol: true,

@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { RankingRow } from '../game/types';
 import { C, DISPLAY, box, brand, fit, pill, stage, txt } from './theme';
 import { aproveitamentoText } from '../game/season';
+import { rankingPoints } from '../game/points';
 
 /**
  * Imagem da virada de temporada: pódio dos 3 primeiros, a tabela até o 10º,
@@ -25,7 +26,7 @@ const MEDAL = ['#FFD54A', '#D9E2E7', '#E39A5B'];
 /** Largura da barra de partidas por jogo (nome 300 + barra + número 70 + espaços = largura útil). */
 const BAR = 570;
 const upper = (s: string) => s.toLocaleUpperCase('pt-BR');
-const points = (r: RankingRow) => r.wins * 3 + r.draws;
+const points = rankingPoints;
 const day = (iso: string) => {
   const d = new Date(new Date(iso).getTime() - 3 * 3600_000); // Brasília
   return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;

@@ -1,5 +1,6 @@
 import { PARTY_CONFIG } from '../party/common';
 import type { Store } from '../store/types';
+import { playedPoints, rankingPoints } from './points';
 import type { Outgoing, PartyGame, RankingRow } from './types';
 
 /**
@@ -8,10 +9,10 @@ import type { Outgoing, PartyGame, RankingRow } from './types';
  * ranking final no histórico e zera o placar para a próxima.
  */
 const text = (t: string): Outgoing => ({ type: 'text', text: t });
-const points = (r: RankingRow) => r.wins * 3 + r.draws;
+const points = rankingPoints;
 
 /** Aproveitamento: pontos ganhos sobre os possíveis (3 por jogo). Sem jogos: null. */
-export const aproveitamento = (r: RankingRow): number | null => (r.games ? points(r) / (3 * r.games) : null);
+export const aproveitamento = (r: RankingRow): number | null => (r.games ? playedPoints(r) / (3 * r.games) : null);
 /** "67%" (ou "—" sem jogos). */
 export function aproveitamentoText(r: RankingRow): string {
   const a = aproveitamento(r);

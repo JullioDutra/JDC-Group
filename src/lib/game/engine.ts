@@ -15,9 +15,11 @@ import { applyClubCorrection, applyCorrection, applyFamousName, applyMultiCorrec
 import { firstName, formatNumber, looksLikePlayerName, normalize } from './text';
 import { createParty, handlePartyMessage, handlePartyTick, isPartyStale, parsePartyStart, recordPartyIfFinished } from '../party/engine';
 import { anagramThemesText } from '../party/anagrama';
+import { abcThemesText } from '../party/abecedario';
 import { cravadaThemesImage } from '../party/content/cravada';
 import { playedTodayKey, resetTodayKey } from '../party/top100';
 import { dayKey } from '../party/content/top100';
+import { handlePunicao } from './punicao';
 import { championsText, seasonTurnover, shortDay } from './season';
 import { NEXT_BLOCK_KIND, blockedNames, sameMember, targetsOf } from './blocks';
 import { IMPOSTOR_RULES, answersInPrivate, cardText, impostorThemesText, questionAnswer } from '../party/impostor';
@@ -746,6 +748,7 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
   if (norm === 'modos' || norm === 'temas') return [{ type: 'image', image: { kind: 'modes' } }];
   if (LIGAS_COMMAND.test(norm)) return [ligasOutgoing()];
   if (/^temas (do |de )?anagramas?$/.test(norm) || /^anagramas? temas$/.test(norm)) return [text(anagramThemesText())];
+  if (/^temas (do |de |da )?(abecedario|a a z)$/.test(norm) || /^abecedario temas$/.test(norm)) return [text(abcThemesText())];
   if (/^temas (da |de )?cravada$/.test(norm) || /^cravada temas$/.test(norm)) return [cravadaThemesImage()];
   if (/^temas (do |de )?impostor$/.test(norm)) return [text(impostorThemesText('', onlyImpostor))];
   // "ranking": do 1º ao 10º. "ranking b": do 11º ao 20º.
@@ -768,6 +771,9 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
     if (!manager) return [text('Só o admin do bot faz a virada de temporada.')];
     return seasonTurnover(store, msg.groupJid, msg.groupName, now);
   }
+  // Punição de pontos (plano 52): "punir @fulano 6 motivo" e "perdoar @fulano" (admin); "punições" (todos).
+  const punicao = await handlePunicao(msg, store, manager, now);
+  if (punicao) return punicao;
   // Bloqueio do "próxima": o admin marca (@), responde a mensagem da pessoa ou digita o número.
   const nextCmd = norm.match(/^(bloquear|tirar|proibir|desativar|liberar|desbloquear|devolver|ativar) (o |a )?(proxima|proximo)\b/);
   if (nextCmd) {

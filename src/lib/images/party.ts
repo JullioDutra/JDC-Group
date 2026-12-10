@@ -32,6 +32,10 @@ function colorOf(state: PartyState, jid: string): string {
 // ---------- Sala aberta ----------
 
 const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: string[] }>> = {
+  abecedario: {
+    subtitle: `De A a Z · um por vez · 2 a 12 pessoas`,
+    rules: ['Um tema. O 1º diz um com A, o 2º com B, o 3º com C...', 'Errou, repetiu ou estourou o tempo: está fora.', 'No Z volta para o A, com menos tempo. Sobra 1.'],
+  },
   corrida: {
     subtitle: `Até ${PARTY_CONFIG.corrida.rounds} categorias · 2 a 6 pilotos`,
     rules: ['Cada um recebe um craque sorteado: é o seu carro.', 'Rodada: uma categoria. Acelera, segura ou nitro.', 'Craque bem na categoria anda; mal, volta. 1º na bandeira vence.'],

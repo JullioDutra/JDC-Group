@@ -7,7 +7,7 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
-import type { AnagramaParty, BatataParty, CampeonatoParty, CaoParty, CorridaParty, MariaParty, ProibidaParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
+import type { AnagramaParty, BatataParty, CampeonatoParty, CaoParty, CorridaParty, MariaParty, AbecedarioParty, ProibidaParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
 import { GUERRA_RULES, finishGuerra, guerraAnswer, guerraTimeout, newGuerra, openGuerraRound, skipGuerra, startGuerra } from './guerra';
 import { DUPLAS_RULES, duplasAnswer, duplasTimeout, finishDuplas, newDuplas, openDuplasRound, skipDuplas, startDuplas } from './duplas';
 import { MALETA_RULES, finishMaleta, maletaAnswer, maletaTimeout, newMaleta, openMaletaRound, skipMaleta, startMaleta } from './maleta';
@@ -20,6 +20,7 @@ import { TELEFONE_RULES, finishTelefone, newTelefone, openTelefoneRound, skipTel
 import { CAMPEONATO_RULES, campeonatoAnswer, campeonatoBoard, campeonatoTimeout, finishCampeonato, newCampeonato, openCampeonatoRound, skipCampeonato, startCampeonato } from './campeonato';
 import { CAO_RULES, caoAnswer, caoTimeout, finishCao, newCao, openCaoRound, skipCao, startCao } from './cao';
 import { CORRIDA_RULES, corridaAnswer, corridaTimeout, finishCorrida, newCorrida, openCorridaRound, skipCorrida, startCorrida } from './corrida';
+import { ABECEDARIO_RULES, abecedarioAnswer, abecedarioBoard, abecedarioTimeout, finishAbecedario, newAbecedario, skipAbecedario, startAbecedario } from './abecedario';
 import { PROIBIDA_RULES, finishProibida, newProibida, openProibidaRound, proibidaAnswer, proibidaTimeout, skipProibida, startProibida } from './proibida';
 import { MARIA_RULES, finishMaria, mariaAnswer, mariaTimeout, newMaria, openMariaRound, skipMaria, startMaria } from './maria';
 import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagramaRound, skipAnagrama, startAnagrama } from './anagrama';
@@ -28,7 +29,7 @@ import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagr
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty;
 
 export interface PartyModule {
   rules: string[];
@@ -301,7 +302,19 @@ const maria: PartyModule = {
   seenItems: (s) => (s as MariaParty).prompts,
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria };
+const abecedario: PartyModule = {
+  rules: ABECEDARIO_RULES,
+  create: () => newAbecedario(),
+  start: async (s, d) => startAbecedario(s as AbecedarioParty, d),
+  answer: (s, p, m, d, save) => abecedarioAnswer(s as AbecedarioParty, p, m, d, save),
+  timeout: (s, d) => abecedarioTimeout(s as AbecedarioParty, d),
+  skip: (s, d) => skipAbecedario(s as AbecedarioParty, d),
+  finish: (s, reason) => finishAbecedario(s as AbecedarioParty, reason),
+  board: (s, final) => abecedarioBoard(s as AbecedarioParty, final),
+  seenItems: (s) => ((s as AbecedarioParty).theme ? [(s as AbecedarioParty).theme!] : []),
+};
+
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

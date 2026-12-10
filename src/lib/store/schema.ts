@@ -121,6 +121,8 @@ export const SCHEMA_STATEMENTS: string[] = [
   // Correções do admin (prioridade sobre Wikidata e IA) e as chaves dos nomes
   // famosos aceitos, que a carga do Wikidata não apaga.
   `ALTER TABLE players ADD COLUMN IF NOT EXISTS manual jsonb NOT NULL DEFAULT '{}'`,
+  // Punição do admin por trapaça comprovada (plano 52): pontos tirados nesta temporada.
+  `ALTER TABLE group_stats ADD COLUMN IF NOT EXISTS penalty integer NOT NULL DEFAULT 0`,
   `ALTER TABLE players ADD COLUMN IF NOT EXISTS manual_keys text[] NOT NULL DEFAULT '{}'`,
   `CREATE INDEX IF NOT EXISTS players_sitelinks ON players (sitelinks DESC)`,
   // O que cada grupo já viu em cada jogo (sorteio prioriza o que é novo).

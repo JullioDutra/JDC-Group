@@ -39,6 +39,7 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir mata-mata', 'seu clube; o pior valor é eliminado'],
   ['abrir palavra proibida', 'explique sem as palavras proibidas'],
   ['abrir maria', 'pense como a maioria; sozinho = ovelha'],
+  ['abrir abecedário', 'de A a Z, um por vez; errou, está fora'],
   ['top 100', 'a lista do dia (1 vez por dia)'],
 ];
 

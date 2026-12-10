@@ -126,6 +126,11 @@ export interface Store {
   /** Resultado de uma sala: vitória para os vencedores, derrota para os demais. */
   recordResults(groupJid: string, rows: Array<{ player: MatchPlayer; result: 'win' | 'draw' | 'loss' }>): Promise<void>;
   getRanking(groupJid: string, limit: number): Promise<RankingRow[]>;
+  /**
+   * Soma `delta` à punição de quem já está no ranking da temporada (negativo perdoa; nunca fica
+   * abaixo de zero). Devolve a punição nova, ou null se a pessoa não está no ranking.
+   */
+  addPenalty(groupJid: string, jid: string, delta: number): Promise<number | null>;
 
   // ----- Temporadas -----
   /** Temporada aberta do grupo (cria a 1ª, a partir da primeira partida, se não houver). */

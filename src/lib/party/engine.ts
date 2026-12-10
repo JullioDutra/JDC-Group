@@ -71,6 +71,7 @@ import { MATA_RULES, guerraTitle, newGuerra } from './guerra';
 import { CARREIRA_INVERTIDA_RULES, TRAJETORIA_RULES, carreiraTitle, newCarreira } from './carreira';
 import { duplasPackLabel, newDuplas } from './duplas';
 import { BATATA_LIVES, newBatata } from './batata';
+import { VALE_COMMAND, abcThemesText, abecedarioAppeal, findAbcTheme, getAbcTheme, newAbecedario } from './abecedario';
 import { newTelefone, telefonePackLabel } from './telefone';
 import { newCampeonato } from './campeonato';
 import { PACK_LABEL, maletaPackOf } from './content/maletas';
@@ -146,6 +147,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (mm) return { game: 'guerra', rest: `mata ${mm[5] ?? ''}`.trim() };
   const gc = norm.match(/^(abrir|jogar) (a )?guerra( de clubes| dos clubes| de times| dos times)?(?: (.+))?$/);
   if (gc) return { game: 'guerra', rest: gc[4] ?? '' };
+  // Abecedário (rodada 27): "abrir abecedário (tema|futebol|geral)", "abrir de a a z".
+  const abc = norm.match(/^(abrir|jogar) (o )?(abecedario|a a z|de a a z|do a ao z|a ate z|abc)(?: (.+))?$/);
+  if (abc) return { game: 'abecedario', rest: abc[4] ?? '' };
   // Batata Quente (rodada 24): "abrir batata quente (futebol|geral)".
   const bq = norm.match(/^(abrir|jogar) (a )?batata( quente)?(?: (futebol|geral|conhecimentos gerais))?$/);
   if (bq) return { game: 'batata', rest: bq[4] ?? '' };
@@ -314,6 +318,13 @@ export async function createParty(
     const pack = rest ? findImpostorTheme(rest) : undefined;
     if (rest && !pack) return [text(impostorThemesText(`Não achei o tema "${rest}". O Telefone sem Fio usa os temas do Impostor: *abrir telefone sem fio* + tema.`))];
     state = { ...base('telefone', host, nowMs), ...newTelefone(pack ?? null) } as PartyState;
+  } else if (start.game === 'abecedario') {
+    // "abrir abecedário times": tema escolhido; "futebol"/"geral": sorteio só daquele tipo.
+    const rest = start.rest.trim();
+    const pack = rest === 'futebol' ? 'futebol' : ['geral', 'gerais', 'sem futebol'].includes(rest) ? 'geral' : null;
+    const theme = rest && !pack ? findAbcTheme(rest) : undefined;
+    if (rest && !pack && !theme) return [text(abcThemesText(`Não achei o tema "${rest}".`))];
+    state = { ...base('abecedario', host, nowMs), ...newAbecedario(theme?.id ?? null, pack) } as PartyState;
   } else if (start.game === 'batata') {
     const category = start.rest === 'futebol' ? 'futebol' : start.rest ? 'geral' : null;
     state = { ...base('batata', host, nowMs), ...newBatata(category) } as PartyState;
@@ -471,6 +482,12 @@ function lobbyCaption(state: PartyState): string {
     lines.push(
       'Responda no *privado do bot* o que a MAIORIA vai responder. Quem fica sozinho leva a 🐑 ovelha negra.',
       `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'abecedario') {
+    const theme = state.theme ? getAbcTheme(state.theme) ?? null : null;
+    lines.push(
+      `Tema: *${theme?.label ?? (state.pack === 'futebol' ? 'sorteado (futebol)' : state.pack === 'geral' ? 'sorteado (sem futebol)' : 'sorteado no começar')}*. De A a Z, um por vez, na ordem sorteada. Errou, repetiu ou estourou o tempo: está fora.`,
+      `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem. Temas: *temas do abecedário*.`,
     );
   } else if (state.game === 'batata') {
     lines.push(
@@ -708,6 +725,12 @@ export async function handlePartyMessage(
     return moduleOf(state).answer(state, joined, msg, deps, save);
   }
 
+  // Abecedário: "vale" do anfitrião ou do admin desfaz a última eliminação por resposta recusada.
+  if (state.game === 'abecedario' && state.status === 'PLAYING' && isHost && VALE_COMMAND.test(norm)) {
+    const undone = abecedarioAppeal(state, deps);
+    if (undone) return save(undone);
+  }
+
   if (state.status !== 'PLAYING' || !player) return [];
 
   // "próxima" de quem o admin bloqueou não vale (avisa uma vez por rodada).
@@ -723,7 +746,7 @@ export async function handlePartyMessage(
 
   // "próxima" no meio da rodada (anfitrião): revela e já abre a seguinte, sem pausa.
   if (NEXT_WORDS.includes(norm) && !isHost) return []; // comando, nunca palpite
-  if (NEXT_WORDS.includes(norm) && isHost && !['melhortime', 'top10', 'sobrevivente', 'draft', 'grade', 'penaltis', 'impostor'].includes(state.game)) {
+  if (NEXT_WORDS.includes(norm) && isHost && !['melhortime', 'top10', 'sobrevivente', 'draft', 'grade', 'penaltis', 'impostor', 'abecedario'].includes(state.game)) {
     const out = await skipRound(state, deps);
     if (state.status === 'PLAYING' && state.intermission) {
       const next = resumeNext(state, deps);
@@ -874,7 +897,7 @@ async function closeOnTimeout(state: PartyState, deps: PartyDeps): Promise<Outgo
 
 function canJoinLate(state: PartyState): boolean {
   const limit = PARTY_CONFIG[state.game].joinUntil;
-  if (state.game === 'melhortime') return false;
+  if (state.game === 'melhortime' || state.game === 'abecedario') return false;
   if (state.game === 'top10') return state.found.filter(Boolean).length < limit;
   return state.round < limit; // round é 0-based: rodadas 1 e 2
 }

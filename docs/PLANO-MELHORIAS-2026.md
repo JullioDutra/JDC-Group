@@ -3708,3 +3708,23 @@ Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +
   - Punição automática (o bot não acusa ninguém; quem decide é o admin).
   - Tirar vitórias ou jogos do ranking: a punição mexe só nos pontos.
   - Abecedário com letra sorteada fora de ordem (o pedido é de A a Z).
+
+### 52.6 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Abecedário: jogo | Um por vez, de A a Z, ordem sorteada; errou, repetiu ou estourou o tempo, está fora; 2 a 12 pessoas | Igual. Conversa e mensagem com outra letra não contam; o relógio segue |
+| Letras impossíveis | Puladas, com aviso no começo | Igual (ex.: Frutas pula K, W, X e Y). O tema Jogador de futebol usa A–Z sem Q, U, X e Y |
+| Voltas | Do Z volta ao A, sem repetir; 25 s, 20 s, 15 s e 10 s | Igual; depois de 6 voltas, quem está de pé empata |
+| *vale* | Anfitrião ou admin desfaz a eliminação injusta | Igual: a pessoa volta e a resposta conta, até a próxima resposta |
+| Pontos | +1 por acerto, +5 para o campeão; ranking com vitória e derrota | Igual |
+| Temas | 30+ | **36** (8 de futebol e 28 gerais); *temas do abecedário* mostra a lista |
+| Listas novas | 150+ respostas cada | Times de futebol 462 (+ clubes da base do bot; único tema com as 26 letras) · Times brasileiros 184 · Jogador brasileiro 201 · Nome de menino 195 · Nome de menina 169 · Verbo 224 · Cidade brasileira 209 |
+| Extra (não planejado) | — | Reforço no Stop: +29 frutas, +24 cores, +61 esportes, +31 instrumentos e +41 técnicos (também valem no Abecedário) |
+| Punição: comandos | *punir @pessoa 6 motivo*, pela resposta ou pelo nome; *perdoar*; *punições* | Igual. Também *tirar a punição de João*. Só uma pessoa por vez |
+| Punição: limites | 1 a 30 pontos, motivo obrigatório, só quem está no ranking | Igual |
+| Ranking | PTS = 3V + E − punição; vermelho ao lado do nome; ordem com desconto | Igual, no banco, na imagem, no texto e na virada de temporada. O aproveitamento continua contando só os jogos |
+| Temporada nova | Zera as punições | Igual; o ranking fechado guarda a punição de cada um |
+| Onde aparece | Só na *ajuda adm* | Comandos do admin só na *ajuda adm*. **Mudança:** *punições* entrou na página e nas novidades, para o grupo saber que trapaça custa pontos |
+| Novidades | — | Entrada 2026-12-10c: Abecedário, 36 temas e "Trapaça custa pontos" (este também no grupo só de Impostor) |
+| Testes | — | `tests/rodada52.test.ts` (7 testes); suíte completa verde |

@@ -18,6 +18,7 @@ import { conexoesBoard, flagQuiz, gradeBoard, textBoard, top100Board, trailBoard
 import { helpMenu } from './help';
 import { seasonImage } from './season';
 import { aproveitamentoText } from '../game/season';
+import { rankingPoints } from '../game/points';
 import { draftBoard, intrusoBoard, lineupQuiz, partyLobby, partyScore, partyTable, top10Board } from './party';
 import { BODY, C, DISPLAY, H, SIDE_COLOR, W, ball, box, brand, fit, formationStrip, pill, stage, txt } from './theme';
 
@@ -301,6 +302,9 @@ function pitch(state: MatchState): ReactElement {
 
 // ---------- 5. Ranking do grupo ----------
 
+/** Vermelho de cartão: a punição do admin no ranking. */
+const PENALTY_RED = '#FF4D5E';
+
 function ranking(groupName: string, rows: RankingRow[], season?: number, since?: string, start = 1, more = false): ReactElement {
   const cell = (v: string | number, width: number, strong = false) =>
     txt(v, { width, justifyContent: 'center', fontSize: 34, fontWeight: strong ? 700 : 500, color: strong ? C.lime : C.white });
@@ -330,12 +334,20 @@ function ranking(groupName: string, rows: RankingRow[], season?: number, since?:
             border: `2px solid ${leader(i) ? C.lime : C.panelLine}`,
           },
           txt(i + start, { width: 70, fontFamily: DISPLAY, fontSize: 40, color: leader(i) ? C.lime : C.muted }),
-          txt(upper(fit(r.name, 16)), { flexGrow: 1, fontFamily: DISPLAY, fontSize: 36, letterSpacing: 1 }),
-          cell(r.games, 76), cell(r.wins, 76), cell(r.draws, 76), cell(r.losses, 76), cell(r.wins * 3 + r.draws, 100, true),
+          // Punição do admin (plano 52): em vermelho ao lado do nome, já descontada dos pontos.
+          box(
+            { flexGrow: 1, flexShrink: 1, alignItems: 'center', gap: 12 },
+            txt(upper(fit(r.name, r.penalty ? 12 : 16)), { fontFamily: DISPLAY, fontSize: 36, letterSpacing: 1 }),
+            r.penalty ? pill(`−${r.penalty}`, PENALTY_RED, C.white, 22) : null,
+          ),
+          cell(r.games, 76), cell(r.wins, 76), cell(r.draws, 76), cell(r.losses, 76), cell(rankingPoints(r), 100, true),
           txt(aproveitamentoText(r), { width: 116, justifyContent: 'center', fontSize: 32, fontWeight: 700, color: C.white }),
         ),
       ),
     ),
+    rows.some((r) => r.penalty)
+      ? txt('Em vermelho: pontos tirados por punição · mande PUNIÇÕES', { fontSize: 24, fontWeight: 700, color: PENALTY_RED, justifyContent: 'center', marginBottom: 6, flexShrink: 0 })
+      : null,
     txt(start > 1 ? 'Mande RANKING para ver do 1º ao 10º' : more ? 'Mande RANKING B para ver do 11º ao 20º' : 'Mande INICIAR JOGO para subir na tabela', {
       fontSize: 30, fontWeight: 700, color: C.lime, justifyContent: 'center',
     }),

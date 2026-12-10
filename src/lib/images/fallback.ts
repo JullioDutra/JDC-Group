@@ -13,6 +13,7 @@ import { CHOICE_LABEL, CORRIDA_FINISH, corridaCat } from '../party/corrida';
 import { teamScores } from '../party/duplas';
 import { criterionLabel, parseCriterion } from '../party/gridCriteria';
 import { aproveitamentoText } from '../game/season';
+import { rankingPoints } from '../game/points';
 import { eleicaoText } from './eleicao';
 
 const GAME_NAME_FOR_TEXT = 'Duelo de Craques';
@@ -33,12 +34,12 @@ export function imageAsText(spec: ImageSpec): string | null {
     case 'season':
       return [
         `🏆 Fim da Temporada ${spec.season}: ${spec.rows[0]?.name ?? '—'} campeão!`,
-        ...spec.rows.slice(0, 10).map((r, i) => `${i + 1}º ${r.name} · ${r.wins * 3 + r.draws} pts (${r.wins}V ${r.draws}E ${r.losses}D)`),
+        ...spec.rows.slice(0, 10).map((r, i) => `${i + 1}º ${r.name} · ${rankingPoints(r)} pts (${r.wins}V ${r.draws}E ${r.losses}D${r.penalty ? ` · −${r.penalty} de punição` : ''})`),
         ...spec.highlights.map((h) => `${h.label}: ${h.name} (${h.value})`),
       ].join('\n');
     case 'ranking':
       return spec.rows.length
-        ? spec.rows.map((r, i) => `${i + (spec.start ?? 1)}º ${r.name} · ${r.wins * 3 + r.draws} pts · ${r.wins}V ${r.draws}E ${r.losses}D · ${aproveitamentoText(r)} de aproveitamento`).join('\n')
+        ? spec.rows.map((r, i) => `${i + (spec.start ?? 1)}º ${r.name} · ${rankingPoints(r)} pts${r.penalty ? ` (−${r.penalty} de punição)` : ''} · ${r.wins}V ${r.draws}E ${r.losses}D · ${aproveitamentoText(r)} de aproveitamento`).join('\n')
         : null;
     case 'kickoff':
     case 'pitch': {

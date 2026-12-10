@@ -1,6 +1,7 @@
 import type { Nomination, NominationInput, NominationResult } from '../awards/types';
 import type { Ballot, BallotInput, VoteEdition } from '../votacao/types';
 import type { MatchPlayer, PlayerProfile, RankingRow, Session, SessionState, Side } from '../game/types';
+import { rankingPoints } from '../game/points';
 import { nameKeys } from '../players/keys';
 import type { ManualClub, ManualEntry, ManualPosition, PlayerRecord, StatKey } from '../players/types';
 import type { MatchStats, RostoUpload, Season, Store } from './types';
@@ -354,8 +355,18 @@ export class MemoryStore implements Store {
 
   async getRanking(groupJid: string, limit: number) {
     return [...(this.stats.get(groupJid)?.values() ?? [])]
-      .sort((a, b) => b.wins * 3 + b.draws - (a.wins * 3 + a.draws) || b.wins - a.wins || a.games - b.games)
-      .slice(0, limit);
+      .sort((a, b) => rankingPoints(b) - rankingPoints(a) || b.wins - a.wins || a.games - b.games)
+      .slice(0, limit)
+      .map((r) => structuredClone(r));
+  }
+
+  async addPenalty(groupJid: string, jid: string, delta: number): Promise<number | null> {
+    const row = this.stats.get(groupJid)?.get(jid);
+    if (!row) return null;
+    const next = Math.max(0, (row.penalty ?? 0) + delta);
+    if (next) row.penalty = next;
+    else delete row.penalty;
+    return next;
   }
 
   async listRostoPhotos(): Promise<RostoUpload[]> {

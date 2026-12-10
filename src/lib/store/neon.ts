@@ -519,11 +519,20 @@ export class NeonStore implements Store {
 
   async getRanking(groupJid: string, limit: number): Promise<RankingRow[]> {
     const rows = await this.sql`
-      SELECT player_jid AS jid, name, games, wins, draws, losses
+      SELECT player_jid AS jid, name, games, wins, draws, losses, penalty
       FROM group_stats WHERE group_jid = ${groupJid}
-      ORDER BY (wins * 3 + draws) DESC, wins DESC, games ASC
+      ORDER BY (wins * 3 + draws - penalty) DESC, wins DESC, games ASC
       LIMIT ${limit}`;
-    return rows as RankingRow[];
+    // A punição só vai na linha de quem tem (o ranking fechado de cada temporada guarda essas linhas).
+    return rows.map(({ penalty, ...r }) => (Number(penalty) > 0 ? { ...r, penalty: Number(penalty) } : r)) as RankingRow[];
+  }
+
+  async addPenalty(groupJid: string, jid: string, delta: number): Promise<number | null> {
+    const rows = await this.sql`
+      UPDATE group_stats SET penalty = GREATEST(0, penalty + ${delta})
+      WHERE group_jid = ${groupJid} AND player_jid = ${jid}
+      RETURNING penalty`;
+    return rows[0] ? Number(rows[0].penalty) : null;
   }
 
   async listRostoPhotos(): Promise<RostoUpload[]> {
