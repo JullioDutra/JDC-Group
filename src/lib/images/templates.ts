@@ -8,7 +8,7 @@ import { pranchetaBoard } from './prancheta';
 import { votoAnuncio, votoCategoria, votoResumo } from './votacao';
 import { maletaBoard, maletaTeams } from './maleta';
 import { eleicaoBoard } from './eleicao';
-import { sextaFala, sextaNovidades, sextaPoses } from './sexta';
+import { sextaExplica, sextaFala, sextaNovidades, sextaPoses } from './sexta';
 import { SEXTA_POSES } from '../game/sexta';
 import { TURN_SECONDS, isBlind, totals, turnSeconds } from '../game/engine';
 import { MODES, getMode } from '../game/modes';
@@ -431,5 +431,7 @@ export function buildImage(spec: ImageSpec): ReactElement {
         : sextaFala(spec.pose, spec.text);
     case 'sextaPoses':
       return sextaPoses(SEXTA_POSES.map((p) => ({ pose: p.pose, word: p.word })));
+    case 'sextaExplica':
+      return sextaExplica(spec.explain);
   }
 }

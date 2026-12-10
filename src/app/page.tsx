@@ -47,7 +47,7 @@ const COMMANDS: Array<[string, string]> = [
   ['abrir palavra proibida', 'sem futebol: cada um explica uma vez. A palavra e 4 proibidas chegam no privado; quem falar uma proibida perde a palavra. Acertou, ponto para quem chutou e para quem explicou'],
   ['abrir maria vai com as outras', 'sem futebol: o bot pede "uma fruta vermelha" e cada um responde no privado. Ganha ponto quem deu a resposta da maioria; quem fica sozinho leva a ovelha negra e não pode vencer'],
   ['abrir abecedário times', 'um por vez, de A a Z: o 1º fala um time com A, o 2º com B... Quem erra, repete ou estoura o tempo está fora; vence o último de pé (36 temas: times, craques, cidades, nomes, frutas... mande temas do abecedário)'],
-  ['abrir prancheta', 'jogo de estratégia: cada técnico divide 10 jogadores entre esquerda, centro e direita, em segredo no privado. Todos jogam contra todos; quem tem mais numa faixa faz o gol. Quem põe 6+ numa faixa cansa; a última rodada vale o dobro'],
+  ['abrir prancheta', 'jogo de estratégia: cada técnico divide 10 jogadores entre esquerda, centro e direita, em segredo no privado. Todos jogam contra todos; quem tem mais numa faixa faz o gol. Quem põe 6+ numa faixa cansa; a última rodada vale o dobro. Dúvida? Mande me explique sexta e a Sexta explica tudo, com exemplo'],
   ['abrir batata quente', 'categoria + letra: resposta certa passa a batata para outra pessoa; o pavio é secreto e quem estourar perde 1 vida (+ futebol, geral)'],
   ['abrir telefone sem fio', 'trios: o emissor vê o segredo e manda 3 palavras, a ponte passa 2 novas, o receptor chuta; tudo no privado (+ tema do Impostor)'],
   ['abrir brasileirão', 'cada um recebe um clube do G12; pontos corridos, tema por rodada, clássico vale o dobro (+ ida e volta)'],

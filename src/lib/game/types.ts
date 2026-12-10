@@ -1153,6 +1153,26 @@ export type Outgoing =
 /** Poses da Sexta-Feira, a mascote do bot (plano 49). */
 export type SextaPose = 'numero1' | 'tchau' | 'joinha' | 'atencao' | 'pensando' | 'microfone' | 'comemorando' | 'celular' | 'bracos';
 
+/** "Me explique, Sexta": um confronto de exemplo, faixa a faixa (usado pela Prancheta). */
+export interface ExplainExample {
+  title: string;
+  a: { name: string; tag: string };
+  b: { name: string; tag: string };
+  rows: Array<{ label: string; a: number; b: number }>;
+  result: string;
+}
+
+export interface ExplainSpec {
+  pose: SextaPose;
+  title: string;
+  tag: string;
+  text: string;
+  steps: Array<{ head: string; line: string }>;
+  example?: ExplainExample;
+  tips: Array<{ head: string; line: string }>;
+  footer: string;
+}
+
 export type ImageSpec =
   | { kind: 'challenge'; host: string }
   | { kind: 'modes' }
@@ -1191,6 +1211,7 @@ export type ImageSpec =
   | { kind: 'sexta'; pose: SextaPose; text: string; title?: string; tag?: string; rows?: Array<{ head: string; lines: string[] }>; footer?: string }
   /** Folha com todas as poses da Sexta-Feira (para o admin). */
   | { kind: 'sextaPoses' }
+  | { kind: 'sextaExplica'; explain: ExplainSpec }
   | { kind: 'pranchetaBoard'; phase: 'rodada' | 'revelacao' | 'final'; state: PranchetaParty }
   | { kind: 'textBoard'; game: PartyGame; title: string; subtitle: string; rows: Array<{ head: string; lines: string[]; color?: string; highlight?: boolean }>; /** Etiqueta do canto (padrão: nome do jogo). */ pill?: string }
   /** Cravada: a pergunta da rodada (lista + posição pedida). */

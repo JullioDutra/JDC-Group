@@ -32,6 +32,7 @@ export const PRANCHETA_RULES = [
   `Cansaço: faixa com ${FATIGUE_FROM} ou mais fica com no máximo ${FATIGUE_CAP} na rodada seguinte.`,
   `${PARTY_CONFIG.prancheta.rounds} rodadas; a última (decisão) vale pontos em dobro. Depois de cada rodada, todo mundo vê a escalação de todo mundo.`,
   `Não mandou: repete a anterior (na 1ª, ${DEFAULT_LINEUP.join(' ')}). Empate na tabela: saldo de gols, depois gols marcados.`,
+  'Dúvida? Mande *me explique sexta*: a Sexta explica tudo, com exemplo.',
 ];
 
 export function newPrancheta(): Pick<PranchetaParty, 'game' | 'round' | 'totalRounds' | 'lineups' | 'autos' | 'log' | 'table' | 'closed'> {
@@ -148,7 +149,8 @@ export function startPrancheta(state: PranchetaParty, deps: PartyDeps): Outgoing
     text(
       `📋 *Prancheta* valendo! ${state.players.length} técnicos, ${state.totalRounds} rodadas, todos contra todos.\n` +
         `A cada rodada, mande no *privado do bot* como divide seus ${PRANCHETA_PLAYERS} jogadores: *esquerda centro direita* (ex.: *4 3 3*).\n` +
-        `Mais jogadores numa faixa = 1 gol nela. Vitória 3, empate 1. Faixa com ${FATIGUE_FROM}+ cansa (máximo ${FATIGUE_CAP} na rodada seguinte). A última rodada vale o dobro.`,
+        `Mais jogadores numa faixa = 1 gol nela. Vitória 3, empate 1. Faixa com ${FATIGUE_FROM}+ cansa (máximo ${FATIGUE_CAP} na rodada seguinte). A última rodada vale o dobro.\n` +
+        'Dúvida? *me explique sexta*.',
     ),
     ...openPranchetaRound(state, deps),
   ];

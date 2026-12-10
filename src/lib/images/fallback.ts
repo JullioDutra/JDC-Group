@@ -205,6 +205,8 @@ export function imageAsText(spec: ImageSpec): string | null {
       return [`🤖 *Sexta-Feira:* ${spec.text}`, ...(spec.rows ?? []).map((r) => [`*${r.head}*`, ...r.lines].join('\n'))].join('\n\n');
     case 'sextaPoses':
       return `Poses da Sexta-Feira: ${SEXTA_POSES_HELP}.`;
+    case 'sextaExplica':
+      return [`🤖 *Sexta explica: ${spec.explain.title}*`, spec.explain.text, ...spec.explain.steps.map((st, i) => `${i + 1}. *${st.head}*: ${st.line}`), ...spec.explain.tips.map((t) => `• *${t.head}*: ${t.line}`)].join('\n');
     default:
       return null;
   }

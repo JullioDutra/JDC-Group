@@ -3821,3 +3821,44 @@ Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +
 | Prancheta: textos | Revelação com escalação de todos | Igual, mais "Leitura perfeita" (quem venceu todos), "Escalação da moda" e "Cansam na próxima" |
 | Ajuda, página, novidades | Entrada nova | *abrir prancheta* na ajuda e na página; novidades de 10/12 (4ª da data) com Prancheta, Corrida, Mata-Mata e Top 100 |
 | Testes | Novos para Prancheta, Top 100, Mata-Mata e Corrida | `tests/rodada53.test.ts` (5) e ajustes nas rodadas 2, 5, 19, 50 e 51 |
+
+## 54. "Me explique, Sexta": a Sexta explica a Prancheta (10/12)
+
+**Pedido do dono (10/12):** "crie para a pancheta o 'me explique sexta' que faz um resumo bem completo de como funciona a prancheta".
+
+### 54.1 Inventário
+
+- Hoje a Prancheta só se explica pelas *regras* (5 linhas de texto, sem exemplo) e pela legenda do início da partida.
+- A Sexta-Feira aparece nas novidades, quando marcam o bot e no comando do admin. Ela ainda não explica jogo nenhum.
+
+### 54.2 Metas
+
+- **Comando para todos**, no grupo e no privado do bot: *me explique sexta*, *sexta me explica*, *me explica a prancheta*, *como funciona a prancheta*, *o que é a prancheta*. Marcar o bot e escrever *me explica* também vale.
+- **Imagem da Sexta** (pose "atenção"), com:
+  - os 4 passos do jogo;
+  - um confronto de exemplo, faixa a faixa (Ana 4-3-3 x Bia 2-6-2 = 2 x 1);
+  - as regras de ouro (cansaço, decisão, quem não manda, revelação);
+  - a dica do ciclo (4-3-3 vence 1-8-1, que vence 0-5-5, que vence 4-3-3).
+- **Texto completo** logo depois, com os 7 tópicos, o exemplo e as dicas.
+- Os números saem das regras do jogo (jogadores, rodadas, cansaço, prazo), e o exemplo e o ciclo são conferidos pela própria regra do confronto nos testes.
+- **Sem encher o grupo:** uma explicação a cada 2 minutos por grupo; antes disso, só uma reação 👆. No privado, sem limite.
+- **Funciona** com a sala aberta e no meio da partida (não vira jogada). Com outro jogo aberto, *me explique sexta* sozinho aponta *me explique sexta prancheta* e *regras*.
+- O *sexta: texto* do admin continua sendo fala da Sexta (com dois-pontos, é fala; sem, é pedido de explicação).
+- Ajuda (*ajuda texto*), página, regras da Prancheta, legenda do início e novidades citam o comando.
+
+### 54.3 Fica de fora
+
+- Explicação dos outros jogos: por enquanto, só a Prancheta. O comando já sabe qual jogo está aberto, então os próximos entram sem mudar o pedido.
+- Grupo só de Impostor: a Prancheta não roda lá, e o bot avisa.
+
+### 54.4 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Comando | Grupo e privado, várias formas de pedir, marcação do bot | Igual |
+| Imagem | Sexta, 4 passos, confronto de exemplo, regras de ouro, ciclo | Igual |
+| Texto | 7 tópicos, exemplo e dicas | Igual (cerca de 1.800 letras) |
+| Intervalo | 2 minutos por grupo, 👆 no meio | Igual |
+| Outro jogo aberto | Aponta o caminho | Igual |
+| Novidades | Entrada nova | A entrada de 10/12 da Prancheta virou a 2026-12-10e, com o item "Me explique, Sexta" (só a entrada mais nova sai sozinha no grupo) |
+| Testes | Novos | `tests/rodada54.test.ts` (5) |

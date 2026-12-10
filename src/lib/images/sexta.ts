@@ -1,6 +1,6 @@
 import { createElement as h, type ReactElement } from 'react';
-import type { SextaPose } from '../game/types';
-import { BODY, C, DISPLAY, H, W, box, brand, fit, txt } from './theme';
+import type { ExplainExample, ExplainSpec, SextaPose } from '../game/types';
+import { BODY, C, DISPLAY, H, W, ball, box, brand, fit, txt } from './theme';
 
 /**
  * Sexta-Feira, a mascote do bot (plano 49): a Torcedora em adesivo chapado
@@ -502,6 +502,102 @@ export function sextaNovidades(p: SextaPose, spec: { title: string; tag: string;
       { position: 'absolute', left: 40, top: 560, width: W - 80, bottom: 40, flexDirection: 'column', backgroundColor: 'rgba(6,19,12,0.92)', border: `4px solid ${LIME}`, borderRadius: 30, padding: '22px 22px 18px' },
       box({ width: 948, flexWrap: 'wrap', gap: 14, alignContent: 'flex-start', flexGrow: 1 }, ...rows.map(card)),
       spec.footer ? txt(spec.footer, { fontSize: 24, color: C.muted, fontWeight: 500, marginTop: 10 }) : null,
+    ),
+  );
+}
+
+/** Bolinhas de 0 a 10 (5 por linha), para mostrar quantos jogadores há na faixa. */
+function dotGrid(n: number, color: string): ReactElement {
+  return box(
+    { gap: 3, flexWrap: 'wrap', width: 5 * 12, flexShrink: 0 },
+    ...Array.from({ length: 10 }, (_, i) => box({ width: 9, height: 9, borderRadius: 5, backgroundColor: i < n ? color : 'rgba(255,255,255,0.12)' })),
+  );
+}
+
+function exampleCard(ex: ExplainExample, width: number): ReactElement {
+  const labelW = 92;
+  const cellW = Math.floor((width - 36 - labelW - 34 - 30) / 2);
+  const cell = (n: number, win: boolean, color: string) =>
+    box(
+      {
+        width: cellW, height: 62, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 8, flexShrink: 0,
+        backgroundColor: win ? 'rgba(200,255,62,0.14)' : 'rgba(255,255,255,0.04)',
+        border: `2px solid ${win ? LIME : 'rgba(255,255,255,0.12)'}`,
+      },
+      txt(n, { fontFamily: DISPLAY, fontSize: 36, color: win ? PAPER : C.muted }),
+      dotGrid(n, color),
+      win ? ball(22) : null,
+    );
+  const head = (who: { name: string; tag: string }, color: string) =>
+    box(
+      { width: cellW, flexDirection: 'column', alignItems: 'center' },
+      txt(fit(who.name.toLocaleUpperCase('pt-BR'), 10), { fontFamily: DISPLAY, fontSize: 30, color }),
+      txt(who.tag, { fontSize: 22, fontWeight: 700, color: C.muted }),
+    );
+  return box(
+    { flexDirection: 'column', width, backgroundColor: C.panel, border: `2px solid ${C.panelLine}`, borderRadius: 18, padding: '14px 18px', gap: 10 },
+    txt(ex.title.toLocaleUpperCase('pt-BR'), { fontFamily: DISPLAY, fontSize: 30, color: LIME }),
+    box({ alignItems: 'flex-end', gap: 10 }, box({ width: labelW }), head(ex.a, CYAN), box({ width: 34 }), head(ex.b, PINK)),
+    ...ex.rows.map((r) =>
+      box(
+        { alignItems: 'center', gap: 10 },
+        txt(r.label.toLocaleUpperCase('pt-BR'), { width: labelW, flexShrink: 0, fontFamily: DISPLAY, fontSize: 22, color: C.muted }),
+        cell(r.a, r.a > r.b, CYAN),
+        txt('x', { width: 34, justifyContent: 'center', fontFamily: DISPLAY, fontSize: 26, color: C.muted }),
+        cell(r.b, r.b > r.a, PINK),
+      ),
+    ),
+    txt(ex.result, { marginTop: 4, alignSelf: 'center', backgroundColor: LIME, color: NIGHT, fontFamily: DISPLAY, fontSize: 32, padding: '4px 22px', borderRadius: 999 }),
+  );
+}
+
+/**
+ * "Me explique, Sexta": a Sexta no alto, os passos do jogo à esquerda, um
+ * confronto de exemplo à direita e as regras de ouro embaixo.
+ */
+export function sextaExplica(spec: ExplainSpec): ReactElement {
+  const scale = 0.62;
+  const colW = 466;
+  const step = (st: { head: string; line: string }, i: number) =>
+    box(
+      { gap: 14, alignItems: 'flex-start' },
+      txt(i + 1, { width: 44, height: 44, flexShrink: 0, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: LIME, color: NIGHT, fontFamily: DISPLAY, fontSize: 26 }),
+      box(
+        { flexDirection: 'column', width: colW - 58 },
+        txt(st.head.toLocaleUpperCase('pt-BR'), { fontFamily: DISPLAY, fontSize: 27, color: PAPER, lineHeight: 1.15 }),
+        txt(st.line, { fontSize: 22, fontWeight: 500, color: '#D5E3D9', lineHeight: 1.22 }),
+      ),
+    );
+  const tip = (t: { head: string; line: string }) =>
+    box(
+      { flexDirection: 'column', width: colW, backgroundColor: C.panel, border: `2px solid ${C.panelLine}`, borderRadius: 16, padding: '10px 16px' },
+      txt(t.head.toLocaleUpperCase('pt-BR'), { fontFamily: DISPLAY, fontSize: 26, color: LIME }),
+      txt(t.line, { fontSize: 22, fontWeight: 500, lineHeight: 1.22 }),
+    );
+  return box(
+    BG,
+    h('img', { src: uri(confettiSvg(860, 230, 330, [640, 0, W, 470])), width: W, height: H, style: { position: 'absolute', left: 0, top: 0 } }),
+    artImg(spec.pose, scale, W - Math.round(ART_W * scale) + 4, 10),
+    box({ position: 'absolute', left: 56, top: 40 }, brand(0.75)),
+    box({ position: 'absolute', left: 56, top: 112 }, txt(spec.tag.toLocaleUpperCase('pt-BR'), { backgroundColor: LIME, color: NIGHT, fontWeight: 700, fontSize: 24, letterSpacing: 3, padding: '6px 18px', borderRadius: 999 })),
+    txt(spec.title.toLocaleUpperCase('pt-BR'), { position: 'absolute', left: 56, top: 156, fontFamily: DISPLAY, fontSize: 96, lineHeight: 1.05 }),
+    box(
+      { position: 'absolute', left: 56, top: 288, width: 560, flexDirection: 'column' },
+      box(
+        { position: 'relative', backgroundColor: PAPER, color: NIGHT, borderRadius: 28, padding: '16px 24px', border: `5px solid ${LIME}` },
+        txt(spec.text, { fontSize: 27, fontWeight: 700, lineHeight: 1.2 }),
+        box({ position: 'absolute', right: -50, top: 26 }, tail('right')),
+      ),
+    ),
+    box(
+      { position: 'absolute', left: 40, top: 478, width: W - 80, bottom: 36, flexDirection: 'column', backgroundColor: 'rgba(6,19,12,0.92)', border: `4px solid ${LIME}`, borderRadius: 30, padding: '20px 22px 16px', gap: 16 },
+      box(
+        { gap: 16, alignItems: 'flex-start' },
+        box({ flexDirection: 'column', width: colW, gap: 12 }, txt('COMO JOGA', { fontFamily: DISPLAY, fontSize: 30, color: LIME }), ...spec.steps.map(step)),
+        spec.example ? exampleCard(spec.example, colW) : null,
+      ),
+      box({ width: colW * 2 + 16, flexWrap: 'wrap', gap: 12 }, ...spec.tips.map(tip)),
+      txt(spec.footer, { marginTop: 'auto', fontSize: 23, fontWeight: 700, color: LIME, lineHeight: 1.2 }),
     ),
   );
 }

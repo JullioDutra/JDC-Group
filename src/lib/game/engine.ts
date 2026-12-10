@@ -36,6 +36,7 @@ import { SNAPSHOT_2026 } from '../sim/snapshot-2026';
 import { siteUrl } from '../sim/data';
 import { ADMIN_HELP, adminHelpText } from './adminHelp';
 import { allBotIds, handleSextaAdmin, hasMarks, mentionsBot, sextaMentionReply, stripBotMention } from './sexta';
+import { explainReply, parseExplain } from './explica';
 import { duelRows, sextaAfterResults } from './sexta-reacoes';
 import {
   DuplasParty,
@@ -344,7 +345,10 @@ export async function handleMessage(msg: IncomingMessage, deps: EngineDeps): Pro
   // Ids do bot: os da Evolution e os que o admin ensinou com "sexta aprender @bot".
   const botIds = !msg.private && hasMarks(msg) ? await allBotIds(deps.store, deps.botIds).catch(() => [] as string[]) : [];
   const called = mentionsBot(msg, botIds);
-  const input = called ? { ...msg, text: stripBotMention(msg.text, botIds) } : msg;
+  const stripped = called ? stripBotMention(msg.text, botIds) : msg.text;
+  // "@bot me explica": marcar o bot vale como chamar a Sexta.
+  const asksSexta = called && !parseExplain(normalize(stripped)) && parseExplain(normalize(stripped), true);
+  const input = called ? { ...msg, text: asksSexta ? `${stripped} sexta` : stripped } : msg;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       let out = called && !input.text ? [] : await handleOnce(input, deps);
@@ -482,6 +486,9 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     const sexta = await handleSextaAdmin({ ...msg, private: true }, admin, { store: deps.store, botIds: deps.botIds, listGroups: deps.listGroups });
     if (sexta !== null) return sexta;
   }
+  // "me explique sexta" no privado: a Sexta explica a Prancheta (sem limite de tempo).
+  const explainAsk = parseExplain(norm);
+  if (explainAsk) return explainReply(msg, explainAsk, { store: deps.store, nowMs: (deps.now ?? (() => new Date()))().getTime(), openGame: null });
   // Eleições ADM: a resposta da cédula (só de quem pediu *votar* no grupo).
   const voto = await handleEleicaoPrivate(msg, deps.store);
   if (voto !== null) return voto;
@@ -774,6 +781,13 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
     return [{ type: 'image', image: { kind: 'help' }, caption: 'Mande o comando do jogo. Dúvida sobre um jogo? Abra a sala e mande *regras*.' }];
   }
   if (norm === 'ajuda texto') return [text(HELP)];
+  // "me explique sexta" (plano 54): a Sexta explica a Prancheta, com imagem e texto completo.
+  const explainAsk = parseExplain(norm);
+  if (explainAsk) {
+    const open = await store.getActiveMatch(msg.groupJid);
+    const openGame = open ? (isParty(open.state) ? open.state.game : 'duelo') : null;
+    return explainReply(msg, explainAsk, { store, nowMs: now.getTime(), openGame, onlyImpostor: await isImpostorOnly(store, msg.groupJid) });
+  }
   if (NEWS_COMMAND.test(norm)) {
     const latest = latestNewsFor(onlyImpostor);
     const card = latest ? newsOutgoing(latest, onlyImpostor) : null;
