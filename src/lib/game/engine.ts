@@ -17,8 +17,6 @@ import { createParty, handlePartyMessage, handlePartyTick, isPartyStale, parsePa
 import { anagramThemesText } from '../party/anagrama';
 import { abcThemesText } from '../party/abecedario';
 import { cravadaThemesImage } from '../party/content/cravada';
-import { playedTodayKey, resetTodayKey } from '../party/top100';
-import { dayKey } from '../party/content/top100';
 import { handlePunicao } from './punicao';
 import { championsText, seasonTurnover, shortDay } from './season';
 import { NEXT_BLOCK_KIND, blockedNames, sameMember, targetsOf } from './blocks';
@@ -27,6 +25,7 @@ import { schedule as scheduleTimer } from '../party/common';
 import { duplasCard } from '../party/duplas';
 import { telefonePrivate } from '../party/telefone';
 import { caoPrivate } from '../party/cao';
+import { pranchetaPrivate } from '../party/prancheta';
 import { mariaPrivate } from '../party/maria';
 import { ACTIVATE_IMPOSTOR, IMPOSTOR_GROUP_HELP, isImpostorOnly, setImpostorOnly } from './groupMode';
 import type { SimData } from '../sim/brasileirao';
@@ -43,6 +42,7 @@ import {
   TelefoneParty,
   CaoParty,
   MariaParty,
+  PranchetaParty,
   ImpostorParty,
   IncomingMessage,
   Match,
@@ -507,6 +507,9 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
   // Maria vai com as Outras (plano 51): a resposta vai no privado.
   const maria = await caoPrivateMessage(msg.text, ids, deps, 'maria');
   if (maria) return maria;
+  // Prancheta (rodada 28): a escalação vai no privado.
+  const prancheta = await pranchetaPrivateMessage(msg.text, ids, deps);
+  if (prancheta) return prancheta;
   // Impostor da Pergunta e Interrogatório: o que não é pedido de carta vira a resposta (rodadas 21 e 23).
   for (let attempt = 0; attempt < 3; attempt++) {
     const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
@@ -560,6 +563,37 @@ async function caoPrivateMessage(raw: string, ids: string[], deps: EngineDeps, g
       // Todos mandaram: o prazo vence agora e o grupo avança.
       if (result.all) {
         const timer = scheduleTimer(st, 0, nowMs, game) as Extract<Outgoing, { type: 'schedule' }>;
+        out.push({ ...timer, groupJid: m.groupJid });
+      }
+      st.updatedAt = nowMs;
+      if (!(await deps.store.saveMatch(m))) {
+        conflict = true;
+        break;
+      }
+      return out;
+    }
+    if (!conflict) return null;
+  }
+  return [text('Não consegui anotar agora. Manda de novo.')];
+}
+
+/** Prancheta no privado: anota a escalação; null = a pessoa não está numa partida. */
+async function pranchetaPrivateMessage(raw: string, ids: string[], deps: EngineDeps): Promise<Outgoing[] | null> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const matches = await deps.store.openMatchesByGame('prancheta').catch(() => []);
+    let conflict = false;
+    for (const m of matches) {
+      const st = m.state as PranchetaParty;
+      if (st.status !== 'PLAYING') continue;
+      const jid = st.players.find((p) => sameMember(ids, p.jid))?.jid;
+      if (!jid) continue;
+      const result = pranchetaPrivate(st, jid, raw);
+      if (!result.changed) return [text(result.reply)];
+      const nowMs = (deps.now ?? (() => new Date()))().getTime();
+      const out: Outgoing[] = [text(result.reply)];
+      // Todos escalaram: o prazo vence agora e o grupo vê o resultado.
+      if (result.all) {
+        const timer = scheduleTimer(st, 0, nowMs, 'pr') as Extract<Outgoing, { type: 'schedule' }>;
         out.push({ ...timer, groupJid: m.groupJid });
       }
       st.updatedAt = nowMs;
@@ -800,13 +834,8 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
     return [text(`🚫 Sem *próxima*: ${(await blockedNames(store, msg.groupJid, blocked)).join(', ')}.`)];
   }
   if (/^(resetar|liberar|zerar|reabrir|reset) (o )?(top ?)?100( do dia)?$/.test(norm)) {
-    if (!manager) return [text('Só o admin do bot libera o Top 100 de novo.')];
-    const open = await store.getActiveMatch(msg.groupJid);
-    if (open && (open.state as { game?: string }).game === 'top100') return [text('Tem um *Top 100* rolando. Mande *encerrar* antes de liberar de novo.')];
-    const day = dayKey(now);
-    await store.unmarkSeen(msg.groupJid, 'top100', [playedTodayKey(day)]);
-    await store.markSeen(msg.groupJid, 'top100', [resetTodayKey(day)]);
-    return [text('✅ *Top 100* liberado: o grupo pode jogar mais uma vez hoje (mande *top 100*). Vem uma lista que vocês ainda não jogaram.')];
+    // Comando antigo (rodada 28): não há mais limite por dia.
+    return [text('O *Top 100* não tem mais limite por dia: é só mandar *top 100*. Cada partida vem com uma lista que o grupo ainda não jogou.')];
   }
 
   // ----- Dados à mão (F1) -----

@@ -9,7 +9,7 @@ import { imageAsText } from '../src/lib/images/fallback';
 import { renderImage } from '../src/lib/images/render';
 import type { PlayerRecord } from '../src/lib/players/types';
 import { parsePartyStart } from '../src/lib/party/engine';
-import { mataLosers } from '../src/lib/party/guerra';
+import { mataCut, mataLosers } from '../src/lib/party/guerra';
 import { buildClubSets, careerLine } from '../src/lib/party/intruso-clube';
 import { MARIA_PROMPTS } from '../src/lib/party/content/maria';
 import { PROIBIDA_CARDS, getProibidaCard } from '../src/lib/party/content/proibida';
@@ -162,22 +162,28 @@ function fakeLookup(values: Record<string, number>) {
   };
 }
 
-test('Mata-Mata: comandos e quem sai (pior valor, sem valor, empate geral)', () => {
+test('Mata-Mata: comandos e quem sai (um por rodada: pior valor, último a mandar, sorteio)', () => {
   for (const cmd of ['abrir mata-mata', 'abrir mata mata', 'jogar o mata-mata de clubes', 'abrir eliminação']) assert.deepEqual(parsePartyStart(normalize(cmd)), { game: 'guerra', rest: 'mata' }, cmd);
   assert.deepEqual(parsePartyStart(normalize('abrir mata-mata brasileirão')), { game: 'guerra', rest: 'mata brasileirao' });
   assert.deepEqual(parsePartyStart(normalize('abrir mata-mata de seleções')), { game: 'guerra', rest: 'mata de selecoes' });
 
   const high = GUERRA_HIGH();
-  const pick = (value: number | null) => ({ name: 'X', key: `x${value}`, value });
-  const base = (vals: Array<number | null>) => ({
+  const pick = (value: number | null, at?: number) => ({ name: 'X', key: `x${value}`, value, ...(at === undefined ? {} : { at }) });
+  const base = (vals: Array<number | null>, ats: Array<number | undefined> = []) => ({
     game: 'guerra', mata: true, fora: [], themes: [high], round: 0,
     players: vals.map((_, i) => ({ jid: `p${i}`, name: `P${i}`, score: 0 })),
-    picks: Object.fromEntries(vals.map((v, i) => [`p${i}`, [pick(v)]])),
+    picks: Object.fromEntries(vals.map((v, i) => [`p${i}`, [pick(v, ats[i])]])),
   }) as unknown as GuerraParty;
   assert.deepEqual(mataLosers(base([10, 5, 20])), ['p1'], 'o menor sai num tema de "maior vence"');
-  assert.deepEqual(mataLosers(base([10, 5, 5])), ['p1', 'p2'], 'empate no pior: saem os dois');
-  assert.deepEqual(mataLosers(base([7, 7, 7])), [], 'todos empatados: ninguém sai');
+  assert.deepEqual(mataCut(base([10, 5, 5], [1, 3, 2])), { jid: 'p1', why: 'ultimo' }, 'empate no pior: sai só quem mandou por último');
+  assert.deepEqual(mataCut(base([10, 5, 5], [1, 2, 3])), { jid: 'p2', why: 'ultimo' });
+  assert.equal(mataLosers(base([7, 7, 7], [1, 2, 3])).length, 1, 'todos empatados: ainda sai um');
+  assert.deepEqual(mataLosers(base([7, 7, 7], [3, 2, 1])), ['p0']);
   assert.deepEqual(mataLosers(base([10, null, 1])), ['p1'], 'sem valor sai antes do pior valor');
+  assert.deepEqual(mataCut(base([null, 4, null]), 0, () => 0.99), { jid: 'p2', why: 'sorteio' }, 'vários sem valor: sai um sorteado');
+  assert.deepEqual(mataCut(base([null, 4, null]), 0, () => 0), { jid: 'p0', why: 'sorteio' });
+  assert.equal(mataCut(base([5, 5]), 0, () => 0)!.why, 'sorteio', 'empate sem hora: sorteio');
+  assert.equal(mataCut(base([5])), null, 'sozinho: ninguém sai');
 });
 
 const GUERRA_HIGH = () => ['artilheiros', 'raiz', 'gigantes', 'casca-grossa'].find((id) => getMode(id)?.direction === 'high')!;
@@ -189,7 +195,7 @@ test('Mata-Mata: partida até o último de pé', async () => {
   assert.match(asText(await t.say('Ana', 'abrir mata-mata xyz')), /Não conheço a liga/);
   const lobby = await t.say('Ana', 'abrir mata-mata');
   assert.match(full(lobby), /Sala aberta: Mata-Mata de Clubes[\s\S]*PIOR valor/);
-  assert.match(asText(await t.say('Ana', 'regras')), /PIOR valor da rodada é eliminado/);
+  assert.match(asText(await t.say('Ana', 'regras')), /Sai UM por rodada: o PIOR valor/);
   await t.say('Bia', 'entrar');
   await t.say('Caio', 'entrar');
   const start = await t.say('Ana', 'começar');

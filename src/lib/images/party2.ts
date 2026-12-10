@@ -281,7 +281,7 @@ export function gradeBoard(state: GradeParty, final: boolean): ReactElement {
   );
 }
 
-// ---------- Top 100 do Dia ----------
+// ---------- Top 100 ----------
 
 const T100_COLORS = ['#38BDF8', '#FF8A3D', '#C084FC', '#F472B6', '#FACC15', '#34D399', '#F87171', '#60A5FA', '#A3E635', '#FB923C', '#2DD4BF', '#E879F9', '#FDE047', '#93C5FD', '#FCA5A5'];
 
@@ -308,7 +308,7 @@ export function top100Board(state: Top100Party, final: boolean): ReactElement {
   const ranked = [...state.players].sort((a, b) => b.score - a.score).slice(0, 4);
   return stage(
     box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.7), pill(final ? 'RESULTADO' : `${found} DE 100`, final ? C.lime : C.panel, final ? C.ink : C.lime, 22)),
-    txt(upper(fit(list?.title ?? 'Top 100 do Dia', 70)), { fontFamily: DISPLAY, fontSize: (list?.title.length ?? 0) > 50 ? 30 : 38, lineHeight: 1.1, marginTop: 10 }),
+    txt(upper(fit(list?.title ?? 'Top 100', 70)), { fontFamily: DISPLAY, fontSize: (list?.title.length ?? 0) > 50 ? 30 : 38, lineHeight: 1.1, marginTop: 10 }),
     box(
       { gap: 14, marginTop: 6, marginBottom: 10, flexWrap: 'wrap' },
       ...ranked.map((p) => txt(`${firstName(p.name)} ${p.score}`, { fontSize: 22, fontWeight: 700, color: colorOf(p.jid) })),

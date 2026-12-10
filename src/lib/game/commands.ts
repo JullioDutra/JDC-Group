@@ -34,13 +34,14 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir batata quente', 'resposta certa passa a batata; pavio secreto'],
   ['abrir telefone sem fio', 'trios: a dica passa de mão em mão no privado'],
   ['abrir brasileirão', 'seu clube num campeonato de pontos corridos'],
-  ['abrir corrida', 'cada um com um craque: acelera ou segura?'],
+  ['abrir corrida', 'seu craque na pista de 20 casas: acelera?'],
   ['abrir caô', 'invente a mentira; ache a verdade (privado)'],
-  ['abrir mata-mata', 'seu clube; o pior valor é eliminado'],
+  ['abrir mata-mata', 'seu clube; sai 1 por rodada, o pior valor'],
   ['abrir palavra proibida', 'explique sem as palavras proibidas'],
   ['abrir maria', 'pense como a maioria; sozinho = ovelha'],
   ['abrir abecedário', 'de A a Z, um por vez; errou, está fora'],
-  ['top 100', 'a lista do dia (1 vez por dia)'],
+  ['abrir prancheta', 'estratégia: escale 10 em 3 faixas'],
+  ['top 100', 'lista de 100; não repete até acabar'],
 ];
 
 export const DUEL_COMMANDS: Array<[command: string, what: string]> = [
@@ -76,6 +77,6 @@ export function helpText(gameName: string): string {
     '',
     '*Jogadores:* *ficha <nome>* mostra a ficha e os números · admin: *corrigir <nome> <dado> <valor>*, *nome famoso <apelido> = <nome>*',
     '*Geral:* *regras* · *modos* · *ranking* (da temporada, top 10) · *ranking b* (11º ao 20º) · *campeões* (campeão de cada temporada) · *temas do anagrama* · *temas da cravada* · *simulador* (Brasileirão 2026: quem cai) · *ligas* (ligas dos temas de clube) · *novidades* (o que mudou na última atualização)',
-    '*Admin:* *virada de temporada* (imagem com os melhores e ranking zerado) · *resetar top 100* (libera mais um Top 100 hoje) · *bloquear próxima @pessoa* / *liberar próxima @pessoa* / *bloqueados* · *ativar impostor* (grupo só com o Impostor, para grupo que não é de futebol) · *desativar jogos*',
+    '*Admin:* *virada de temporada* (imagem com os melhores e ranking zerado) · *bloquear próxima @pessoa* / *liberar próxima @pessoa* / *bloqueados* · *ativar impostor* (grupo só com o Impostor, para grupo que não é de futebol) · *desativar jogos*',
   ].join('\n');
 }

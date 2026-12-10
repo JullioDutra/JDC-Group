@@ -1,15 +1,15 @@
 import type { ReactElement } from 'react';
 import { firstName } from '../game/text';
 import type { CorridaParty } from '../game/types';
-import { CHOICE_LABEL, CORRIDA_FINISH, corridaCat } from '../party/corrida';
+import { CHOICE_LABEL, CORRIDA_FINISH, CORRIDA_TABLE, NITRO_FROM_ROUND, VACUO_GAP, corridaCat } from '../party/corrida';
 import { glyphSafe, safeFirstName, safeName } from './glyphs';
 import { PLAYER_COLORS } from './party';
 import { C, DISPLAY, box, brand, fit, pill, stage, txt } from './theme';
 
 /**
- * Corrida de Craques: a pista. Uma linha por piloto, com o craque dele, as
- * casas, o carro na casa atual e a coluna quadriculada da chegada (como nos
- * vídeos de corrida de jogadores).
+ * Corrida de Craques: a pista. Uma linha por piloto, com o craque dele, uma
+ * faixa contínua de 20 casas (marca a cada 5), o carro na casa atual, a sombra
+ * da casa anterior e a coluna quadriculada da chegada.
  */
 
 type Phase = 'largada' | 'rodada' | 'revelacao' | 'final';
@@ -17,11 +17,10 @@ type Phase = 'largada' | 'rodada' | 'revelacao' | 'final';
 const upper = (s: string) => s.toLocaleUpperCase('pt-BR');
 const INNER = 968;
 const LEFT = 292;
-const START_W = 64;
-const FLAG_W = 92;
+const FLAG_W = 46;
 const GAP = 6;
-const CELLS = CORRIDA_FINISH - 1;
-const CELL_W = Math.floor((INNER - LEFT - START_W - FLAG_W - GAP * (CELLS + 2)) / CELLS);
+/** Largura da faixa (da largada até o fim da bandeira). */
+const TRACK_W = INNER - LEFT - 12 - GAP * 2 - 16;
 
 /** Duas letras do craque para o carro: "Cristiano Ronaldo" → CR; "Neymar" → NE. */
 export function carInitials(name: string): string {
@@ -45,7 +44,7 @@ function car(name: string, color: string, size: number, faded = false): ReactEle
 
 /** Coluna da chegada: quadriculado preto e branco. */
 function checkered(height: number, children?: ReactElement): ReactElement {
-  const sq = 18;
+  const sq = 12;
   const cols = Math.floor(FLAG_W / sq);
   const rows = Math.ceil(height / sq);
   return box(
@@ -93,10 +92,9 @@ export function corridaBoard(spec: { phase: Phase; state: CorridaParty }): React
     const color = colorOf(p.jid);
     const won = winners.includes(p.jid);
     const craque = state.cars[p.jid];
-    const cellAt = (i: number) => (i >= CORRIDA_FINISH ? CORRIDA_FINISH : i);
-    const here = cellAt(pos);
-    const ghost = prev !== null && cellAt(prev) !== here ? cellAt(prev) : null;
-    const tokenAt = (i: number) => (i === here ? car(craque.name, color, carSize) : i === ghost ? car(craque.name, color, carSize - 10, true) : null);
+    const clamp = (i: number) => Math.max(0, Math.min(CORRIDA_FINISH, i));
+    const here = clamp(pos);
+    const ghost = prev !== null && clamp(prev) !== here ? clamp(prev) : null;
 
     // Linha de baixo do nome: o que aconteceu na rodada.
     const info =
@@ -105,31 +103,53 @@ export function corridaBoard(spec: { phase: Phase; state: CorridaParty }): React
             { gap: 8, alignItems: 'center' },
             txt(`${e.rank}º`, { fontFamily: DISPLAY, fontSize: 22, color: e.move > 0 ? C.lime : e.move < 0 ? '#FF6B6B' : C.muted }),
             txt(fit(cat.show(e.value), 16), { fontSize: 18, fontWeight: 600, color: C.muted }),
+            ...(e.vacuo ? [txt('VÁCUO +1', { fontFamily: DISPLAY, fontSize: 15, color: '#7FD8FF', border: '2px solid #7FD8FF', padding: '0 6px', borderRadius: 6 })] : []),
           )
         : phase === 'rodada'
           ? txt(state.choices[p.jid] ? 'JÁ ESCOLHEU' : 'ESPERANDO', { fontSize: 17, fontWeight: 700, letterSpacing: 2, color: state.choices[p.jid] ? C.lime : C.muted })
           : phase === 'final'
             ? txt(pos >= CORRIDA_FINISH ? 'CRUZOU A CHEGADA' : `CASA ${pos}`, { fontSize: 17, fontWeight: 700, letterSpacing: 2, color: won ? C.lime : C.muted })
-            : txt(state.nitroUsed.includes(p.jid) ? 'SEM NITRO' : 'NITRO PRONTO', { fontSize: 17, fontWeight: 700, letterSpacing: 2, color: C.muted });
+            : txt(state.nitroUsed.includes(p.jid) ? 'SEM NITRO' : `NITRO NA RODADA ${NITRO_FROM_ROUND}`, { fontSize: 17, fontWeight: 700, letterSpacing: 2, color: C.muted });
     const tag =
       phase === 'revelacao' && e
         ? txt(`${e.auto ? 'parado' : CHOICE_LABEL[e.choice]} ${signed(e.move)}`, {
             fontFamily: DISPLAY, fontSize: 18, letterSpacing: 0.5, padding: '1px 10px', borderRadius: 8,
             color: C.ink, backgroundColor: e.choice === 'nitro' ? '#FF8A3D' : e.move > 0 ? C.lime : e.move < 0 ? '#FF6B6B' : C.muted,
           })
-        : phase === 'rodada' && !state.nitroUsed.includes(p.jid)
+        : phase === 'rodada' && round + 1 >= NITRO_FROM_ROUND && !state.nitroUsed.includes(p.jid)
           ? txt('NITRO', { fontFamily: DISPLAY, fontSize: 16, color: '#FF8A3D', border: '2px solid #FF8A3D', padding: '0 8px', borderRadius: 8 })
           : null;
 
-    const cellBox = (i: number) =>
-      box(
-        {
-          width: CELL_W, height: rowH - 12, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: i <= pos && i > 0 ? 'rgba(200,255,62,0.07)' : 'rgba(255,255,255,0.04)',
-          border: `2px solid ${i === here ? color : 'rgba(255,255,255,0.10)'}`,
-        },
-        tokenAt(i) ?? txt(String(i), { fontFamily: DISPLAY, fontSize: 20, color: 'rgba(255,255,255,0.16)' }),
-      );
+    // Faixa: casa 0 (largada) no começo, casa 20 no meio da bandeira.
+    const trackH = rowH - 12;
+    const x0 = carSize / 2 + 4;
+    const x1 = TRACK_W - FLAG_W / 2;
+    const xAt = (i: number) => Math.round(x0 + (clamp(i) / CORRIDA_FINISH) * (x1 - x0));
+    const ticks = Array.from({ length: CORRIDA_FINISH - 1 }, (_, k) => k + 1).map((i) =>
+      box({
+        position: 'absolute', left: xAt(i) - 1, top: i % 5 === 0 ? 8 : trackH / 2 - 8, width: i % 5 === 0 ? 3 : 2, height: i % 5 === 0 ? trackH - 38 : 16,
+        backgroundColor: i % 5 === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)',
+      }),
+    );
+    const labels = [5, 10, 15].map((i) =>
+      txt(String(i), { position: 'absolute', left: xAt(i) - 15, width: 30, bottom: 4, justifyContent: 'center', fontFamily: DISPLAY, fontSize: 16, lineHeight: 1, color: 'rgba(255,255,255,0.42)' }),
+    );
+    const token = (i: number, faded: boolean) => {
+      const size = faded ? carSize - 12 : carSize;
+      return box({ position: 'absolute', left: xAt(i) - size / 2, top: (trackH - size) / 2 }, car(craque.name, color, size, faded));
+    };
+    const track = box(
+      { position: 'relative', width: TRACK_W, height: trackH, flexShrink: 0, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.04)', border: '2px solid rgba(255,255,255,0.10)' },
+      // Caminho já percorrido.
+      box({ position: 'absolute', left: x0, top: trackH / 2 - 5, width: Math.max(0, xAt(here) - x0), height: 10, borderRadius: 5, backgroundColor: color, opacity: 0.45 }),
+      // Linha da largada.
+      box({ position: 'absolute', left: x0 - 2, top: 6, width: 4, height: trackH - 12, backgroundColor: 'rgba(255,255,255,0.55)' }),
+      ...ticks,
+      ...labels,
+      box({ position: 'absolute', right: 0, top: 0 }, checkered(trackH - 4)),
+      ...(ghost !== null ? [token(ghost, true)] : []),
+      token(here, false),
+    );
 
     return box(
       {
@@ -147,23 +167,18 @@ export function corridaBoard(spec: { phase: Phase; state: CorridaParty }): React
         txt(safeName(craque.name, 22), { fontSize: rowH > 130 ? 22 : 19, fontWeight: 700, color: color, lineHeight: 1.1 }),
         info,
       ),
-      // Largada
-      box(
-        { width: START_W, height: rowH - 12, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRight: '4px solid rgba(255,255,255,0.55)' },
-        tokenAt(0) ?? box({}),
-      ),
-      ...Array.from({ length: CELLS }, (_, k) => cellBox(k + 1)),
-      checkered(rowH - 12, tokenAt(CORRIDA_FINISH) ?? undefined),
+      track,
     );
   };
 
   const legend = box(
     { gap: 10, marginTop: 14, flexWrap: 'wrap' },
     ...[
-      ['1º', 'acelera +3 · segura +1'],
-      ['METADE DE CIMA', 'acelera +2 · segura +1'],
-      ['METADE DE BAIXO', 'acelera -1 · segura 0'],
-      ['NITRO', 'acelera em dobro'],
+      ['1º', `segura +${CORRIDA_TABLE.segura[0]} · acelera +${CORRIDA_TABLE.acelera[0]} · nitro +${CORRIDA_TABLE.nitro[0]}`],
+      ['CIMA', `segura +${CORRIDA_TABLE.segura[1]} · acelera +${CORRIDA_TABLE.acelera[1]} · nitro +${CORRIDA_TABLE.nitro[1]}`],
+      ['BAIXO', `segura +${CORRIDA_TABLE.segura[2]} · acelera ${CORRIDA_TABLE.acelera[2]} · nitro ${CORRIDA_TABLE.nitro[2]}`],
+      ['NITRO', `1 por corrida, da rodada ${NITRO_FROM_ROUND} em diante`],
+      ['VÁCUO', `${VACUO_GAP}+ casas atrás do líder: +1`],
     ].map(([k, v]) =>
       box(
         { gap: 8, alignItems: 'center', padding: '6px 12px', borderRadius: 10, backgroundColor: C.panel, border: `2px solid ${C.panelLine}` },

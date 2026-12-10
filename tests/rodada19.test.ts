@@ -23,7 +23,7 @@ test('Ajuda adm: no privado só o admin recebe; no grupo vai para o privado', as
   const deps = { store, lookup: async () => null, canManageGroup: (jid: string) => jid === 'admin@s' };
   const dm = (who: string, text: string) => handleMessage({ id: `d${Math.random()}`, groupJid: `${who}`, senderJid: who, senderName: 'X', text, private: true }, deps);
   const help = asText(await dm('admin@s', 'ajuda adm'));
-  for (const cmd of ['ativar jogos', 'virada de temporada', 'bloquear próxima', 'liberar top 100', 'corrigir', 'tm ', 'nome famoso', 'melhores do ano', '/admin/rostos']) {
+  for (const cmd of ['ativar jogos', 'virada de temporada', 'bloquear próxima', 'corrigir', 'tm ', 'nome famoso', 'melhores do ano', '/admin/rostos']) {
     assert.ok(help.includes(cmd), `faltou "${cmd}" na ajuda`);
   }
   assert.equal(asText(await dm('admin@s', 'Ajuda Admin')).length > 0, true);

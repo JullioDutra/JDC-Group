@@ -7,18 +7,19 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
-import type { AnagramaParty, BatataParty, CampeonatoParty, CaoParty, CorridaParty, MariaParty, AbecedarioParty, ProibidaParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
+import type { AnagramaParty, BatataParty, CampeonatoParty, CaoParty, PranchetaParty, CorridaParty, MariaParty, AbecedarioParty, ProibidaParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
 import { GUERRA_RULES, finishGuerra, guerraAnswer, guerraTimeout, newGuerra, openGuerraRound, skipGuerra, startGuerra } from './guerra';
 import { DUPLAS_RULES, duplasAnswer, duplasTimeout, finishDuplas, newDuplas, openDuplasRound, skipDuplas, startDuplas } from './duplas';
 import { MALETA_RULES, finishMaleta, maletaAnswer, maletaTimeout, newMaleta, openMaletaRound, skipMaleta, startMaleta } from './maleta';
 import { CRAVADA_RULES, cravadaAnswer, cravadaTimeout, newCravada, openCravadaRound, skipCravada, startCravada } from './cravada';
 import { ROSTO_RULES, newRosto, openRostoRound, rostoAnswer, rostoTimeout, skipRosto, startRosto } from './rosto';
 import { IMPOSTOR_RULES, endImpostor, impostorAnswer, impostorBoard, impostorSkip, impostorTimeout, isInterrogation, newImpostor, startImpostor, startInterrogation } from './impostor';
-import { TOP100_RULES, finishTop100, newTop100, playedTodayKey, startTop100, top100Answer, top100Timeout } from './top100';
+import { TOP100_RULES, finishTop100, newTop100, startTop100, top100Answer, top100Timeout } from './top100';
 import { BATATA_RULES, batataAnswer, batataBoard, batataTimeout, finishBatata, newBatata, openBatataRound, skipBatata, startBatata } from './batata';
 import { TELEFONE_RULES, finishTelefone, newTelefone, openTelefoneRound, skipTelefone, startTelefone, telefoneAnswer, telefoneBoard, telefoneTimeout } from './telefone';
 import { CAMPEONATO_RULES, campeonatoAnswer, campeonatoBoard, campeonatoTimeout, finishCampeonato, newCampeonato, openCampeonatoRound, skipCampeonato, startCampeonato } from './campeonato';
 import { CAO_RULES, caoAnswer, caoTimeout, finishCao, newCao, openCaoRound, skipCao, startCao } from './cao';
+import { PRANCHETA_RULES, finishPrancheta, newPrancheta, openPranchetaRound, pranchetaAnswer, pranchetaTimeout, skipPrancheta, startPrancheta } from './prancheta';
 import { CORRIDA_RULES, corridaAnswer, corridaTimeout, finishCorrida, newCorrida, openCorridaRound, skipCorrida, startCorrida } from './corrida';
 import { ABECEDARIO_RULES, abecedarioAnswer, abecedarioBoard, abecedarioTimeout, finishAbecedario, newAbecedario, skipAbecedario, startAbecedario } from './abecedario';
 import { PROIBIDA_RULES, finishProibida, newProibida, openProibidaRound, proibidaAnswer, proibidaTimeout, skipProibida, startProibida } from './proibida';
@@ -29,7 +30,7 @@ import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagr
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty | PranchetaParty;
 
 export interface PartyModule {
   rules: string[];
@@ -135,7 +136,7 @@ const top100: PartyModule = {
   finish: (s, reason) => finishTop100(s as Top100Party, reason),
   board: (s, final) => ({ type: 'image', image: { kind: 'top100Board', state: structuredClone(s as Top100Party), final } }),
   // Marca o dia (o grupo só joga uma vez por dia) e a lista.
-  seenItems: (s) => [playedTodayKey((s as Top100Party).day), (s as Top100Party).listId],
+  seenItems: (s) => [(s as Top100Party).listId],
 };
 
 const impostor: PartyModule = {
@@ -278,6 +279,19 @@ const cao: PartyModule = {
   seenItems: (s) => (s as CaoParty).facts,
 };
 
+const prancheta: PartyModule = {
+  rules: PRANCHETA_RULES,
+  create: () => newPrancheta(),
+  start: async (s, d) => startPrancheta(s as PranchetaParty, d),
+  answer: (s, p, m, d, save) => pranchetaAnswer(s as PranchetaParty, p, m, d, save),
+  timeout: (s, d) => pranchetaTimeout(s as PranchetaParty, d),
+  skip: (s, d) => skipPrancheta(s as PranchetaParty, d),
+  resume: (s, d) => openPranchetaRound(s as PranchetaParty, d),
+  finish: (s, reason) => finishPrancheta(s as PranchetaParty, reason),
+  board: (s, final) => ({ type: 'image', image: { kind: 'pranchetaBoard', phase: final ? 'final' : 'revelacao', state: structuredClone(s as PranchetaParty) } }),
+  seenItems: () => [],
+};
+
 const proibida: PartyModule = {
   rules: PROIBIDA_RULES,
   create: () => newProibida(),
@@ -314,7 +328,7 @@ const abecedario: PartyModule = {
   seenItems: (s) => ((s as AbecedarioParty).theme ? [(s as AbecedarioParty).theme!] : []),
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario };
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario, prancheta };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

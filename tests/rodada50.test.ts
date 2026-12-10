@@ -41,13 +41,15 @@ test('Corrida: comandos, escolhas e a regra de quanto o carro anda', () => {
   for (const [w, c] of [['acelera', 'acelera'], ['Acelera!', 'acelera'], ['pé embaixo', 'acelera'], ['segura', 'segura'], ['freia', 'segura'], ['NITRO', 'nitro'], ['turbo', 'nitro']] as const) assert.equal(parseCorridaChoice(w), c, w);
   assert.equal(parseCorridaChoice('acelera aí, Messi'), null, 'conversa não vira escolha');
 
-  // 4 pilotos: 1º, metade de cima (2º), metade de baixo (3º e 4º).
-  assert.deepEqual([1, 2, 3, 4].map((r) => corridaMove('acelera', r, 4)), [3, 2, -1, -1]);
-  assert.deepEqual([1, 2, 3, 4].map((r) => corridaMove('segura', r, 4)), [1, 1, 0, 0]);
-  assert.deepEqual([1, 2, 3, 4].map((r) => corridaMove('nitro', r, 4)), [6, 4, -2, -2]);
+  // 4 pilotos: 1º, metade de cima (2º), metade de baixo (3º e 4º). Tabela da rodada 28 (plano 53.2).
+  assert.deepEqual([1, 2, 3, 4].map((r) => corridaMove('acelera', r, 4)), [4, 3, -1, -1]);
+  assert.deepEqual([1, 2, 3, 4].map((r) => corridaMove('segura', r, 4)), [2, 2, 1, 1]);
+  assert.deepEqual([1, 2, 3, 4].map((r) => corridaMove('nitro', r, 4)), [6, 5, -3, -3]);
   // 3 pilotos: o do meio conta como metade de cima; 2 pilotos: só o 1º.
-  assert.deepEqual([1, 2, 3].map((r) => corridaMove('acelera', r, 3)), [3, 2, -1]);
-  assert.deepEqual([1, 2].map((r) => corridaMove('acelera', r, 2)), [3, -1]);
+  assert.deepEqual([1, 2, 3].map((r) => corridaMove('acelera', r, 3)), [4, 3, -1]);
+  assert.deepEqual([1, 2].map((r) => corridaMove('acelera', r, 2)), [4, -1]);
+  // O nitro não fecha a corrida: nem o melhor caso (1º com nitro) passa de 1/3 da pista.
+  assert.ok(corridaMove('nitro', 1, 6) * 3 <= CORRIDA_FINISH);
 
   // Colocação: empate fica com a melhor; "low" = o menor vence.
   assert.deepEqual(rankValues([800, 300, 800, 100], 'high'), [1, 3, 1, 4]);
@@ -59,11 +61,16 @@ test('Corrida: comandos, escolhas e a regra de quanto o carro anda', () => {
     const rng = () => ((x = (x * 16807) % 2147483647) / 2147483647);
     const order = orderCats(CORRIDA_CATS.map((c) => c.id), rng);
     assert.equal(order.length, CORRIDA_CATS.length);
+    assert.equal(new Set(order).size, CORRIDA_CATS.length, 'uma volta: todas, sem repetir');
     order.forEach((id, i) => {
       if (i === 0) return;
       const pair = [order[i - 1], id].sort().join('/');
       assert.ok(!['baixinhos/gigantes', 'garotada/veterano'].includes(pair), `${pair} seguidos`);
     });
+    // Poucas categorias: elas voltam até completar as rodadas, nunca a mesma duas vezes seguidas.
+    const few = orderCats(['gols', 'jogos', 'fama', 'gigantes', 'rodados'], rng, 12);
+    assert.equal(few.length, 12);
+    few.forEach((id, i) => assert.ok(i === 0 || few[i - 1] !== id, `${id} repetiu seguido`));
   }
   assert.equal(carInitials('Cristiano Ronaldo'), 'CR');
   assert.equal(carInitials('Neymar'), 'NE');
@@ -86,7 +93,7 @@ test('Corrida: cada piloto recebe um craque, as escolhas movem os carros e a ban
   await t.say('Ana', 'ativar jogos');
   const lobby = asText(await t.say('Ana', 'abrir corrida'));
   assert.match(lobby, /Sala aberta: Corrida de Craques[\s\S]*Cada piloto recebe um craque/);
-  assert.match(asText(await t.say('Ana', 'regras')), /acelera VOLTA 1/);
+  assert.match(asText(await t.say('Ana', 'regras')), /20 casas[\s\S]*acelera VOLTA 1[\s\S]*Vácuo/);
   await t.say('Bia', 'entrar');
   await t.say('Caio', 'entrar');
   const start = await t.say('Ana', 'começar');
@@ -100,22 +107,38 @@ test('Corrida: cada piloto recebe um craque, as escolhas movem os carros e a ban
   assert.match(asText(start), /\[img:corridaBoard\][\s\S]*Corrida de Craques\* valendo![\s\S]*Rodada 1\/\d+[\s\S]*\[timer:41s\]/);
   assert.deepEqual(images(start).map((o) => (o.image as { phase: string }).phase), ['largada', 'rodada']);
 
-  // Rodada 1: Ana acelera, Bia usa o nitro, Caio não responde (segura).
+  // Rodada 1: nitro ainda travado. Ana acelera, Bia segura, Caio não responde (segura).
+  assert.match(asText(start), /Nitro libera na rodada 3/);
   const cat = getCorridaCat(s.cats[0])!;
+  assert.match(asText(await t.say('Bia', 'nitro')), /o nitro só libera na rodada 3/);
   assert.match(asText(await t.say('Ana', 'acelera')), /\[react:🏎️\]/);
   assert.equal(asText(await t.say('Ana', 'segura')), '', 'a 1ª escolha vale');
-  assert.match(asText(await t.say('Bia', 'nitro')), /\[react:🔥\]/);
+  assert.match(asText(await t.say('Bia', 'segura')), /\[react:🛑\]/);
   const reveal = await t.tick();
   s = await t.state<CorridaParty>();
   const jids = ['Ana@s', 'Bia@s', 'Caio@s'];
   const ranks = rankValues(jids.map((j) => s.cars[j].values[cat.id]), cat.direction);
-  const expected = jids.map((j, i) => Math.max(0, corridaMove((['acelera', 'nitro', 'segura'] as const)[i], ranks[i], 3)));
+  const expected = jids.map((j, i) => Math.max(0, corridaMove((['acelera', 'segura', 'segura'] as const)[i], ranks[i], 3)));
   assert.deepEqual(jids.map((j) => s.pos[j]), expected);
   assert.equal(s.log[0]['Caio@s'].auto, true);
   assert.match(asText(reveal), new RegExp(`Tempo esgotado\\. \\*${cat.name}\\*:[\\s\\S]*não respondeu, segurou`));
   assert.ok(images(reveal).some((o) => (o.image as { phase: string }).phase === 'revelacao'));
 
-  // Nitro só uma vez.
+  // Rodada 2 (todos seguram) e rodada 3: o nitro libera, uma vez só.
+  await t.say('Ana', 'segura');
+  await t.say('Bia', 'segura');
+  const r3 = await t.say('Caio', 'segura');
+  assert.match(asText(r3), /Rodada 3\/\d+[\s\S]*Nitro disponível: Ana, Bia, Caio/);
+  s = await t.state<CorridaParty>();
+  const before = s.pos['Bia@s'];
+  const cat3 = getCorridaCat(s.cats[2])!;
+  assert.match(asText(await t.say('Bia', 'nitro')), /\[react:🔥\]/);
+  await t.say('Ana', 'segura');
+  await t.say('Caio', 'segura');
+  s = await t.state<CorridaParty>();
+  const rank3 = rankValues(jids.map((j) => s.cars[j].values[cat3.id]), cat3.direction)[1];
+  assert.equal(s.log[2]['Bia@s'].choice, 'nitro');
+  assert.equal(s.pos['Bia@s'] - before, Math.max(-before, corridaMove('nitro', rank3, 3) + (s.log[2]['Bia@s'].vacuo ? 1 : 0)));
   assert.match(asText(await t.say('Bia', 'nitro')), /o seu nitro já foi/);
 
   // Até a bandeirada: todos aceleram (todos escolheram = fecha na hora).

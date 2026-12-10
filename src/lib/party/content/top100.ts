@@ -1,11 +1,12 @@
 import type { ContentCategory, Top10Item } from '../../game/types';
 import { TOP100_R24 } from './top100-r24';
+import { TOP100_R28 } from './top100-r28';
 import { TOP100_WIKI } from './top100-wiki';
 
 /**
- * Top 100 do dia: uma lista de 100 por dia, a mesma para todos os grupos.
- * Cada acerto vale a posição do item (o 87º vale 87 pontos). Fonte e data
- * no título, como no Top 10.
+ * Top 100: listas de 100. Cada acerto vale a posição do item (o 87º vale 87
+ * pontos). Fonte e data no título, como no Top 10. Desde a rodada 28, cada
+ * grupo joga quantas vezes quiser e não repete lista até passar por todas.
  */
 export interface Top100List {
   id: string;
@@ -80,7 +81,7 @@ const ROTATION = [
 /** Primeiro dia (Brasília) desta ordem: ROTATION[0] cai nele. Rodada 24: as 5 listas novas entram a partir de 08/12. */
 const ROTATION_START = '2026-12-08';
 
-const ALL_LISTS: Top100List[] = [...TOP100_WIKI, ELEMENTOS, POKEMON, ...TOP100_R24];
+const ALL_LISTS: Top100List[] = [...TOP100_WIKI, ELEMENTOS, POKEMON, ...TOP100_R24, ...TOP100_R28];
 export const TOP100_LISTS: Top100List[] = [
   ...ROTATION.map((id) => ALL_LISTS.find((l) => l.id === id)).filter((l): l is Top100List => Boolean(l)),
   ...ALL_LISTS.filter((l) => !ROTATION.includes(l.id)),
@@ -95,7 +96,7 @@ export function dayKey(now: Date): string {
   return new Date(now.getTime() - 3 * 3600_000).toISOString().slice(0, 10);
 }
 
-/** Lista do dia: a mesma para todos os grupos; gira pela lista inteira. */
+/** Lista do dia: a mesma para todos os grupos; gira pela lista inteira. É a 1ª escolha quando o grupo ainda não a jogou. */
 export function listOfDay(now: Date): Top100List {
   const days = Math.round((Date.parse(`${dayKey(now)}T00:00:00Z`) - Date.parse(`${ROTATION_START}T00:00:00Z`)) / 86_400_000);
   const n = TOP100_LISTS.length;

@@ -191,6 +191,7 @@ export type PartyGame =
   | 'campeonato'
   | 'corrida'
   | 'cao'
+  | 'prancheta'
   | 'proibida'
   | 'maria'
   | 'abecedario';
@@ -589,8 +590,12 @@ export interface ImpostorParty extends PartyBase {
 export interface Top100Party extends PartyBase {
   game: 'top100';
   listId: string;
-  /** Dia (horário de Brasília) da lista: o grupo só joga uma vez por dia. */
+  /** Dia (horário de Brasília) em que a partida abriu (escolhe a lista do dia). */
   day: string;
+  /** Listas que o grupo ainda não jogou, além desta (rodada 28). */
+  fresh?: number;
+  /** O grupo já tinha jogado todas: o ciclo recomeçou. */
+  cycled?: boolean;
   /** Quem acertou cada posição (índice = item da lista). */
   found: Array<{ jid: string; name: string } | null>;
   /** Vidas (palpites errados que ainda pode dar). */
@@ -684,14 +689,14 @@ export interface GuerraParty extends PartyBase {
   themes: string[];
   round: number;
   totalRounds: number;
-  /** Jogada de cada um por rodada (null = ainda não jogou; value null = sem valor). */
-  picks: Record<string, Array<{ name: string; key: string; value: number | null } | null>>;
+  /** Jogada de cada um por rodada (null = ainda não jogou; value null = sem valor; at = hora em ms, desempata o Mata-Mata). */
+  picks: Record<string, Array<{ name: string; key: string; value: number | null; at?: number } | null>>;
   /** Tentativas erradas ("rodada:jid"). */
   tries: Record<string, number>;
   /** Quem levou cada rodada (jids; empate: todos os empatados). No Mata-Mata: quem passou de rodada. */
   winners: string[][];
   closed: boolean;
-  /** Mata-Mata (rodada 26): o pior valor de cada rodada é eliminado; vence o último de pé. */
+  /** Mata-Mata (rodada 26): o pior valor de cada rodada é eliminado (um por rodada, rodada 28); vence o último de pé. */
   mata?: boolean;
   /** Mata-Mata: quem saiu em cada rodada (jids). */
   fora?: string[][];
@@ -834,7 +839,7 @@ export interface CorridaParty extends PartyBase {
   /** Quem já gastou o nitro. */
   nitroUsed: string[];
   /** Por rodada: escolha, colocação na categoria, número e quanto andou cada piloto. */
-  log: Array<Record<string, { choice: CorridaChoice; rank: number; value: number; move: number; auto?: boolean }>>;
+  log: Array<Record<string, { choice: CorridaChoice; rank: number; value: number; move: number; auto?: boolean; vacuo?: boolean }>>;
   closed: boolean;
   /** Vencedores (mais de um = empate), quando a corrida acaba. */
   winners?: string[];
@@ -853,6 +858,41 @@ export interface CaoOption {
  * privado, uma resposta falsa que pareça verdade. Depois todos votam (no
  * privado) na opção que acham que é a verdade.
  */
+/** Escalação da Prancheta: jogadores na esquerda, no centro e na direita (soma 10). */
+export type Lineup = [number, number, number];
+
+/** Resultado de um técnico numa rodada da Prancheta (ou o acumulado da tabela). */
+export interface PranchetaLine {
+  pts: number;
+  w: number;
+  d: number;
+  l: number;
+  gf: number;
+  ga: number;
+}
+
+/**
+ * Prancheta (rodada 28, plano 53.5): cada técnico divide 10 jogadores em 3
+ * faixas (esquerda, centro, direita), em segredo, no privado do bot. Todos
+ * jogam contra todos: quem tem mais jogadores numa faixa faz 1 gol.
+ */
+export interface PranchetaParty extends PartyBase {
+  game: 'prancheta';
+  round: number;
+  totalRounds: number;
+  /** Escalação de cada técnico por rodada (null = ainda não mandou). */
+  lineups: Record<string, Array<Lineup | null>>;
+  /** Por rodada: quem não mandou e jogou com a escalação repetida. */
+  autos: string[][];
+  /** Por rodada: resultado de cada técnico. */
+  log: Array<Record<string, PranchetaLine>>;
+  /** Tabela acumulada. */
+  table: Record<string, PranchetaLine>;
+  /** Vencedores (mais de um = empate), quando acaba. */
+  winners?: string[];
+  closed: boolean;
+}
+
 export interface CaoParty extends PartyBase {
   game: 'cao';
   round: number;
@@ -998,8 +1038,8 @@ export interface CampeonatoParty extends PartyBase {
   themes: string[];
   round: number;
   totalRounds: number;
-  /** Jogada de cada um por rodada (null = ainda não jogou; value null = sem valor). */
-  picks: Record<string, Array<{ name: string; key: string; value: number | null } | null>>;
+  /** Jogada de cada um por rodada (null = ainda não jogou; value null = sem valor; at = hora em ms, desempata o Mata-Mata). */
+  picks: Record<string, Array<{ name: string; key: string; value: number | null; at?: number } | null>>;
   /** Tentativas erradas ("rodada:jid"). */
   tries: Record<string, number>;
   /** Placar de cada jogo, na ordem de fixtures (gols do mandante, do visitante). */
@@ -1039,6 +1079,7 @@ export type PartyState =
   | CampeonatoParty
   | CorridaParty
   | CaoParty
+  | PranchetaParty
   | ProibidaParty
   | MariaParty;
 
@@ -1150,6 +1191,7 @@ export type ImageSpec =
   | { kind: 'sexta'; pose: SextaPose; text: string; title?: string; tag?: string; rows?: Array<{ head: string; lines: string[] }>; footer?: string }
   /** Folha com todas as poses da Sexta-Feira (para o admin). */
   | { kind: 'sextaPoses' }
+  | { kind: 'pranchetaBoard'; phase: 'rodada' | 'revelacao' | 'final'; state: PranchetaParty }
   | { kind: 'textBoard'; game: PartyGame; title: string; subtitle: string; rows: Array<{ head: string; lines: string[]; color?: string; highlight?: boolean }>; /** Etiqueta do canto (padrão: nome do jogo). */ pill?: string }
   /** Cravada: a pergunta da rodada (lista + posição pedida). */
   | { kind: 'cravadaRound'; listId: string; rank: number; round: number; total: number; seconds: number }

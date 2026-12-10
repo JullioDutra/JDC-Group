@@ -28,7 +28,6 @@ export function adminHelpText(site: string): string {
     '*Partidas* (em qualquer sala você age como anfitrião)',
     '• *começar* · *pular* · *próxima* · *encerrar* · *cancelar*',
     '• *bloquear próxima @pessoa* · *liberar próxima @pessoa* · *bloqueados*',
-    '• *liberar top 100* — o grupo joga o Top 100 de novo hoje (vem outra lista)',
     '',
     '*Dados dos jogadores*',
     '• *corrigir <jogador> <dado> <valor>* — ex.: corrigir Rogério Ceni gols 131',

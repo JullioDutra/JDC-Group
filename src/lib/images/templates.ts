@@ -4,6 +4,7 @@ import { cravadaReveal, cravadaRound, cravadaThemes } from './cravada';
 import { guerraBoard } from './guerra';
 import { duplasBoard } from './duplas';
 import { corridaBoard } from './corrida';
+import { pranchetaBoard } from './prancheta';
 import { votoAnuncio, votoCategoria, votoResumo } from './votacao';
 import { maletaBoard, maletaTeams } from './maleta';
 import { eleicaoBoard } from './eleicao';
@@ -408,6 +409,8 @@ export function buildImage(spec: ImageSpec): ReactElement {
       return guerraBoard(spec);
     case 'corridaBoard':
       return corridaBoard(spec);
+    case 'pranchetaBoard':
+      return pranchetaBoard(spec);
     case 'duplasBoard':
       return duplasBoard(spec);
     case 'votoAnuncio':

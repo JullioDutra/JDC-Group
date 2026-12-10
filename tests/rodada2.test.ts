@@ -230,7 +230,7 @@ test('Anagrama: 100+ palavras, embaralha diferente, primeiro que acerta leva; di
 
 // ---------- Top 100 do Dia ----------
 
-test('Top 100 do Dia: lista do dia igual para todos, acerto vale a posição, 1 vez por dia por grupo', async () => {
+test('Top 100: começa pela lista do dia, acerto vale a posição, joga de novo com outra lista', async () => {
   const { TOP100_LISTS, listOfDay, dayKey } = await import('../src/lib/party/content/top100');
   assert.ok(TOP100_LISTS.length >= 4);
   for (const l of TOP100_LISTS) {
@@ -254,7 +254,7 @@ test('Top 100 do Dia: lista do dia igual para todos, acerto vale a posição, 1 
   await say('Ana', 'ativar jogos');
   await say('Ana', 'top 100');
   const start = asText(await say('Ana', 'começar'));
-  assert.match(start, /\[img:top100Board\][\s\S]*Top 100 do Dia\* \(19\/11\/2026\)[\s\S]*\[timer:481s\]/);
+  assert.match(start, /\[img:top100Board\][\s\S]*💯 \*Top 100\*[\s\S]*faltam \d+ listas que o grupo ainda não jogou[\s\S]*\[timer:481s\]/);
   const item = list.items[59];
   const hit = asText(await say('Ana', item.name));
   assert.match(hit, new RegExp(`✅ \\*Ana\\*: ${item.rank}º[\\s\\S]*\\(\\+${item.rank}\\)`));
@@ -263,11 +263,10 @@ test('Top 100 do Dia: lista do dia igual para todos, acerto vale a posição, 1 
   assert.equal(asText(await say('Bia', 'Zzzzz Inexistente')), '[react:❌]');
   const end = asText(await tick());
   assert.match(end, /Tempo esgotado\.[\s\S]*O grupo achou 1 de 100\.[\s\S]*Ana\* venceu/);
-  // Mesmo dia: não abre de novo. Dia seguinte: abre (com outra lista).
-  assert.match(asText(await say('Ana', 'top 100')), /já foi jogado neste grupo/);
-  clock += 24 * 3600_000;
+  // Mesmo dia: abre de novo, com outra lista (sem limite por dia desde a rodada 28).
   assert.match(asText(await say('Ana', 'top 100')), /img:partyLobby/);
-  assert.notEqual(listOfDay(new Date(clock)).id, list.id);
+  const again = (await store.getActiveMatch('t100@g.us'))!.state as { listId: string };
+  assert.notEqual(again.listId, list.id, 'não repete a lista já jogada');
 });
 
 test('resposta com artigo no começo é aceita com ou sem o artigo (Emoji, Top 100)', async () => {

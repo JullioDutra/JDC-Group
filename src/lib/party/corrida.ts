@@ -9,12 +9,25 @@ import { leilaoThemeValue } from './leilao';
  * Corrida de Craques (plano 50): cada piloto recebe um craque, que é o "carro"
  * dele até o fim. Cada rodada abre uma categoria (gols, altura, clubes...) e
  * cada um decide no grupo: *acelera* (arrisca), *segura* (vai devagar) ou
- * *nitro* (1 por corrida, dobra a aceleração). O ranking da categoria entre os
- * craques da corrida move os carros. Quem cruzar a chegada primeiro vence.
+ * *nitro* (1 por corrida, a partir da 3ª rodada). O ranking da categoria entre
+ * os craques da corrida move os carros. Quem cruzar a chegada primeiro vence.
+ *
+ * Rodada 28 (plano 53.2): 20 casas, tabela nova, nitro sem dobrar e vácuo para
+ * quem ficou para trás. Simulação: a chegada sai, em mediana, na rodada 7 ou 8.
  */
 
-/** Casas até a chegada (a pista tem 6 casas e a bandeira na 7ª). */
-export const CORRIDA_FINISH = 7;
+/** Casas até a chegada (a bandeira fica na 20ª). */
+export const CORRIDA_FINISH = 20;
+/** Primeira rodada (1-based) em que o nitro pode ser usado. */
+export const NITRO_FROM_ROUND = 3;
+/** Vácuo: quem começa a rodada a esta distância (ou mais) do líder ganha +1 ao andar para frente. */
+export const VACUO_GAP = 5;
+/** Quanto anda: [1º, metade de cima, metade de baixo]. */
+export const CORRIDA_TABLE: Record<CorridaChoice, [number, number, number]> = {
+  segura: [2, 2, 1],
+  acelera: [4, 3, -1],
+  nitro: [6, 5, -3],
+};
 /** Fama mínima (Wikipédias com artigo) dos craques sorteados: só nome conhecido. */
 export const CORRIDA_MIN_FAME = 80;
 /** Categorias mínimas para a corrida sair (abaixo disso, a base ainda está carregando). */
@@ -62,10 +75,11 @@ const OPPOSITE: Record<string, string> = { gigantes: 'baixinhos', baixinhos: 'gi
 
 export const CORRIDA_RULES = [
   `Cada piloto recebe um craque sorteado: é o seu carro até o fim. A pista tem ${CORRIDA_FINISH} casas até a bandeira.`,
-  'A cada rodada sai uma categoria (gols, altura, clubes...). Mande *acelera*, *segura* ou *nitro* (1 por corrida).',
-  'O seu craque em 1º na categoria: acelera anda 3, segura anda 1. Na metade de cima: acelera 2, segura 1.',
-  'Na metade de baixo: acelera VOLTA 1, segura fica parado. Nitro é o acelera em dobro (+6, +4 ou -2).',
-  'Quem cruzar a chegada primeiro vence. Quem não responder, segura.',
+  `A cada rodada sai uma categoria (gols, altura, clubes...). Mande *acelera*, *segura* ou *nitro* (1 por corrida, a partir da rodada ${NITRO_FROM_ROUND}).`,
+  `Seu craque em 1º na categoria: segura +${CORRIDA_TABLE.segura[0]}, acelera +${CORRIDA_TABLE.acelera[0]}, nitro +${CORRIDA_TABLE.nitro[0]}. Na metade de cima: +${CORRIDA_TABLE.segura[1]}, +${CORRIDA_TABLE.acelera[1]} e +${CORRIDA_TABLE.nitro[1]}.`,
+  `Na metade de baixo: segura +${CORRIDA_TABLE.segura[2]}, acelera VOLTA ${-CORRIDA_TABLE.acelera[2]} e nitro VOLTA ${-CORRIDA_TABLE.nitro[2]}.`,
+  `Vácuo: quem está ${VACUO_GAP} casas ou mais atrás do líder ganha +1 quando anda para frente.`,
+  `Quem cruzar a chegada primeiro vence (no máximo ${PARTY_CONFIG.corrida.rounds} rodadas). Quem não responder, segura.`,
 ];
 
 export function newCorrida(): Pick<CorridaParty, 'game' | 'round' | 'totalRounds' | 'cars' | 'cats' | 'pos' | 'choices' | 'nitroUsed' | 'log' | 'closed'> {
@@ -86,13 +100,20 @@ function valuesOf(r: PlayerRecord): Record<string, number> {
   return out;
 }
 
-/** Ordem das categorias: embaralhada, sem "gigantes" logo depois de "baixinhos" (e veterano/garotada). */
-export function orderCats(ids: string[], rng: () => number): string[] {
-  const left = shuffle(ids, rng);
+/**
+ * Ordem das categorias: embaralhada, sem "gigantes" logo depois de "baixinhos"
+ * (e veterano/garotada). Com `total` maior que a lista, as categorias voltam
+ * (nova volta embaralhada), sem repetir a da rodada anterior.
+ */
+export function orderCats(ids: string[], rng: () => number, total = ids.length): string[] {
   const out: string[] = [];
-  while (left.length) {
-    const i = left.findIndex((id) => OPPOSITE[id] !== out.at(-1));
-    out.push(...left.splice(i < 0 ? 0 : i, 1));
+  while (out.length < total && ids.length) {
+    const left = shuffle(ids, rng);
+    while (left.length && out.length < total) {
+      const prev = out.at(-1);
+      const i = left.findIndex((id) => id !== prev && OPPOSITE[id] !== prev);
+      out.push(...left.splice(i < 0 ? 0 : i, 1));
+    }
   }
   return out;
 }
@@ -126,7 +147,7 @@ export async function startCorrida(state: CorridaParty, deps: PartyDeps): Promis
     state.cars[p.jid] = { id: r.id, name: r.name, nationality: r.nationality, values: Object.fromEntries(common.map((id) => [id, values[id]])) };
     state.pos[p.jid] = 0;
   });
-  state.cats = orderCats(common, deps.rng).slice(0, PARTY_CONFIG.corrida.rounds ?? 10);
+  state.cats = orderCats(common, deps.rng, PARTY_CONFIG.corrida.rounds ?? 12);
   state.totalRounds = state.cats.length;
   state.status = 'PLAYING';
   state.round = -1;
@@ -137,7 +158,7 @@ export async function startCorrida(state: CorridaParty, deps: PartyDeps): Promis
       image: { kind: 'corridaBoard', phase: 'largada', state: structuredClone(state) },
       caption:
         `🏁 *Corrida de Craques* valendo! Os carros foram sorteados:\n${list}\n\n` +
-        `São ${CORRIDA_FINISH} casas até a bandeira. A cada rodada, uma categoria: mande *acelera*, *segura* ou *nitro* (1 por corrida).`,
+        `São ${CORRIDA_FINISH} casas até a bandeira. A cada rodada, uma categoria: mande *acelera* ou *segura*. O *nitro* (1 por corrida) libera na rodada ${NITRO_FROM_ROUND}.`,
     },
     ...openCorridaRound(state, deps),
   ];
@@ -150,14 +171,21 @@ export function openCorridaRound(state: CorridaParty, deps: PartyDeps): Outgoing
   state.choices = Object.fromEntries(state.players.map((p) => [p.jid, null]));
   const cat = corridaCat(state);
   const seconds = PARTY_CONFIG.corrida.seconds;
-  const nitro = state.players.filter((p) => p.missed < 99 && !state.nitroUsed.includes(p.jid)).map((p) => nameOf(state, p.jid));
+  const nitroOpen = state.round + 1 >= NITRO_FROM_ROUND;
+  const nitro = nitroOpen ? state.players.filter((p) => p.missed < 99 && !state.nitroUsed.includes(p.jid)).map((p) => nameOf(state, p.jid)) : [];
+  const leader = Math.max(0, ...state.players.filter((p) => p.jid in state.cars).map((p) => state.pos[p.jid] ?? 0));
+  const vacuo = state.players.filter((p) => p.jid in state.cars && leader - (state.pos[p.jid] ?? 0) >= VACUO_GAP).map((p) => nameOf(state, p.jid));
+  const hints = [
+    nitro.length ? `🔥 Nitro disponível: ${nitro.join(', ')}.` : !nitroOpen ? `🔥 Nitro libera na rodada ${NITRO_FROM_ROUND}.` : '',
+    vacuo.length ? `💨 No vácuo (+1 se andar): ${vacuo.join(', ')}.` : '',
+  ].filter(Boolean);
   return [
     {
       type: 'image',
       image: { kind: 'corridaBoard', phase: 'rodada', state: structuredClone(state) },
       caption:
         `🏎️ *Rodada ${state.round + 1}/${state.totalRounds}* · *${cat.name}*\n${cat.line}\n\n` +
-        `Mande *acelera*, *segura* ou *nitro*. ${seconds}s.${nitro.length ? `\nNitro disponível: ${nitro.join(', ')}.` : ''}`,
+        `Mande *acelera*, *segura*${nitroOpen ? ' ou *nitro*' : ''}. ${seconds}s.${hints.length ? `\n${hints.join('\n')}` : ''}`,
     },
     schedule(state, seconds, deps.now.getTime(), 'cr'),
   ];
@@ -177,6 +205,9 @@ export function corridaAnswer(state: CorridaParty, player: PartyPlayer, msg: Inc
   const choice = parseCorridaChoice(msg.text);
   if (!choice) return [];
   if (state.choices[player.jid]) return [];
+  if (choice === 'nitro' && state.round + 1 < NITRO_FROM_ROUND) {
+    return warnOnce(state, player.jid, `*${firstName(player.name)}*, o nitro só libera na rodada ${NITRO_FROM_ROUND}. Mande *acelera* ou *segura*.`, save);
+  }
   if (choice === 'nitro' && state.nitroUsed.includes(player.jid)) {
     return warnOnce(state, player.jid, `*${firstName(player.name)}*, o seu nitro já foi. Mande *acelera* ou *segura*.`, save);
   }
@@ -193,12 +224,11 @@ export function rankValues(values: number[], direction: 'high' | 'low'): number[
   return values.map((v) => 1 + values.filter((o) => (direction === 'high' ? o > v : o < v)).length);
 }
 
-/** Quanto o carro anda: pela colocação na categoria e pela escolha. */
+/** Quanto o carro anda: pela colocação na categoria e pela escolha (sem o vácuo). */
 export function corridaMove(choice: CorridaChoice, rank: number, racers: number): number {
   const top = rank <= Math.ceil(racers / 2);
-  if (choice === 'segura') return top ? 1 : 0;
-  const base = rank === 1 ? 3 : top ? 2 : -1;
-  return choice === 'nitro' ? base * 2 : base;
+  const [first, upper, lower] = CORRIDA_TABLE[choice];
+  return rank === 1 ? first : top ? upper : lower;
 }
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '0');
@@ -214,20 +244,23 @@ export function closeCorridaRound(state: CorridaParty, deps: PartyDeps, reason: 
   const values = racers.map((p) => carOf(state, p.jid).values[cat.id]);
   const ranks = rankValues(values, cat.direction);
   const entry: CorridaParty['log'][number] = {};
+  // Vácuo: a distância para o líder é a do começo da rodada.
+  const leader = Math.max(0, ...racers.map((p) => state.pos[p.jid] ?? 0));
   racers.forEach((p, i) => {
     const picked = state.choices[p.jid];
     if (!picked && p.missed < 99) p.missed += 1;
     const choice = picked ?? 'segura';
-    const move = corridaMove(choice, ranks[i], racers.length);
     const before = state.pos[p.jid] ?? 0;
-    state.pos[p.jid] = Math.max(0, before + move);
-    entry[p.jid] = { choice, rank: ranks[i], value: values[i], move: state.pos[p.jid] - before, ...(picked ? {} : { auto: true }) };
+    const base = corridaMove(choice, ranks[i], racers.length);
+    const vacuo = base > 0 && leader - before >= VACUO_GAP;
+    state.pos[p.jid] = Math.max(0, before + base + (vacuo ? 1 : 0));
+    entry[p.jid] = { choice, rank: ranks[i], value: values[i], move: state.pos[p.jid] - before, ...(picked ? {} : { auto: true }), ...(vacuo ? { vacuo: true } : {}) };
   });
   state.log[state.round] = entry;
   const order = racers.map((p, i) => ({ p, i })).sort((a, b) => ranks[a.i] - ranks[b.i]);
   const lines = order.map(({ p, i }) => {
     const e = entry[p.jid];
-    return `${ranks[i]}º ${carOf(state, p.jid).name} (${nameOf(state, p.jid)}): ${cat.show(values[i])} · ${e.auto ? 'não respondeu, segurou' : CHOICE_LABEL[e.choice]} ${signed(e.move)}`;
+    return `${ranks[i]}º ${carOf(state, p.jid).name} (${nameOf(state, p.jid)}): ${cat.show(values[i])} · ${e.auto ? 'não respondeu, segurou' : CHOICE_LABEL[e.choice]} ${signed(e.move)}${e.vacuo ? ' (com vácuo)' : ''}`;
   });
   const finished = racers.filter((p) => state.pos[p.jid] >= CORRIDA_FINISH);
   const last = state.round >= state.totalRounds - 1;
@@ -263,7 +296,7 @@ export function finishCorrida(state: CorridaParty, reason: string): Outgoing[] {
   state.intermission = false;
   const winners = corridaWinners(state);
   state.winners = winners;
-  // No ranking do grupo, a casa onde terminou (a chegada conta como 7).
+  // No ranking do grupo, a casa onde terminou (a chegada conta como CORRIDA_FINISH).
   for (const p of state.players) p.score = Math.min(CORRIDA_FINISH, state.pos[p.jid] ?? 0);
   pendingResults.set(
     state,

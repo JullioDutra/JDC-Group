@@ -37,8 +37,12 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
     rules: ['Um tema. O 1º diz um com A, o 2º com B, o 3º com C...', 'Errou, repetiu ou estourou o tempo: está fora.', 'No Z volta para o A, com menos tempo. Sobra 1.'],
   },
   corrida: {
-    subtitle: `Até ${PARTY_CONFIG.corrida.rounds} categorias · 2 a 6 pilotos`,
-    rules: ['Cada um recebe um craque sorteado: é o seu carro.', 'Rodada: uma categoria. Acelera, segura ou nitro.', 'Craque bem na categoria anda; mal, volta. 1º na bandeira vence.'],
+    subtitle: `20 casas · até ${PARTY_CONFIG.corrida.rounds} rodadas · 2 a 6 pilotos`,
+    rules: ['Cada um recebe um craque sorteado: é o seu carro.', 'Rodada: uma categoria. Acelera, segura ou nitro (da 3ª).', 'Craque bem na categoria anda; mal, volta. Vácuo ajuda quem ficou.'],
+  },
+  prancheta: {
+    subtitle: `${PARTY_CONFIG.prancheta.rounds} rodadas · 2 a 8 técnicos · escalação no privado`,
+    rules: ['Divida 10 jogadores: esquerda, centro e direita.', 'Todos contra todos: mais gente na faixa = 1 gol.', 'Faixa com 6+ cansa. A última rodada vale o dobro.'],
   },
   cao: {
     subtitle: `${PARTY_CONFIG.cao.rounds} rodadas · 3 a 8 pessoas · tudo no privado`,
@@ -118,7 +122,7 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
   },
   top100: {
     subtitle: 'Uma lista de 100 por dia · cada grupo joga 1 vez',
-    rules: ['Mandem nomes: cada acerto vale a posição (o 87º vale 87).', 'Errar gasta 1 de 10 vidas. Quem mandar palpite já entra.', '8 minutos. Amanhã tem lista nova.'],
+    rules: ['Mandem nomes: cada acerto vale a posição (o 87º vale 87).', 'Errar gasta 1 de 10 vidas. Quem mandar palpite já entra.', '8 minutos. Lista nova a cada partida.'],
   },
   anagrama: {
     subtitle: `${PARTY_CONFIG.anagrama.rounds} palavras · escolha o tema ou misture`,

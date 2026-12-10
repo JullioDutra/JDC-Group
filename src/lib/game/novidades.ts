@@ -32,6 +32,19 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-10d',
+    date: '10/12',
+    pose: 'pensando',
+    line: 'Jogo de estratégia novo. Pelos meus cálculos, não existe escalação que ganhe sempre. Boa sorte.',
+    items: [
+      { head: 'Jogo novo: Prancheta', lines: ['Mande: abrir prancheta. Escale 10 entre', 'esquerda, centro e direita, no privado.'] },
+      { head: 'Prancheta: leia os rivais', lines: ['Todos contra todos; mais gente na faixa', 'faz o gol. 6+ numa faixa cansa o time.'] },
+      { head: 'Corrida mais longa', lines: ['Agora são 20 casas. O nitro só libera na', '3ª rodada e quem fica atrás pega vácuo.'] },
+      { head: 'Mata-Mata: um por vez', lines: ['Sai só o pior de cada rodada. Empatou no', 'pior? Sai quem mandou por último.'] },
+      { head: 'Top 100 sem limite', lines: ['Jogue quantas vezes quiser. A lista só', 'repete depois de passar por todas as 22.'] },
+    ],
+  },
+  {
     id: '2026-12-10c',
     date: '10/12',
     pose: 'atencao',

@@ -3728,3 +3728,96 @@ Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +
 | Onde aparece | Só na *ajuda adm* | Comandos do admin só na *ajuda adm*. **Mudança:** *punições* entrou na página e nas novidades, para o grupo saber que trapaça custa pontos |
 | Novidades | — | Entrada 2026-12-10c: Abecedário, 36 temas e "Trapaça custa pontos" (este também no grupo só de Impostor) |
 | Testes | — | `tests/rodada52.test.ts` (7 testes); suíte completa verde |
+
+## 53. Correções (Corrida, Mata-Mata, Top 100) e um jogo de estratégia: a Prancheta (10/12)
+
+**Pedido do dono (10/12):** "na corrida, tem que ter mais casa e ser mais equilibrado para não acabar rapido so usando nitro / no mata mata, so deve eleminar um clube por vez / adicione mais conteudo no top 100 e coloque a trava de repetição so quando usar tudo / faça um novo jogo de estrategia, mas esse faça bem planejado, pensando em todas as etapas, busque referencias na internet, faça uma busca completa e monte o melhor jogo possivel".
+
+### 53.1 Inventário (como está hoje)
+
+- **Corrida de Craques:** 7 casas. Acelera em 1º anda 3, e o nitro dobra: +6 de uma vez. Quem acerta o nitro na rodada 1 ou 2 praticamente fecha a corrida. As categorias não repetem, então a corrida tem no máximo 12 rodadas (10 pela configuração).
+- **Mata-Mata de Clubes:** sai o pior valor da rodada. Em empate no pior, saem **todos** os empatados; quem não respondeu também sai (podem ser vários de uma vez); se todos empatam, ninguém sai.
+- **Top 100:** 17 listas, só 1 de futebol (estádios). Trava de **uma partida por dia**: a lista do dia é a mesma para todos os grupos, e no mesmo dia o grupo só joga de novo se o admin mandar *liberar top 100*.
+- **Jogos de decisão secreta que já existem:** Corrida (acelera/segura), Leilão (lance), Maleta (fica/troca), Caô (mentira no privado). Nenhum é de **estratégia pura**, em que a decisão de um depende de ler o outro, sem conhecimento de futebol.
+
+### 53.2 Corrida: mais casas e nitro equilibrado
+
+- **20 casas** até a bandeira (antes 7). Máximo de **12 rodadas**; as categorias podem voltar depois que todas saírem (sem repetir a da rodada anterior).
+- **Tabela nova** (colocação do seu craque na categoria):
+
+  | | 1º | metade de cima | metade de baixo |
+  |---|---|---|---|
+  | segura | +2 | +2 | +1 |
+  | acelera | +4 | +3 | −1 |
+  | nitro | +6 | +5 | −3 |
+
+- **Nitro:** 1 por corrida, **liberado só a partir da rodada 3**, e deixa de ser "o dobro": vale +2 sobre o acelera e o risco também cresce (−3).
+- **Vácuo:** quem começa a rodada 5 ou mais casas atrás do líder ganha +1 quando anda para frente. Ajuda quem ficou para trás sem punir quem está na frente.
+- **Simulação** (20 mil corridas por cenário, jogadores que acertam a metade do seu craque 65% das vezes): a chegada sai, em mediana, na **rodada 7 ou 8** (antes: 2 ou 3); com 4 pilotos, quem só acelera vence 20%, quem usa leitura + nitro vence 25% e quem só segura vence 3%. O nitro ajuda, mas não decide sozinho.
+- **Imagem:** a pista vira uma barra contínua de 20 casas, com marca a cada 5, o carro na posição, a sombra da posição anterior e a bandeira quadriculada.
+
+### 53.3 Mata-Mata: um clube por rodada
+
+- Sai **exatamente um** por rodada, sempre que houver 2 ou mais vivos.
+- **Desempate do pior:** quem mandou **por último** entre os empatados sai (vale a hora da mensagem). Sem resposta é pior que qualquer valor; entre vários sem resposta, sai um sorteado.
+- O bot diz o motivo: "pior valor", "empate no pior: mandou por último" ou "sem resposta: sorteio".
+
+### 53.4 Top 100: sem repetição até usar todas
+
+- **Fim da trava diária.** Cada *abrir top 100* sorteia uma lista que o grupo **ainda não jogou**. Só quando todas forem jogadas o ciclo recomeça, pelas mais antigas, e o bot avisa ("vocês já jogaram as N listas; recomeçando").
+- *liberar top 100* continua aceito (não quebra o costume), mas não é mais necessário.
+- **Listas novas (17 → 22):**
+  - **Ranking Nacional de Clubes 2027 da CBF** (futebol; publicado pela CBF em 07/12/2026, 100 clubes; Cianorte e Iguatu empatam em 92º);
+  - **Pokémon 201 a 300**, **301 a 400** e **401 a 500** (Pokédex nacional, nomes oficiais);
+  - **As 100 maiores ilhas do mundo** (por área; a Austrália fica de fora por ser continente). Há duas Ilhas do Príncipe de Gales (Canadá, 40ª, e Alasca, 97ª): o nome leva o país entre parênteses, e quem escreve só "Príncipe de Gales" acerta as duas.
+
+### 53.5 Jogo novo de estratégia: a Prancheta (*abrir prancheta*)
+
+**Pesquisa.** Busquei referências de jogos de decisão simultânea e de jogos por chat:
+- Decisão **simultânea e secreta** acaba com a espera pela vez e cria o "ele acha que eu acho" (seleção simultânea de ações; FUBA, um jogo de tabuleiro de futebol em que os dois lados revelam as cartas de formação juntos).
+- O **Coronel Blotto** (dividir tropas entre frentes; quem tem mais numa frente ganha a frente) não tem jogada perfeita: toda divisão perde para alguma outra, e quem divide igual perde para quem concentra. Estudos com pessoas mostram que quem varia e lê o adversário ganha mais.
+- **Yomi** (ler o adversário): toda opção precisa ter resposta. **Recuperação:** melhor um vento contra para o líder do que punição.
+- **Jogos por chat:** prazo com padrão automático, lembrete, pouco texto no grupo e de 3 a 8 pessoas.
+
+**Testes de equilíbrio antes de escrever o jogo** (simulação de jogo fictício entre todas as formações):
+- Ataque contra defesa com "posse" (1º modelo): muitos empates e uma formação dominante. **Descartado.**
+- Três faixas com **pesos diferentes** (centro valendo 2): jogar tudo no centro nunca perde. **Descartado.**
+- **Três faixas de peso igual, 10 jogadores:** nenhuma formação domina, o equilíbrio usa muitas formas diferentes e ~32% dos confrontos empatam. **Escolhido.**
+
+**Regras:**
+- Cada pessoa é técnico de um time com **10 jogadores de linha**. A cada rodada, manda **no privado** do bot a escalação em 3 números: **esquerda, centro e direita** (ex.: *4 3 3*, *2 6 2*, *0 5 5*), somando 10.
+- **Todos jogam contra todos** na rodada. Em cada confronto, quem tem mais jogadores numa faixa ganha a faixa e faz 1 gol; empate na faixa não faz gol. Placar de 0×0 a 3×0. Vitória 3 pontos, empate 1.
+- **Cansaço:** faixa com 6 ou mais jogadores fica com no máximo 3 na rodada seguinte. Concentrar tudo funciona uma vez, não sempre.
+- **5 rodadas**; a última (**decisão**) vale pontos em dobro.
+- **Revelação:** depois de cada rodada, o bot mostra a escalação de todo mundo. É assim que se lê o grupo para a rodada seguinte.
+- **Quem não manda** repete a escalação anterior (na 1ª rodada, *3 4 3*), ajustada ao cansaço.
+- **Tabela:** pontos, depois saldo de gols, depois gols marcados. No ranking do grupo, o 1º vence e os outros perdem; empate na ponta é empate.
+- **2 a 8 técnicos**, 75 s por rodada, cerca de 8 minutos.
+- **Imagens:** a prancheta de cada rodada (campo com as 3 faixas e a escalação de cada técnico, com V-E-D da rodada) e a tabela; no final, o campeão.
+
+### 53.6 Fontes e o que fica de fora
+
+- **Fontes:** Wikipédia em português ("Ranking da CBF", "Lista de Pokémon da geração II/III/IV/V", "Lista de ilhas por área"), lidas em 10/12/2026; pesquisa da Prancheta nos links da resposta ao dono.
+- **Fica de fora:**
+  - Mangás mais vendidos: muitos empates (dezenas de séries com o mesmo número), uma série repetida na própria fonte, e os números das séries em andamento mudam.
+  - Bilheteria mundial: a lista inclui filmes de 2026 ainda em cartaz.
+  - Wikipédia em inglês: o site bloqueou os pedidos desta máquina (429).
+  - Na Prancheta: faixas com peso diferente, cartas e eventos sorteados (quebram o equilíbrio que foi testado).
+
+### 53.7 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Corrida: casas | 20 casas, até 12 rodadas, categorias voltam sem repetir a anterior | Igual |
+| Corrida: nitro | 1 por corrida, só da rodada 3 em diante, +6/+5/−3 | Igual; antes da 3ª o bot recusa e avisa "o nitro só libera na rodada 3" |
+| Corrida: vácuo | +1 para quem começa 5+ casas atrás do líder e anda para frente | Igual; a imagem marca "VÁCUO +1" |
+| Corrida: imagem | Pista contínua de 20 casas, marca a cada 5, sombra da posição anterior | Igual |
+| Mata-Mata | Sai um por rodada; empate no pior: sai quem mandou por último; sem resposta: sorteio | Igual; o bot diz o motivo da saída |
+| Top 100: trava | Sem trava diária; só repete depois de jogar todas | Igual; *liberar top 100* responde que não há mais limite |
+| Top 100: listas | 17 → 22 (CBF 2027, Pokémon 201–500, ilhas) | Igual (5 listas, 500 itens) |
+| Prancheta: regras | 10 jogadores em 3 faixas, no privado, todos contra todos, cansaço, decisão em dobro, 5 rodadas, 2 a 8 técnicos | Igual |
+| Prancheta: quem não manda | Repete a anterior (1ª rodada: 3-4-3), ajustada ao cansaço | Igual; a revelação mostra "não mandou: repetiu" |
+| Prancheta: imagens | Prancheta da rodada, revelação e tabela; no final, o campeão | Igual; o título final é "*Nome* VENCE" (neutro, serve para todos) |
+| Prancheta: textos | Revelação com escalação de todos | Igual, mais "Leitura perfeita" (quem venceu todos), "Escalação da moda" e "Cansam na próxima" |
+| Ajuda, página, novidades | Entrada nova | *abrir prancheta* na ajuda e na página; novidades de 10/12 (4ª da data) com Prancheta, Corrida, Mata-Mata e Top 100 |
+| Testes | Novos para Prancheta, Top 100, Mata-Mata e Corrida | `tests/rodada53.test.ts` (5) e ajustes nas rodadas 2, 5, 19, 50 e 51 |

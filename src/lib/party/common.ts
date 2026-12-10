@@ -51,7 +51,7 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   // Anagrama: 40 s por palavra (dica na metade), 12 palavras.
   anagrama: { name: 'Anagrama', maxPlayers: 15, minPlayers: 2, joinUntil: 2, seconds: 40, rounds: 12 },
   // Top 100 do dia: 8 minutos no total; uma partida por dia em cada grupo.
-  top100: { name: 'Top 100 do Dia', maxPlayers: 20, minPlayers: 1, joinUntil: 0, seconds: 480 },
+  top100: { name: 'Top 100', maxPlayers: 20, minPlayers: 1, joinUntil: 0, seconds: 480 },
   // Impostor: 40 s por dica (25 no rápido); ninguém entra depois de começar (as cartas já foram).
   impostor: { name: 'Impostor', maxPlayers: 10, minPlayers: 4, joinUntil: 0, seconds: 40 },
   // Rosto Borrado: 15 s por etapa (3 etapas de borrão), 8 fotos.
@@ -71,9 +71,10 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   // Brasileirão do Grupo (rodada 24): 75 s por rodada; as rodadas saem da tabela (todos contra todos).
   campeonato: { name: 'Brasileirão do Grupo', maxPlayers: 8, minPlayers: 3, joinUntil: 0, seconds: 75 },
   // Corrida de Craques (plano 50): 40 s por rodada, até 10 categorias; cada um tem um craque (ninguém entra depois).
-  corrida: { name: 'Corrida de Craques', maxPlayers: 6, minPlayers: 2, joinUntil: 0, seconds: 40, rounds: 10 },
+  corrida: { name: 'Corrida de Craques', maxPlayers: 6, minPlayers: 2, joinUntil: 0, seconds: 40, rounds: 12 },
   // Caô (plano 50): 75 s para a mentira (privado), 45 s para o voto (privado), 5 rodadas.
   cao: { name: 'Caô', maxPlayers: 8, minPlayers: 3, joinUntil: 0, seconds: 75, rounds: 5 },
+  prancheta: { name: 'Prancheta', maxPlayers: 8, minPlayers: 2, joinUntil: 0, seconds: 75, rounds: 5 },
   // Palavra Proibida (plano 51): 75 s por explicador, uma rodada por pessoa (até 10).
   proibida: { name: 'Palavra Proibida', maxPlayers: 10, minPlayers: 3, joinUntil: 0, seconds: 75, rounds: 10 },
   // Maria vai com as Outras (plano 51): 45 s para responder no privado, 6 rodadas.

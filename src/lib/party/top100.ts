@@ -1,19 +1,19 @@
 import { firstName, isChatter, normalize } from '../game/text';
 import type { IncomingMessage, Outgoing, PartyPlayer, Top100Party } from '../game/types';
 import { coherenceScore } from '../players/keys';
-import { PARTY_CONFIG, PartyDeps, Save, award, editDistance, normalizeAnswer, pendingResults, react, schedule, text } from './common';
-import { dayKey, getTop100, listOfDay, type Top100List } from './content/top100';
+import { PARTY_CONFIG, PartyDeps, Save, award, editDistance, freshFirst, normalizeAnswer, pendingResults, react, schedule, text } from './common';
+import { TOP100_LISTS, dayKey, getTop100, listOfDay, type Top100List } from './content/top100';
 
 /**
- * Top 100 do Dia: uma lista de 100 por dia, a mesma para todos os grupos, e
- * cada grupo joga uma vez por dia. Durante 8 minutos, todo mundo manda nomes:
- * cada acerto vale a posição do item (o 1º vale 1; o 100º vale 100: quanto
- * mais fundo na lista, mais pontos). Errar gasta 1 de 10 vidas.
+ * Top 100: durante 8 minutos, todo mundo manda nomes: cada acerto vale a
+ * posição do item (o 1º vale 1; o 100º vale 100: quanto mais fundo na lista,
+ * mais pontos). Errar gasta 1 de 10 vidas. Rodada 28: sem limite por dia; o
+ * grupo não repete lista até jogar todas (começa pela lista do dia).
  */
 export const TOP100_LIVES = 10;
 
 export const TOP100_RULES = [
-  'Uma lista de 100 por dia, a mesma para todos os grupos. Cada grupo joga uma vez por dia.',
+  `Cada partida traz uma lista de 100 que o grupo ainda não jogou. Só repete depois de passar pelas ${TOP100_LISTS.length}.`,
   'Mandem nomes à vontade: cada acerto vale a posição do item (o 87º vale 87 pontos).',
   `Errar gasta 1 vida (cada um tem ${TOP100_LIVES}). Nome já revelado não gasta.`,
   `São ${Math.round(PARTY_CONFIG.top100.seconds / 60)} minutos. Vence quem somar mais pontos.`,
@@ -24,10 +24,19 @@ export function newTop100(now: Date, listId?: string): Pick<Top100Party, 'game' 
   return { game: 'top100', listId: list.id, day: dayKey(now), found: list.items.map(() => null), lives: {}, misses: [], round: 0 };
 }
 
-/** Marca do grupo para "já jogou hoje" (histórico sem repetição). */
-export const playedTodayKey = (day: string) => `dia:${day}`;
-/** Marca de que o admin liberou o Top 100 de hoje (a partida extra vem com outra lista). */
-export const resetTodayKey = (day: string) => `reset:${day}`;
+/**
+ * Lista da próxima partida do grupo: a lista do dia, se o grupo ainda não a
+ * jogou; senão, uma que ele nunca jogou; jogou todas: a mais antiga (e o ciclo
+ * recomeça). `seen` é o histórico do grupo (o que não for id de lista é ignorado).
+ */
+export function pickTop100(now: Date, seen: string[], rng: () => number): { listId: string; fresh: number; cycled: boolean } {
+  const ids = TOP100_LISTS.map((l) => l.id);
+  const played = seen.filter((x) => ids.includes(x));
+  const unseen = ids.filter((id) => !played.includes(id));
+  const today = listOfDay(now).id;
+  const listId = unseen.includes(today) ? today : freshFirst(ids, rng, played)[0];
+  return { listId, fresh: Math.max(0, unseen.length - 1), cycled: unseen.length === 0 };
+}
 
 export function startTop100(state: Top100Party, deps: PartyDeps): Outgoing[] {
   const list = getTop100(state.listId)!;
@@ -38,8 +47,10 @@ export function startTop100(state: Top100Party, deps: PartyDeps): Outgoing[] {
       type: 'image',
       image: { kind: 'top100Board', state: structuredClone(state), final: false },
       caption:
-        `💯 *Top 100 do Dia* (${state.day.split('-').reverse().join('/')})\n*${list.title}*\n\n` +
-        `Mandem nomes! Cada acerto vale a posição (o 87º vale 87). ${TOP100_LIVES} vidas cada. ${Math.round(PARTY_CONFIG.top100.seconds / 60)} minutos.`,
+        (state.cycled ? `🔁 Vocês já jogaram as ${TOP100_LISTS.length} listas do Top 100! Recomeçando pelas mais antigas.\n\n` : '') +
+        `💯 *Top 100*\n*${list.title}*\n\n` +
+        `Mandem nomes! Cada acerto vale a posição (o 87º vale 87). ${TOP100_LIVES} vidas cada. ${Math.round(PARTY_CONFIG.top100.seconds / 60)} minutos.` +
+        (typeof state.fresh === 'number' && !state.cycled ? `\n${state.fresh ? `Depois desta, faltam ${state.fresh} lista${state.fresh === 1 ? '' : 's'} que o grupo ainda não jogou.` : 'É a última lista inédita: depois dela, o ciclo recomeça.'}` : ''),
     },
     schedule(state, PARTY_CONFIG.top100.seconds, deps.now.getTime(), 't100'),
   ];

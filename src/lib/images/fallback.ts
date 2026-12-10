@@ -14,6 +14,7 @@ import { teamScores } from '../party/duplas';
 import { criterionLabel, parseCriterion } from '../party/gridCriteria';
 import { aproveitamentoText } from '../game/season';
 import { rankingPoints } from '../game/points';
+import { pranchetaStandings, showLineup } from '../party/prancheta';
 import { eleicaoText } from './eleicao';
 
 const GAME_NAME_FOR_TEXT = 'Duelo de Craques';
@@ -139,6 +140,23 @@ export function imageAsText(spec: ImageSpec): string | null {
       return st.teams
         .map((jids, t) => `*Dupla ${t + 1}*: ${jids.map((j) => firstName(st.players.find((p) => p.jid === j)?.name ?? '?')).join(' e ')} · ${scores[t]} rodada${scores[t] === 1 ? '' : 's'}`)
         .concat(spec.phase === 'rodada' || spec.phase === 'resultado' ? st.clues.map((c) => `D${c.team + 1}: ${c.text ?? '(sem dica)'}${c.guess ? ` → ${c.guess}` : ''}`) : [])
+        .join('\n');
+    }
+    case 'pranchetaBoard': {
+      const st = spec.state;
+      const r = Math.max(0, st.round);
+      const name = (jid: string) => firstName(st.players.find((p) => p.jid === jid)?.name ?? '?');
+      if (spec.phase === 'revelacao' && st.log[r]) {
+        return st.players
+          .map((p) => {
+            const x = st.log[r][p.jid];
+            const l = st.lineups[p.jid]?.[r];
+            return `*${name(p.jid)}* ${l ? showLineup(l) : '?'}: ${x.w}V ${x.d}E ${x.l}D, gols ${x.gf}:${x.ga}, +${x.pts} (total ${st.table[p.jid]?.pts ?? 0})`;
+          })
+          .join('\n');
+      }
+      return pranchetaStandings(st)
+        .map((x, i) => `${i + 1}º *${name(x.jid)}*: ${x.line.pts} pts (${x.line.w}V ${x.line.d}E ${x.line.l}D, saldo ${x.line.gf - x.line.ga})`)
         .join('\n');
     }
     case 'corridaBoard': {

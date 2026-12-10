@@ -9,8 +9,8 @@ import { anagramaAnswer, anagramaHit } from '../src/lib/party/anagrama';
 import { parsePartyStart, pickTop10 } from '../src/lib/party/engine';
 import { TOP10_LISTS, top10Theme } from '../src/lib/party/top10-lists';
 import { MemoryStore } from '../src/lib/store/memory';
-import { dayKey, listOfDay } from '../src/lib/party/content/top100';
-import { playedTodayKey } from '../src/lib/party/top100';
+import { TOP100_LISTS, listOfDay } from '../src/lib/party/content/top100';
+import { pickTop100 } from '../src/lib/party/top100';
 import { asText } from './helpers';
 
 /** rng determinístico (LCG) para os sorteios. */
@@ -123,16 +123,28 @@ test('Admin: resetar o Top 100 libera mais uma partida hoje, com outra lista; s�
   const say = (who: string, text: string): Promise<Outgoing[]> =>
     handleMessage({ id: `t${++id}`, groupJid: 'adm@g.us', senderJid: `${who}@s`, senderName: who, text }, deps);
   await say('Ana', 'ativar jogos');
-  // Já jogou hoje (a lista do dia).
-  const day = dayKey(new Date('2026-11-19T15:00:00Z'));
+  // Já jogou a lista do dia: abre de novo, com outra (sem limite por dia; o comando antigo só explica).
   const today = listOfDay(new Date('2026-11-19T15:00:00Z')).id;
-  await store.markSeen('adm@g.us', 'top100', [playedTodayKey(day), today]);
-  assert.match(asText(await say('Ana', 'top 100')), /já foi jogado/);
-  assert.match(asText(await say('Bia', 'resetar top 100')), /Só o admin/);
-  assert.match(asText(await say('Ana', 'resetar o 100')), /Top 100\* liberado/);
+  await store.markSeen('adm@g.us', 'top100', ['dia:2026-11-19', today]);
+  assert.match(asText(await say('Ana', 'resetar o 100')), /não tem mais limite por dia/);
   assert.match(asText(await say('Ana', 'top 100')), /img:partyLobby/);
   const st = (await store.getActiveMatch('adm@g.us'))!.state as Top100Party;
-  assert.notEqual(st.listId, today, 'a partida extra vem com outra lista');
+  assert.notEqual(st.listId, today, 'vem outra lista');
+
+  // Não repete até passar por todas; depois, recomeça pela mais antiga.
+  const ids = TOP100_LISTS.map((l) => l.id);
+  const now = new Date('2026-11-19T15:00:00Z');
+  const played: string[] = [];
+  for (let i = 0; i < ids.length; i++) {
+    const p = pickTop100(now, played, lcg(i + 1));
+    assert.ok(!played.includes(p.listId), `repetiu ${p.listId} na ${i + 1}ª partida`);
+    assert.equal(p.cycled, false);
+    assert.equal(p.fresh, ids.length - i - 1);
+    played.push(p.listId);
+  }
+  const again = pickTop100(now, played, lcg(9));
+  assert.equal(again.cycled, true);
+  assert.equal(again.listId, played[0], 'recomeça pela mais antiga');
 });
 
 test('Admin: virada de temporada mostra os melhores, guarda o campeão e zera o ranking', async () => {

@@ -62,8 +62,8 @@ import { LEILAO_MODES_TEXT, closeLeilaoVoting, leilaoModeOf, leilaoVote, newLeil
 import { IMPOSTOR_INTERROGATORIO_RULES, IMPOSTOR_PERGUNTA_RULES, IMPOSTOR_TWO_MIN, INTERROGATION_MODE, INTERROGATION_ROUNDS, ONE_IMPOSTOR, QUESTION_MODE, TWO_IMPOSTORS, impostorThemesText, isInterrogation, isQuestionMode, newImpostor } from './impostor';
 import { IMPOSTOR_GERAL, findImpostorTheme, impostorThemeLabel } from './content/impostor';
 import { isImpostorOnly } from '../game/groupMode';
-import { matchTop100, newTop100, playedTodayKey, resetTodayKey } from './top100';
-import { TOP100_LISTS, dayKey, getTop100 } from './content/top100';
+import { matchTop100, newTop100, pickTop100 } from './top100';
+import { getTop100 } from './content/top100';
 import { ANAGRAMS, findAnagramTheme } from './content/anagramas';
 import { cravadaChoice, cravadaThemesImage } from './content/cravada';
 import { newCravada } from './cravada';
@@ -159,6 +159,8 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   // Corrida de Craques e Caô (plano 50).
   if (/^(abrir|jogar) (a )?corrida( de craques| dos craques| maluca)?$/.test(norm)) return { game: 'corrida', rest: '' };
   if (/^(abrir|jogar) (o )?(cao|jogo do cao|caozeiro|mentiroso|jogo do mentiroso)$/.test(norm)) return { game: 'cao', rest: '' };
+  // Prancheta (rodada 28): estratégia, escalação secreta no privado.
+  if (/^(abrir|jogar) (a |o )?(prancheta|prancheta tatica|tatica|jogo tatico|jogo de estrategia|estrategia|jogo da prancheta)$/.test(norm)) return { game: 'prancheta', rest: '' };
   // Palavra Proibida e Maria vai com as Outras (plano 51).
   if (/^(abrir|jogar) (a |o )?(palavra proibida|palavras proibidas|proibida|proibidao|tabu|jogo do tabu)$/.test(norm)) return { game: 'proibida', rest: '' };
   if (/^(abrir|jogar) (o |a )?(maria vai com as outras|maria vai com os outros|maria|maria vai|jogo da maria|ovelha negra|jogo da ovelha|pensa igual|mente coletiva)$/.test(norm)) return { game: 'maria', rest: '' };
@@ -238,16 +240,10 @@ export async function createParty(
       ...newMelhorTime(words.includes('votacao') || words.includes('grupo') ? 'votacao' : 'ia', words.includes('dificil')),
     };
   } else if (start.game === 'top100') {
-    // Uma vez por dia em cada grupo.
-    const day = dayKey(deps.now);
+    // Sem limite por dia (rodada 28): lista que o grupo ainda não jogou; jogou todas, recomeça pela mais antiga.
     const seen = await deps.store.getSeen(msg.groupJid, 'top100').catch(() => [] as string[]);
-    if (seen.includes(playedTodayKey(day))) {
-      return [text('O *Top 100 do Dia* de hoje já foi jogado neste grupo. Amanhã tem lista nova (vira à meia-noite de Brasília).')];
-    }
-    // Liberado pelo admin depois de jogar: vem uma lista que o grupo ainda não jogou.
-    const listIds = TOP100_LISTS.map((l) => l.id);
-    const extra = seen.includes(resetTodayKey(day)) ? freshFirst(listIds, deps.rng, seen.filter((x) => listIds.includes(x)))[0] : undefined;
-    state = { ...base('top100', host, nowMs), ...newTop100(deps.now, extra) } as PartyState;
+    const pick = pickTop100(deps.now, seen, deps.rng);
+    state = { ...base('top100', host, nowMs), ...newTop100(deps.now, pick.listId), fresh: pick.fresh, ...(pick.cycled ? { cycled: true } : {}) } as PartyState;
   } else if (start.game === 'impostor') {
     // "abrir impostor clubes rápido": tema opcional e 25 s por dica.
     // "... 2 impostores" no fim: o anfitrião já pede o 2º impostor (vale com 7 ou mais na mesa).
@@ -472,6 +468,11 @@ function lobbyCaption(state: PartyState): string {
     lines.push(
       'Cada um inventa um caô (resposta falsa) no *privado do bot*; depois todos votam, no privado, na verdade.',
       `De ${cfg.minPlayers} a ${cfg.maxPlayers} pessoas. ${state.host.name}, mande *começar* quando todos entrarem.`,
+    );
+  } else if (state.game === 'prancheta') {
+    lines.push(
+      'Cada um é técnico: a cada rodada, divide 10 jogadores entre esquerda, centro e direita, em segredo, no *privado do bot*. Todos contra todos.',
+      `De ${cfg.minPlayers} a ${cfg.maxPlayers} técnicos. ${state.host.name}, mande *começar* quando todos entrarem.`,
     );
   } else if (state.game === 'proibida') {
     lines.push(
@@ -908,7 +909,7 @@ function rulesText(state: PartyState): string {
   const cfg = PARTY_CONFIG[state.game];
   const common = [
     `Até ${cfg.maxPlayers} jogadores. Para jogar, mande *entrar*.`,
-    `Dá para entrar até ${state.game === 'top10' ? `a ${cfg.joinUntil}ª posição revelada` : `a ${cfg.joinUntil}ª rodada`}.`,
+    cfg.joinUntil === 0 ? 'Ninguém entra depois de começar.' : `Dá para entrar até ${state.game === 'top10' ? `a ${cfg.joinUntil}ª posição revelada` : `a ${cfg.joinUntil}ª rodada`}.`,
     'Respostas repetidas não valem: o que alguém já usou, ninguém mais usa.',
   ];
   if (state.game === 'escalacao') {
@@ -938,7 +939,7 @@ function rulesText(state: PartyState): string {
             : moduleOf(state).rules;
     return ONE_X_ONE.includes(state.game)
       ? [`*${cfg.name}* (1 x 1)`, ...own].join('\n')
-      : [`*${cfg.name}*`, ...own, common[0], common[1]].join('\n');
+      : [`*${state.game === 'guerra' ? guerraTitle(state) : cfg.name}*`, ...own, common[0], common[1]].join('\n');
   }
   const extra: Partial<Record<PartyGame, string[]>> = {
     sobrevivente: SOBREVIVENTE_RULES,
