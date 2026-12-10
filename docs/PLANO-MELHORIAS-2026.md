@@ -3652,3 +3652,59 @@ Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +
 - Conteúdo revisado contra repetição: as perguntas novas que repetiam uma existente (mesmo fato com outras palavras) foram trocadas.
 
 **Não testado:** com o WhatsApp de verdade (daqui não há acesso à Evolution).
+
+## 52. Abecedário (de A a Z, com eliminação) e punição de pontos pelo admin (10/12)
+
+**Pedido do dono (10/12):** "vai começar do alfabeto de A a Z. Começando por A, o primeiro jogador [...] tem que falar um time com A, o segundo com B [...]. Quem errar ou falar algo que não existe é eliminado [...], pula para a próxima letra e é a vez do próximo jogador. E assim até [...] sobrar só um. [...] adicione bastante conteúdo e bastante temas." Depois: "de ao adm a permissão de punir pontos quando for comprovado ato ilegal".
+
+### 52.1 Inventário (o que já existe e não pode repetir)
+
+- **Alfabeto** (*abrir alfabeto*): a cada rodada, uma categoria de jogador e uma letra; **todos** mandam ao mesmo tempo, 5 rodadas, sem eliminação. O jogo novo é outro: **um por vez, em ordem, A, B, C...**, com eliminação. Para não confundir, ele se chama **Abecedário**.
+- **Batata Quente**: categoria do Stop + uma letra sorteada; a batata pula para alguém sorteado; vidas e pavio secreto.
+- **Sobrevivente**: vez de cada um numa lista fechada (capitais, campeões...), 2 vidas.
+- **Stop**: 42 categorias com listas de palavras aceitas na hora e a IA (Maritaca) para o que está fora da lista. Cobertura por letra (contagem de 10/12): País, Cantor ou banda, Objeto, Animal e Profissão cobrem 20+ letras; Time de futebol (base do bot: 204 clubes e 51 seleções) cobre 21 letras, mas com 1 a 4 nomes em D, E, H, J, K, U, W e Z.
+- **Ranking:** pontos = 3 por vitória + 1 por empate, na temporada. Não existe desconto de pontos.
+
+### 52.2 Abecedário (*abrir abecedário*, 2 a 12 pessoas)
+
+- **Tema** na abertura: *abrir abecedário times*, *abrir abecedário frutas*... Sem tema: sorteado. *abrir abecedário futebol* / *geral* sorteiam só entre os temas daquele tipo. *temas do abecedário* mostra a lista.
+- **Ordem sorteada** no começar. A letra A vai para o 1º, a B para o 2º, a C para o 3º, e assim por diante.
+- **Acertou:** a próxima letra vai para o próximo. **Errou, falou algo que não existe ou estourou o tempo:** eliminado, e a próxima letra vai para o próximo.
+- **Só vale a mensagem de quem está na vez e que comece com a letra da vez.** Conversa ("kkk", "calma") não elimina; o relógio continua correndo.
+- **Repetir** uma resposta já dita na partida também elimina.
+- **Letras impossíveis no tema são puladas** (ex.: K, W, X e Y em Frutas). O bot avisa no começo quais ficam de fora.
+- **Chegou no Z:** volta para o A, sem repetir resposta, e o tempo diminui: 25 s na 1ª volta, 20 s na 2ª, 15 s na 3ª e 10 s da 4ª em diante.
+- **O bot errou?** Se uma resposta certa foi recusada, o anfitrião ou o admin manda *vale* antes da próxima resposta: a pessoa volta para o jogo e a resposta conta.
+- **Fim:** sobra 1. +1 por acerto e +5 para o campeão; no ranking, o campeão vence e os outros perdem. Depois de 6 voltas, os que ainda estiverem de pé empatam.
+- **Validação:** lista do tema na hora; fora da lista, a IA do Stop decide (quando a chave estiver configurada); Time de futebol também aceita a base de clubes do bot; Jogador de futebol usa a busca de jogadores do bot.
+
+### 52.3 Conteúdo do Abecedário
+
+- **Temas:** os do Stop que cobrem 15+ letras (com pelo menos 3 respostas conhecidas cada uma), mais temas novos, feitos para ir de A a Z:
+  - **Times de futebol** (lista nova com clubes do Brasil e do mundo, para cobrir as letras difíceis);
+  - **Times brasileiros** (das séries A a D e tradicionais);
+  - **Jogador brasileiro** (pelo nome do futebol: Adriano, Bebeto, Cafu...);
+  - **Nome de menino** e **Nome de menina**;
+  - **Verbo**;
+  - **Cidade brasileira**.
+- **Meta:** 30+ temas no total, e cada tema novo com 150+ respostas.
+
+### 52.4 Punição de pontos (só o admin)
+
+- *punir @pessoa 6 motivo*: tira 6 pontos da pessoa no ranking da temporada. Também vale responder uma mensagem dela (*punir 6 motivo*) ou usar o nome como está no ranking (*punir João 6 motivo*).
+- De 1 a 30 pontos por vez. **O motivo é obrigatório**, porque a punição é para trapaça comprovada.
+- O bot anuncia no grupo: quem, quantos pontos e o motivo.
+- *perdoar @pessoa* tira toda a punição; *perdoar @pessoa 3* tira 3 pontos dela.
+- *punições*: qualquer um vê a lista da temporada (quem, pontos, motivo e data).
+- **Ranking:** PTS = 3 × vitórias + empates − punição. O ranking mostra a punição em vermelho ao lado do nome, e a ordem já considera o desconto.
+- Temporada nova zera as punições, junto com o resto do placar.
+- Só dá para punir quem está no ranking da temporada (quem ainda não jogou não tem pontos para perder).
+- Fica na *ajuda adm*; não entra no *ajuda* do grupo.
+
+### 52.5 Fontes e o que fica de fora
+
+- **Fontes:** listas de clubes, cidades e nomes de conhecimento geral (sites oficiais das federações, IBGE para as cidades). Nada de 2026 em andamento.
+- **Fica de fora:**
+  - Punição automática (o bot não acusa ninguém; quem decide é o admin).
+  - Tirar vitórias ou jogos do ranking: a punição mexe só nos pontos.
+  - Abecedário com letra sorteada fora de ordem (o pedido é de A a Z).
