@@ -3486,3 +3486,53 @@ Sem pose no comando, ela escolhe: parabéns/campeão → comemorando; pergunta �
 | Comando do admin no grupo | *sexta: texto*, *sexta <pose>: texto*, *sexta fala texto*, *sexta poses* (no privado) |
 | Avisos, abertura, resultado e ajuda com ela | fora, por decisão do dono |
 | Ajuda adm, novidades, testes e build | seção nova na *ajuda adm*; entrada 09/12 nas novidades; `tests/sexta.test.ts` (7 testes) |
+
+## 50. Corrida de Craques, Caô e o conserto da Sexta (10/12)
+
+**Pedido do dono (10/12):** um jogo "com essa dinâmica, em que cada um recebe um jogador" (vídeo de corrida: cada linha com o rosto de um craque, casas vazias e a bandeira quadriculada no fim); verificar por que os comandos da Sexta-Feira não funcionam; e mais um jogo novo, com dinâmica diferente.
+
+### 50.1 Inventário (o que já existe e não pode repetir)
+
+- **Cada um com o seu:** Guerra de Clubes (um clube por pessoa, temas de números), Brasileirão do Grupo (um clube do G12), Leilão (monta time comprando).
+- **Blefe e privado:** Impostor (4 variantes), Telefone sem Fio (trios no privado), Duplas.
+- **Pergunta com resposta certa:** Quiz, Fato ou Fake, Chute Certo, Linha do Tempo, Cravada.
+- **Falta:** um jogo de *corrida*, em que a decisão de cada rodada (arriscar ou não) pesa tanto quanto saber; e um jogo em que **a resposta dos jogadores vira a pergunta** (inventar uma mentira que engane os outros).
+
+### 50.2 Corrida de Craques (*abrir corrida*)
+
+- 2 a 6 pilotos. No *começar*, cada um **recebe um craque** sorteado (famoso, com os números na base). O craque é o "carro" dele até o fim.
+- Pista de 7 casas + chegada, como no vídeo. Até 10 rodadas.
+- Cada rodada abre uma **categoria** (gols na carreira, jogos, seleção, altura, baixinhos, clubes, veterano, garotada, fama...). Só entra categoria em que todos os craques da corrida têm o número.
+- Cada piloto responde no grupo: **acelera** (arrisca), **segura** (vai devagar) ou **nitro** (1 por corrida, dobra a aceleração). 40 s; fecha antes se todos responderem; quem não responde segura.
+- Revelação: o ranking da categoria entre os craques da corrida.
+  - 1º lugar: acelera +3, segura +1.
+  - Metade de cima: acelera +2, segura +1.
+  - Metade de baixo: acelera −1 (volta uma casa), segura 0.
+  - Nitro: o dobro do acelera (+6, +4 ou −2).
+- Quem cruzar a chegada primeiro vence; se mais de um cruza na mesma rodada, vence quem passou mais longe; depois, quem ficou melhor na categoria. Sem chegada em 10 rodadas: vence quem estiver mais à frente.
+- Imagem da pista: uma linha por piloto (nome, craque, casas, o "carro" na casa atual e a coluna quadriculada da chegada).
+- **Fonte dos números:** a base de jogadores (Wikidata/Wikipédia + correções do admin), a mesma do Leilão. Nada de 2026 novo.
+
+### 50.3 Caô (*abrir caô*)
+
+- 3 a 8 pessoas, 5 rodadas.
+- O bot posta um fato do futebol com uma lacuna: "O nome de batismo do Zico é ____".
+- Cada um manda no **privado do bot** uma resposta **falsa** que pareça verdade (75 s). Se mandar a verdade, o bot pede outra.
+- O bot posta no grupo as opções numeradas: as mentiras de todos + a verdade, embaralhadas (mentiras iguais viram uma só; com menos de 3 opções, entram mentiras da casa).
+- Cada um vota **no privado** no número que acha que é a verdade (45 s). Não vale votar na própria mentira.
+- Pontos: **+2** para quem acha a verdade; **+1** para o autor por pessoa enganada.
+- Revelação: a verdade, quem escreveu cada mentira e quem caiu em cada uma.
+- **Conteúdo:** 70 fatos clássicos (apelidos, nomes de batismo, mascotes, estádios, Copas, fundação de clubes), todos de antes de 2026 e conferidos na Wikipédia (pt/en), FIFA e sites dos clubes. Cada fato traz a resposta, apelidos aceitos e 2 mentiras da casa.
+
+### 50.4 Sexta-Feira: por que os comandos não funcionavam
+
+- **Marcação do bot:** a Evolution v2 manda as marcações (e a mensagem respondida) em `data.contextInfo`, fora da mensagem. O bot só lia dentro de `extendedTextMessage`, então a marcação chegava vazia e a Sexta nunca respondia. Agora lê os dois lugares; também reconhece o "@número" escrito no texto.
+- **Comando sem dois-pontos:** *sexta joinha Mandaram bem* não fazia nada. Agora vale quando a 1ª palavra é uma pose.
+- **Novos comandos do admin:** *sexta* sozinho (como usar), *sexta status* (se ela sabe o @lid do bot), *sexta aprender @bot* (ensina o id quando a Evolution não informa) e, no privado, *sexta 2: texto* (ela fala no grupo 2).
+- "sexta às 21:30 tem jogo" continua sem acionar nada.
+
+### 50.5 Fica de fora
+
+- Rosto de verdade dos craques na pista (direito de imagem; vai o "carro" com as iniciais e a cor do piloto).
+- Caô com temas fora do futebol (fica para uma rodada de conteúdo).
+- Votação do Caô no grupo (o voto público deixa copiar).
