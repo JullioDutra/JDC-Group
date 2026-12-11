@@ -47,7 +47,9 @@ const nameOf = (state: PiorTimeParty, p: PiorPick | undefined) => (p ? (p.cand >
 export function piorRound(state: PiorTimeParty): ReactElement {
   const slot = PIOR_SLOTS[Math.max(0, Math.min(state.round, PIOR_SLOTS.length - 1))];
   const club = getPiorClub(state.clubId)!;
-  const cardH = state.offer.length >= 4 ? 150 : state.offer.length === 3 ? 196 : 260;
+  const n = state.offer.length;
+  const cardH = n >= 5 ? 118 : n === 4 ? 150 : n === 3 ? 196 : 260;
+  const ball = n >= 5 ? 92 : 116;
   const picked = state.picks.filter((p) => p.cand >= 0);
   return stage(
     ...header(state, `POSIÇÃO ${state.round + 1} DE ${PIOR_SLOTS.length}`),
@@ -57,7 +59,7 @@ export function piorRound(state: PiorTimeParty): ReactElement {
       txt('QUEM É O PIOR?', { fontFamily: DISPLAY, fontSize: 40, color: C.muted, letterSpacing: 1 }),
     ),
     box(
-      { flexDirection: 'column', gap: 16 },
+      { flexDirection: 'column', gap: n >= 5 ? 12 : 16 },
       ...state.offer.map((cand, k) => {
         const c = state.pool[cand];
         const tags = [
@@ -71,14 +73,14 @@ export function piorRound(state: PiorTimeParty): ReactElement {
             backgroundColor: C.panel, border: `3px solid ${C.panelLine}`,
           },
           box(
-            { width: 116, height: 116, borderRadius: 58, backgroundColor: club.colors[0], border: `5px solid ${club.colors[1]}`, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-            txt(k + 1, { fontFamily: DISPLAY, fontSize: 70, color: onColor(club.colors[0]) }),
+            { width: ball, height: ball, borderRadius: ball / 2, backgroundColor: club.colors[0], border: `5px solid ${club.colors[1]}`, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+            txt(k + 1, { fontFamily: DISPLAY, fontSize: n >= 5 ? 56 : 70, color: onColor(club.colors[0]) }),
           ),
           box(
             { flexDirection: 'column', flexGrow: 1, gap: 6 },
             box(
               { alignItems: 'center', gap: 14 },
-              txt(fit(upper(c.name), 20), { fontFamily: DISPLAY, fontSize: c.name.length > 15 ? 48 : 60, color: C.white, lineHeight: 1.05 }),
+              txt(fit(upper(c.name), 20), { fontFamily: DISPLAY, fontSize: (c.name.length > 15 ? 48 : 60) - (n >= 5 ? 6 : 0), color: C.white, lineHeight: 1.05 }),
               ...tags,
             ),
             ...(sub ? [txt(fit(sub, 62), { fontFamily: BODY, fontSize: 28, fontWeight: 500, color: C.muted, lineHeight: 1.25 })] : []),

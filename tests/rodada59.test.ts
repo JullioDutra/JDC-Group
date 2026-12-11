@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PiorTimeParty } from '../src/lib/game/types';
 import { PIOR_CLUBS, PIOR_SOURCES, getPiorClub } from '../src/lib/party/content/piortime';
-import { PIOR_OPTIONS, PIOR_RULES, PIOR_SLOTS, type PiorAdjust, buildPool, closePiorRound, newPiorTime, openPiorRound, piorVote, startPiorTime } from '../src/lib/party/piortime';
+import { PIOR_OPTIONS, PIOR_RULES, PIOR_SLOTS, type PiorAdjust, buildPool, piorOptions, voteNumbers, closePiorRound, newPiorTime, openPiorRound, piorVote, startPiorTime } from '../src/lib/party/piortime';
 
 const club = (id: string) => PIOR_CLUBS.find((c) => c.id === id)!;
 const find = (id: string, name: string) => club(id).candidates.find((c) => c.name === name);
@@ -31,13 +31,15 @@ function play(clubId: string, seed0: number, onRound: (st: PiorTimeParty, captio
   return st;
 }
 
-test('Pior Time: toda votação dos 12 clubes tem 4 nomes diferentes, sem quem já está no time', () => {
+test('Pior Time: toda votação dos 12 clubes tem 4 nomes diferentes (5 no Flu), sem quem já está no time', () => {
   assert.equal(PIOR_OPTIONS, 4);
   for (const c of PIOR_CLUBS) {
+    const n = piorOptions(c);
+    assert.equal(n, c.id === 'fluminense' ? 5 : 4, c.id);
     for (let run = 0; run < 40; run++) {
       const st = play(c.id, run * 11 + 3, (s) => {
-        assert.equal(s.offer.length, 4, `${c.id}: ${s.offer.length} nomes`);
-        assert.equal(new Set(s.offer).size, 4, `${c.id}: nome repetido na votação`);
+        assert.equal(s.offer.length, n, `${c.id}: ${s.offer.length} nomes`);
+        assert.equal(new Set(s.offer).size, n, `${c.id}: nome repetido na votação`);
         const inTeam = new Set(s.picks.map((p) => p.cand));
         assert.ok(s.offer.every((i) => !inTeam.has(i)), `${c.id}: já escalado voltou`);
         // Quem é da posição vem antes de quem joga improvisado.
@@ -83,9 +85,14 @@ test('Pior Time: voto de 1 a 4, e as regras falam em 4 nomes', () => {
   assert.equal(piorVote(st, '4'), 3);
   assert.equal(piorVote(st, 'voto 4'), 3);
   assert.equal(piorVote(st, '1'), 0);
-  assert.equal(piorVote(st, '5'), null);
+  assert.equal(piorVote(st, '5'), null, 'só tem 4 nomes');
   assert.equal(piorVote(st, 'renan'), 3);
-  assert.match(PIOR_RULES.join(' '), /com 4 nomes cada\. Vote no PIOR com \*1\*, \*2\*, \*3\* ou \*4\*/);
+  const st5 = { ...st, offer: [0, 1, 2, 3, 4], pool: [...st.pool, { name: 'Felipe Garcia', pos: 'GOL', source: 'flu-gol' }] } as unknown as PiorTimeParty;
+  assert.equal(piorVote(st5, '5'), 4);
+  assert.equal(piorVote(st5, '6'), null);
+  assert.equal(voteNumbers(4), '*1*, *2*, *3* ou *4*');
+  assert.equal(voteNumbers(5), '*1*, *2*, *3*, *4* ou *5*');
+  assert.match(PIOR_RULES.join(' '), /com 4 nomes cada \(5 no Fluminense\)\. Vote no PIOR pelo número/);
   assert.match(PIOR_RULES.join(' '), /até no gol/);
 });
 
@@ -116,7 +123,7 @@ test('Pior Time: nomes que viraram meme, com fonte', () => {
   assert.ok(total >= 410, `total ${total}`);
 });
 
-test('Pior Time: o Fluminense segue as votações do vídeo, com um 4º nome da lista', () => {
+test('Pior Time: o Fluminense segue as votações do vídeo, com mais 2 nomes da lista', () => {
   const flu = club('fluminense');
   const script = flu.script!;
   assert.deepEqual(Object.keys(script), PIOR_SLOTS.map((s) => s.id), 'uma votação do vídeo por vaga');
@@ -134,10 +141,13 @@ test('Pior Time: o Fluminense segue as votações do vídeo, com um 4º nome da 
     play('fluminense', run * 5 + 2, (s) => {
       const slot = PIOR_SLOTS[s.round];
       const names = s.offer.map((i) => s.pool[i].name);
+      assert.equal(names.length, 5);
       assert.deepEqual(names.slice(0, 3), script[slot.id], `${slot.id}: os 3 do vídeo, na ordem`);
-      const extra = s.pool[s.offer[3]];
-      assert.equal(extra.pos, slot.pos, `${slot.id}: 4º nome da mesma posição`);
-      assert.ok(!all.includes(extra.name), `${slot.id}: 4º nome não é de outra votação do vídeo`);
+      for (const i of s.offer.slice(3)) {
+        const extra = s.pool[i];
+        assert.equal(extra.pos, slot.pos, `${slot.id}: ${extra.name} é da mesma posição`);
+        assert.ok(!all.includes(extra.name), `${slot.id}: ${extra.name} não é de outra votação do vídeo`);
+      }
       assert.equal(s.improvised.length, 0);
       assert.equal(s.back.length, 0);
     });
@@ -146,10 +156,33 @@ test('Pior Time: o Fluminense segue as votações do vídeo, com um 4º nome da 
   play('fluminense', 9, (s) => {
     if (s.round !== 0) return;
     const names = s.offer.map((i) => s.pool[i].name);
-    assert.equal(names.length, 4);
+    assert.equal(names.length, 5);
     assert.ok(!names.includes('Agenor'));
     assert.deepEqual(names.slice(0, 2), ['Rodolfo', 'De Amores']);
   }, { extras: [], removed: [{ club: 'fluminense', name: 'Agenor' }] });
   // Outros clubes não têm roteiro.
   assert.ok(PIOR_CLUBS.filter((c) => c.script).every((c) => c.id === 'fluminense'));
+});
+
+test('Pior Time: Fluminense com nomes de 2010 a 2020 (plano 60)', () => {
+  const novos: Array<[string, string, string]> = [
+    ['Henrique', 'ZAG', 'flu-henrique'], ['Rogério', 'LD', 'xi-fluminense'], ['Egídio', 'LE', 'flu-esquerda'],
+    ['Wellington Monteiro', 'MEI', 'xi-fluminense'], ['Romarinho', 'ATA', 'flu-decada'], ['Guilherme', 'ATA', 'flu-decada'],
+    ['Ciro', 'ATA', 'xi-fluminense'], ['Rhayner', 'ATA', 'xi-fluminense'], ['Ewandro', 'ATA', 'flu-2019'], ['Brenner', 'ATA', 'flu-2019'],
+  ];
+  for (const [name, pos, source] of novos) {
+    const c = find('fluminense', name);
+    assert.ok(c, name);
+    assert.equal(c.pos, pos, name);
+    assert.equal(c.source, source, name);
+  }
+  for (const key of ['flu-henrique', 'flu-esquerda', 'flu-2019']) assert.match(PIOR_SOURCES[key]?.url ?? '', /^https:\/\//, key);
+  assert.equal(club('fluminense').candidates.length, 66);
+  // Com 5 nomes, o Flu fecha todas as votações sem improviso e sem "de volta".
+  for (let run = 0; run < 20; run++) {
+    play('fluminense', run * 3 + 1, (s) => {
+      assert.equal(s.improvised.length, 0);
+      assert.equal(s.back.length, 0);
+    });
+  }
 });

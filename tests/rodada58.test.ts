@@ -67,7 +67,9 @@ test('Pior Time: o item novo está na entrada mais nova das novidades', () => {
   const item = news.items.find((i) => i.head === 'Pior Time do Século')!;
   assert.ok(item, 'sem item do Pior Time');
   const total = PIOR_CLUBS.reduce((a, c) => a + c.candidates.length, 0);
-  assert.match(item.lines.join(' '), new RegExp(`${total} no total`));
+  // O número é o da versão da entrada (410); depois disso o Flu ganhou nomes sem ir para as novidades (plano 60).
+  assert.match(item.lines.join(' '), /410 no total/);
+  assert.ok(total >= 410);
   for (const it of news.items) for (const l of it.lines) assert.ok(l.length <= NEWS_LINE_MAX, l);
   // Bingo e Grade Rara continuam na mesma entrada.
   assert.deepEqual(news.items.map((i) => i.head), ['Bingo de Craques', 'Grade Rara', 'Pior Time do Século']);

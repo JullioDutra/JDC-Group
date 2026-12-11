@@ -94,7 +94,7 @@ test('Pior Time: clube do dia gira pelos 12 (hoje Fluminense) e acha clube por a
   assert.match(agendaText('2026-12-11'), /Hoje: \*Fluminense\*[\s\S]*Amanhã: \*Corinthians\*/);
 });
 
-test('Pior Time: em todo clube saem 11 posições sem vaga vazia, com 4 nomes por votação', () => {
+test('Pior Time: em todo clube saem 11 posições sem vaga vazia, com 4 nomes por votação (5 no Flu)', () => {
   for (const club of PIOR_CLUBS) {
     for (let run = 0; run < 25; run++) {
       let seed = run * 7 + 1;
@@ -103,11 +103,11 @@ test('Pior Time: em todo clube saem 11 posições sem vaga vazia, com 4 nomes po
       const deps = { now: new Date(0), rng } as never;
       startPiorTime(st, deps);
       for (let i = 0; i < 20 && st.status === 'PLAYING'; i++) {
-        assert.equal(st.offer.length, 4, `${club.id}: ${st.offer.length} nomes`);
+        assert.equal(st.offer.length, club.options ?? 4, `${club.id}: ${st.offer.length} nomes`);
         assert.equal(new Set(st.offer).size, st.offer.length);
         // No gol só entra improvisado se faltar goleiro na lista.
         const gks = club.candidates.filter((c) => c.pos === 'GOL').length;
-        if (PIOR_SLOTS[st.round].pos === 'GOL') assert.equal(st.improvised.length, Math.max(0, 4 - gks), `${club.id}: improvisado no gol`);
+        if (PIOR_SLOTS[st.round].pos === 'GOL' && !club.script) assert.equal(st.improvised.length, Math.max(0, 4 - gks), `${club.id}: improvisado no gol`);
         st.votes = { x: Math.floor(rng() * st.offer.length) };
         closePiorRound(st, deps, '');
         if (st.status === 'PLAYING') {

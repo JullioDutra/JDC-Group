@@ -41,6 +41,8 @@ export interface PiorClub {
    * aparecem. O bot completa até 4 com outro nome da mesma posição.
    */
   script?: Record<string, string[]>;
+  /** Nomes por votação, quando o clube tem lista para mais que o padrão (4). */
+  options?: number;
 }
 
 export const PIOR_SOURCES: Record<string, { label: string; url: string }> = {
@@ -125,6 +127,9 @@ export const PIOR_SOURCES: Record<string, { label: string; url: string }> = {
   badalados: { label: '90min: 7 reforços badalados que não deram o resultado esperado', url: 'https://www.90min.com/pt-br/posts/7-reforcos-que-foram-recebidos-com-festa-e-nao-deram-o-resultado-esperado' },
   'gringos-2024': { label: '90min: craques estrangeiros que decepcionaram no Brasil', url: 'https://www.90min.com/pt-br/posts/craques-estrangeiros-que-decepcionaram-atuando-no-futebol-brasileiro' },
   'idolos-volta': { label: '90min: ídolos que voltaram para casa e decepcionaram', url: 'https://www.90min.com/pt-br/posts/8-idolos-que-voltaram-para-casa-e-decepcionaram' },
+  'flu-henrique': { label: 'Lance!: Henrique tem início decepcionante no Flu', url: 'https://www.lance.com.br/fluminense/erro-cartoes-expulsao-henrique-tem-inicio-decepcionante-flu.html' },
+  'flu-esquerda': { label: 'NetFlu: quem atuou na lateral esquerda do Flu desde 2010', url: 'https://www.netflu.com.br/jorge-chega-para-acabar-com-a-maldicao-na-esquerda-veja-quem-atuou-no-setor-de-2010-para-ca/' },
+  'flu-2019': { label: 'NetFlu: Angioni faz balanço das contratações de 2019', url: 'https://www.netflu.com.br/kelvin-ewandro-brenner-e-outros-angioni-faz-balanco-das-contratacoes-em-2019/' },
   'vasco-ribamar': { label: '90min: gol de Ribamar quebra a web', url: 'https://www.90min.com/pt-br/posts/vitoria-com-gol-de-ribamar-quebra-a-web-e-rende-postagem-empolgada-do-vasco-confira' },
   'vasco-sidao': { label: 'Lance!: Sidão falha e ganha o Craque do Jogo na votação', url: 'https://www.lance.com.br/fora-de-campo/sidao-falha-mas-ganha-premio-craque-votacao-internet.html' },
   'fla-deivid': { label: 'Jornal de Brasília: gol perdido por Deivid vira piada', url: 'https://jornaldebrasilia.com.br/futebol/gol-perdido-por-deivid-repercute-na-internet-e-vira-piada/' },
@@ -147,6 +152,8 @@ export const PIOR_CLUBS: PiorClub[] = [
     fans: 'tricolores',
     aliases: ['fluminense', 'flu', 'tricolor carioca', 'fluzao'],
     colors: ['#8A1538', '#00704A'],
+    // 5 nomes por votação: os 3 do vídeo e mais 2 da lista (pedido do dono, 11/12).
+    options: 5,
     // As votações do reel que o dono mandou (prints de 11/12), na mesma ordem do vídeo.
     script: {
       GOL: ['Rodolfo', 'Agenor', 'De Amores'],
@@ -218,6 +225,17 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['David Terans', 'MEI', '2024', 'Reforço da 1ª janela de 2024 que não rendeu', 'flu-2024'],
       ['Renato Augusto', 'MEI', '2024', 'Medalhão da janela de 2024 sem impacto', 'flu-2024'],
       ['Douglas Costa', 'ATA', '2024', 'Rescindiu em 2024 sem fazer a diferença', 'atacantes-2024'],
+      // 2010 a 2020 (plano 60).
+      ['Henrique', 'ZAG', '2016', 'Começou com erro, cartões e expulsão', 'flu-henrique'],
+      ['Rogério', 'LD', '', 'Disputou a vaga de pior lateral', 'xi-fluminense'],
+      ['Egídio', 'LE', '2019-2021', 'O que mais jogou na esquerda, longe de agradar', 'flu-esquerda'],
+      ['Wellington Monteiro', 'MEI', '', 'Indicado por Abel, quase entrou no pior XI', 'xi-fluminense'],
+      ['Romarinho', 'ATA', '', 'Menção honrosa da década', 'flu-decada'],
+      ['Guilherme', 'ATA', '2018', 'Atacante em baixa trazido para o jejum de 2018', 'flu-decada'],
+      ['Ciro', 'ATA', '', 'Entre os atacantes de quinto escalão', 'xi-fluminense'],
+      ['Rhayner', 'ATA', '', 'Entre os atacantes de quinto escalão', 'xi-fluminense'],
+      ['Ewandro', 'ATA', '2019', 'Aposta de 2019 que não vingou', 'flu-2019'],
+      ['Brenner', 'ATA', '2019', 'Aposta de 2019 que não vingou', 'flu-2019'],
     ]),
   },
   {

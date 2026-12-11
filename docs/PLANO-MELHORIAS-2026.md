@@ -4374,3 +4374,43 @@ Por clube (antes → depois): Fluminense 50 → 56, Flamengo 44 → 49, Grêmio 
 - Os outros 11 clubes continuam com o sorteio normal.
 - **Fora das novidades**, a pedido do dono.
 - **Teste:** `tests/rodada59.test.ts` confere o roteiro (33 nomes, sem repetição, todos na lista e na posição certa), os 3 do vídeo em cada votação e o 4º nome.
+
+## 60. Pior Fluminense: 5 nomes por votação e mais opções de 2010 a 2020 (11/12)
+
+**Pedido do dono (11/12):** "Adicione mais opções nas posições / Traga mais opções de 2010 a 2020 / Pode ser a 5°" (logo depois de o Flu passar a seguir as votações do vídeo, 59.6).
+
+### 60.1 Inventário
+
+- O Fluminense tinha 56 nomes: os 33 do vídeo e 23 fora dele, com 4 nomes por votação (os 3 do vídeo + 1).
+- Fora do vídeo, as posições mais curtas eram lateral-direito (só Renato), zagueiro (3) e meio-campo (5). Com uma 5ª vaga, a lateral-direita e o zagueiro iam precisar de improviso.
+- Simulei a 5ª vaga em todos os clubes. Os clubes de lista curta encheriam de improvisados: no Cruzeiro, 3 dos 5 nomes de cada votação seriam improvisados ou "de volta". Por isso a 5ª vaga vale **só para o Fluminense**. Os outros 11 clubes continuam com 4.
+
+### 60.2 Metas
+
+- Fluminense com **5 nomes por votação**: os 3 do vídeo e mais 2 da lista, sem improviso.
+- **Nomes de 2010 a 2020** nas posições que faltavam (zagueiro, laterais, meio e ataque), com fonte.
+
+### 60.3 Fontes
+
+- 90min: [as 10 piores contratações do Fluminense na década](https://www.90min.com/pt-br/posts/as-10-piores-contratacoes-do-fluminense-na-decada) (Romarinho nas menções honrosas e Guilherme com Kelvin no ataque de 2018) e [o pior Fluminense do século XXI](https://www.90min.com/pt-br/posts/pior-fluminense-seculo-xxi) (Rogério na disputa da lateral-direita, Wellington Monteiro "quase entrou", Ciro e Rhayner entre os "atacantes de quinto escalão").
+- [Lance!: Henrique tem início decepcionante no Flu](https://www.lance.com.br/fluminense/erro-cartoes-expulsao-henrique-tem-inicio-decepcionante-flu.html) (erro, cartões e expulsão).
+- [NetFlu: quem atuou na lateral esquerda desde 2010](https://www.netflu.com.br/jorge-chega-para-acabar-com-a-maldicao-na-esquerda-veja-quem-atuou-no-setor-de-2010-para-ca/) (Egídio, o que mais jogou, "longe de agradar").
+- [NetFlu: Angioni faz balanço das contratações de 2019](https://www.netflu.com.br/kelvin-ewandro-brenner-e-outros-angioni-faz-balanco-das-contratacoes-em-2019/) (Ewandro e Brenner como apostas; Caio Henrique, Allan e Nino é que vingaram).
+- Lance! e NetFlu não abrem daqui; as notas seguem o título e o resumo da busca.
+
+### 60.4 Fica de fora
+
+- **Sem fonte que diga que foi ruim:** Sornoza (a fonte fala em queda em 2018, mas também em destaque), Igor Julião, Gilberto e Léo (só "podem sair"), Frazan (só "não inspira confiança").
+- **Sem posição clara na fonte:** João Carlos (2018).
+- **Cria da base:** Marlon.
+- **Novidades:** nada, a pedido do dono (como em 59.6). A entrada `2026-12-11d` continua com o total da versão dela (410).
+
+### 60.5 Planejado x entregue
+
+| Planejado | Entregue |
+|---|---|
+| 5ª opção | Fluminense com **5 nomes em toda votação** (3 do vídeo + 2 da lista), sem improviso nem "de volta" (300 partidas simuladas). Os outros clubes seguem com 4 |
+| Nomes de 2010 a 2020 | **10 nomes**: Henrique (ZAG), Rogério (LD), Egídio (LE), Wellington Monteiro (MEI), Romarinho, Guilherme, Ciro, Rhayner, Ewandro e Brenner (ATA). Fluminense de 56 para **66**; total de 410 para **420** |
+| Voto e textos | Voto de *1* a *5*; abertura e legenda mostram os números do clube; regras: "4 nomes cada (5 no Fluminense)" |
+| Imagem | 5 fichas menores quando a votação tem 5 nomes |
+| Testes | `tests/rodada59.test.ts` (5 no Flu, nomes novos, sem improviso); `rodada55` e `rodada58` ajustados |

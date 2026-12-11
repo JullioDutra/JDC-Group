@@ -29,7 +29,7 @@ export const PIOR_SLOTS: Array<{ id: string; pos: PiorPos; label: string; short:
 
 export const PIOR_RULES = [
   'Uma vez por dia o admin abre o *Pior Time do Século* de um clube e marca os torcedores dele.',
-  'São 11 votações, uma por posição do 4-3-3, com 4 nomes cada. Vote no PIOR com *1*, *2*, *3* ou *4* (ou o nome).',
+  'São 11 votações, uma por posição do 4-3-3, com 4 nomes cada (5 no Fluminense). Vote no PIOR pelo número (ou o nome).',
   'Qualquer pessoa do grupo vota, e vale o último voto. O voto de torcedor convocado vale 2.',
   'Empate: ganha quem teve mais votos de torcedor; se continuar, sorteio. Sem voto nenhum, o bot sorteia.',
   'Faltou nome na posição? Entra alguém improvisado de outra, até no gol (o bot avisa). Não vale ponto no ranking: é resenha.',
@@ -193,7 +193,7 @@ export function startPiorTime(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
     text:
       `🗑️ *O PIOR ${club.name.toLocaleUpperCase('pt-BR')} DO SÉCULO XXI*\n\n` +
       `Hoje o grupo escala o pior ${club.name} dos anos 2000 pra cá: 11 votações, uma por posição, num 4-3-3. ` +
-      `Vote no PIOR com *1*, *2*, *3* ou *4* (ou o nome). ${PIOR_SECONDS}s por posição. Não vale ponto no ranking.${fans}`,
+      `Vote no PIOR com ${voteNumbers(piorOptions(club))} (ou o nome). ${PIOR_SECONDS}s por posição. Não vale ponto no ranking.${fans}`,
     ...(state.fans.length ? { mentions: state.fans.map((d) => `${d}@s.whatsapp.net`) } : {}),
   };
   return [intro, ...openPiorRound(state, deps)];
@@ -201,6 +201,16 @@ export function startPiorTime(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
 
 /** Nomes em cada votação (quando a lista do clube deixa). */
 export const PIOR_OPTIONS = 4;
+
+/** Nomes por votação no clube: o padrão, ou mais quando a lista dele deixa. */
+export function piorOptions(club: PiorClub | undefined): number {
+  return Math.max(2, Math.min(5, club?.options ?? PIOR_OPTIONS));
+}
+
+/** "*1*, *2*, *3* ou *4*" */
+export function voteNumbers(n: number): string {
+  return Array.from({ length: n }, (_, k) => `*${k + 1}*`).join(', ').replace(/, (\*\d\*)$/, ' ou $1');
+}
 
 /** Posições de onde sai um improvisado, na ordem de preferência. Goleiro só vai para a linha em último caso. */
 const IMPROVISE_FROM: Record<PiorPos, PiorPos[]> = {
@@ -222,11 +232,12 @@ const IMPROVISE_FROM: Record<PiorPos, PiorPos[]> = {
  *    último caso, qualquer inédito. Vale também para o gol.
  */
 export function planOffer(state: PiorTimeParty, round: number, rng: () => number): { offer: number[]; improvised: number[]; back: number[] } {
-  const N = PIOR_OPTIONS;
+  const club = getPiorClub(state.clubId);
+  const N = piorOptions(club);
   const pos = PIOR_SLOTS[round].pos;
   const picked = new Set(state.picks.map((p) => p.cand));
   // Roteiro do clube: os nomes fixos de cada vaga (os que o admin não tirou da lista).
-  const script = getPiorClub(state.clubId)?.script ?? {};
+  const script = club?.script ?? {};
   const scripted = (r: number) =>
     (script[PIOR_SLOTS[r].id] ?? []).map((n) => state.pool.findIndex((c) => normalize(c.name) === normalize(n))).filter((i) => i >= 0);
   const reserved = new Set(PIOR_SLOTS.flatMap((_, r) => (r >= round ? scripted(r) : [])));
@@ -311,7 +322,7 @@ export function openPiorRound(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
   }
   const back = state.back.filter((i) => !state.improvised.includes(i));
   if (back.length) notes.push(`${names(back)} ${many(back, 'escapou antes e voltou', 'escaparam antes e voltaram')}.`);
-  const nums = state.offer.map((_, k) => `*${k + 1}*`).join(', ').replace(/, (\*\d\*)$/, ' ou $1');
+  const nums = voteNumbers(state.offer.length);
   return [
     ...out,
     {
@@ -323,11 +334,11 @@ export function openPiorRound(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
   ];
 }
 
-/** O texto é um voto? Devolve a posição na oferta (0 a 3). */
+/** O texto é um voto? Devolve a posição na oferta (0 a 4). */
 export function piorVote(state: PiorTimeParty, raw: string): number | null {
   if (state.status !== 'PLAYING' || state.closed || state.intermission || state.round < 0 || state.offer.length < 2) return null;
   const n = normalize(raw).trim().replace(/^(voto|voto no|voto na|vou no|vou na) /, '');
-  const num = n.match(/^([1-4])$/);
+  const num = n.match(/^([1-5])$/);
   if (num) {
     const k = Number(num[1]) - 1;
     return k < state.offer.length ? k : null;
