@@ -41,6 +41,8 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir maria', 'pense como a maioria; sozinho = ovelha'],
   ['abrir abecedário', 'de A a Z, um por vez; errou, está fora'],
   ['abrir prancheta', 'estratégia: escale 10 em 3 faixas'],
+  ['abrir bingo', 'cartela no privado; marque o craque cantado'],
+  ['abrir grade rara', 'a grade do grupo; resposta rara vale mais'],
   ['top 100', 'lista de 100; não repete até acabar'],
   ['pior time do século', 'o admin abre 1 por dia; todos votam no pior'],
 ];

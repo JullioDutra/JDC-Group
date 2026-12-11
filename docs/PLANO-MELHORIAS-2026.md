@@ -4022,10 +4022,158 @@ Os sites dos jogos não abrem daqui (a rede bloqueia). Li pelos resumos da busca
 
 ### 56.8 Planejado x entregue
 
+O dono deu o ok em 11/12 ("sim, pode fazer os dois") e pediu, junto, a troca do clube do dia no Pior Time (56.9).
+
 | Item | Planejado | Entregue |
 |---|---|---|
-| Bingo de Craques | Cartela 4x4 no privado, 20 pedras, coringa, linha / 2 linhas / cheia, pacotes brasil e gringa | Aguarda o ok do dono |
-| Grade Rara | Mesma grade para o grupo, resposta no privado, raridade, lado B, revelação, Grade do Grupo | Aguarda o ok do dono |
-| Critérios novos | Posição e década de nascimento | Aguarda o ok do dono |
-| Simulação | 1.000 partidas de Bingo, cartelas justas | Aguarda o ok do dono |
-| Ajuda, página, novidades, testes | Entradas novas | Aguarda o ok do dono |
+| Bingo de Craques | Cartela 4x4 no privado, 20 pedras, coringa, linha / 2 linhas / cheia, pacotes brasil e gringa | Entregue (`src/lib/party/bingo.ts`). Mudança: o globo tem **40 craques e só 20 saem**, como no bingo de verdade (com 20 de 20, a linha saía cedo demais) |
+| Cartelas justas | 2 a 5 craques por casa; cartelas a até 10% umas das outras | Cada casa tem de 2 a 4 craques do globo (afrouxa para 5 e 6 se a base não der). Clube no máximo 7 casas, seleção 4, liga 3, título 3, posição/década **1** (o plano dizia 2; com 2 ficava fácil). Diferença média entre cartelas: 3,5%; a pior, 9% |
+| Simulação | 1.000 partidas; 1ª linha entre a pedra 8 e a 16 em 9 de 10 | Calibrado com 150 partidas por tamanho de grupo, com um **jogador perfeito** (sabe tudo e marca sempre a melhor casa). A 1ª linha saía na pedra 5; agora sai na **8** (mediana; 4 a 12 pessoas). A meta de 9 em 10 entre 8 e 16 não foi batida com o jogador perfeito (52% com 8 cartelas). Gente de verdade erra, esquece e passa, então na prática a linha sai mais tarde. O teste roda 60 partidas e trava se a mediana sair de 7–12 |
+| Grade Rara | Mesma grade para o grupo, resposta no privado, raridade, lado B, revelação, Grade do Grupo | Entregue (`src/lib/party/rara.ts`). Mudança: **3 tentativas** por casa, e vale a última resposta certa (o erro não apaga a certa) |
+| Critérios novos | Posição e década de nascimento | Entregue (`gridCriteria.ts`); só o Bingo usa |
+| Imagens | Cartela, pedra, BINGO, final; grade, revelação, Grade do Grupo | Cartela (a mesma vira "BINGO!" e "A cartela campeã"), pedra (com "Já saíram"), grade da rodada, revelação e Grade do Grupo, todas com plano B em texto |
+| Foto do craque na pedra | Quando o Rosto Borrado tiver | Fica para depois |
+| Ajuda, página, novidades, testes | Entradas novas | Entregue (novidades de 11/12, `tests/rodada56.test.ts`) |
+
+### 56.9 Pior Time: o admin troca o clube do dia
+
+**Pedido do dono (11/12):** "permita também que o adm altere o time no dia no pior time do seculo".
+
+- No privado do bot (ou no grupo, com a resposta indo para o privado): *pior time trocar vasco* troca o clube de **hoje**. Também vale *pior time trocar amanhã galo*, *pior time trocar 15/12 santos* e o atalho *pior time hoje vasco*.
+- **É uma troca, não uma substituição:** o clube que saiu vai para o dia que era do clube que entrou. Assim, os 12 clubes continuam aparecendo uma vez a cada 12 dias.
+- *pior time voltar* (ou *voltar 15/12*) desfaz a troca daquele dia e do dia par dela.
+- A agenda mostra "(trocado)". A prévia do dia, a abertura e o convite "Amanhã tem o pior ___" seguem a troca.
+- Se o grupo já montou um clube hoje e o admin troca o dia para outro, o clube novo pode ser aberto no mesmo dia.
+- As trocas ficam guardadas no banco (`piortime:trocas`), e as de dias que já passaram somem sozinhas.
+- Só o admin. Está na *ajuda adm*; não vai para as novidades.
+
+## 57. Terceiro jogo: Corpo Mole (11/12, planejamento)
+
+**Pedido do dono (11/12):** "planeje um terceiro que seja totalmente revolucionario, traga uma dinamica divertida e empolgante no grupo".
+
+Esta seção é só o plano. Nada entra no bot antes do ok do dono.
+
+### 57.1 Inventário (como está hoje)
+
+- **Todo jogo do bot é cada um por si** (ou dupla contra dupla, como Duplas e Guerra de Clubes). Nenhum coloca o grupo inteiro do mesmo lado.
+- **Papel secreto já existe, mas só com palavras:** Impostor, Impostor da Pergunta e Interrogatório (o impostor não sabe a palavra) e o Caô (blefe no texto).
+- **Decisão secreta no privado já existe:** Prancheta (escalação), Caô, Bingo e Grade Rara. O caminho do privado está pronto.
+- **Voto no grupo já existe:** Impostor, Pior Time, Eleições.
+- **O que falta:** um jogo **cooperativo com traidor**, em que o grupo torce junto e a desconfiança nasce de dentro. E uma partida de futebol "ao vivo", lance a lance, em que o grupo é o time.
+
+### 57.2 O que a pesquisa mostrou
+
+- **The Resistance:** o líder escolhe quem vai na missão; cada um da missão joga em segredo "sucesso" ou "fracasso"; um fracasso derruba a missão. O espião se esconde entre os honestos, e a escolha do líder já é uma pista.
+- **Secret Hitler:** o baralho sorteado dá **álibi** ("não fui eu, foi o baralho"). O autor conta que calibrou o baralho para que dê para culpar a sorte **por uma** jogada suspeita, mas não por todas. Quando a sorte manda demais, a dedução morre.
+- **The Traitors (TV):** a graça é o drama que nasce de como cada um lê o outro, e o banimento por voto.
+- **Notas de design de jogos com traidor:** o jogo só é divertido enquanto o grupo está deduzindo; quando o traidor é descoberto, ele precisa continuar tendo o que fazer; a paranoia é parte da graça.
+- **Lobisomem no Discord:** ciclos com prazo e espaço para quem saiu continuar torcendo.
+- **Futebol decidido pela torcida:** o TC Freisenbruch (Alemanha) deixa os sócios votarem escalação e contratações pela internet; no Crowd Legends, o resultado é decidido pelo voto da torcida. O grupo como técnico funciona.
+- **"Corpo mole" e "mala preta"** são expressões do futebol brasileiro: mala preta é o dinheiro para um time perder, e corpo mole é o jogador que entrega o jogo. Todo mundo no grupo entende na hora.
+- **Conclusão:** juntar a missão secreta da Resistência com uma partida narrada. O grupo inteiro é um time numa final; em segredo, alguém "pegou a mala" e está fazendo corpo mole. A sorte do lance dá álibi, como o baralho do Secret Hitler.
+
+### 57.3 Como funciona (*abrir corpo mole*)
+
+**Em uma frase:** o grupo inteiro joga uma final contra um adversário do bot. Em segredo, 1 jogador (2 com 7 ou mais) quer que o time perca sem ser descoberto.
+
+- **Pessoas:** 4 a 10, sala de entrada (*entrar*).
+- **Camisas:** cada um recebe um número (1 a 10), mostrado no grupo. É por ele que se escala e se vota.
+- **Papel no privado:** "Você é do time: jogue limpo" ou "🧳 Você pegou a mala: faça o time perder sem ser pego". Com 2 corpos moles, cada um sabe quem é o outro.
+- **Adversário:** sorteado de uma lista de times **fictícios**, cada um com um jeito (forte no ataque = mais lances de defesa; retrancado = mais lances de ataque). Exemplos: "Esquadrão Imortal", "Catimba FC", "Real Várzea".
+- **A partida:** 6 lances (3 por tempo), o intervalo com o VAR e, se empatar, pênaltis. Uns 10 minutos.
+
+**Cada lance:**
+1. O bot narra no grupo: "⚽ 23' · CONTRA-ATAQUE! Capitão: camisa 4".
+2. **O capitão da vez** (a braçadeira passa a cada lance, em rodízio) escala 3 camisas no grupo: *escalo 2 5 7*. Tem 30 s; se não escalar, o bot sorteia. Com 4 pessoas, são 2 por lance.
+3. Os escalados recebem no privado: "Você está no lance: *capricha* ou *amarela*?" (20 s). Quem não responde, capricha (o silêncio não entrega ninguém).
+4. **A sorte decide, pesada pela escolha:**
+   - Ataque: ninguém amarelou → gol em ~65%; 1 amarelou → ~20%; 2 → ~5%.
+   - Defesa: ninguém amarelou → o adversário marca em ~25%; 1 amarelou → ~65%; 2 → ~85%.
+   - Os números exatos saem da simulação (57.5).
+5. **A narração aponta um culpado** quando dá errado: um dos escalados, sorteado, com mais chance para quem amarelou (por exemplo, 50%). O honesto também leva a culpa às vezes: é o álibi do corpo mole e a confusão do grupo.
+6. **O bot nunca diz quantos amarelaram no lance.**
+
+**O intervalo (o VAR):**
+- O bot mostra só a estatística do 1º tempo: "Teve corpo mole em 2 dos 3 lances". Não diz em quais nem quem.
+- O grupo tem 90 s para discutir e votar: *var 5* (camisa) ou *segue o jogo*.
+- Se a maioria dos que votaram (mínimo 3 votos) for na mesma camisa, ela é **expulsa** (cartão vermelho) e o bot revela o papel dela:
+  - **Era o corpo mole:** o time joga o 2º tempo limpo e com moral (+10% no ataque).
+  - **Era inocente:** o time joga com um a menos (ela não pode mais ser escalada) e o corpo mole ganha +2. Quem foi expulso continua na torcida e vota no fim.
+
+**Pênaltis (só no empate):**
+- O capitão escolhe 3 cobradores. Cada um manda no privado o canto (*esquerda*, *meio*, *direita*); o corpo mole pode mandar *isolar*. O goleiro adversário pula num canto sorteado.
+- Na defesa, o capitão escolhe quem vai para o gol, e essa pessoa manda o canto no privado; o corpo mole pode *aceitar o frango*.
+- Depois das 3 cobranças, alternadas, morte súbita.
+
+**Fim de jogo:**
+- **VAR final:** cada um vota em quem acha que era o corpo mole (*var 5*), 60 s.
+- **O replay** (o ponto alto): a imagem com a linha do tempo da partida, lance a lance, com quem foi escalado e **quem amarelou**. É a hora do "EU SABIA!".
+
+**Pontos (vão para o ranking da temporada):**
+- Time ganhou: +3 para cada um do time (inclusive inocente expulso).
+- Corpo mole: time perdeu (ou perdeu nos pênaltis): +6. Time ganhou: 0.
+- VAR final: acertou o corpo mole: +2. Corpo mole que menos da metade acertou: +3.
+- Voto certo na expulsão do intervalo: +1.
+
+**Regras de convivência:** mostrar print do privado ou contar o papel é trapaça. Vai na regra do jogo e o admin pode usar o *punir*.
+
+### 57.4 Por que é diferente
+
+- **O primeiro jogo cooperativo do bot:** o grupo torce junto, comemora gol junto, e mesmo assim desconfia de todo mundo.
+- **A sorte dá álibi, mas não infinito:** "não fui eu, o goleiro deles fechou o gol!" funciona uma vez; na terceira, ninguém acredita.
+- **Toda escolha vira pista:** quem o capitão escalou, quem ele deixou de fora, quem a narração culpou, quem demorou a responder.
+- **Quem é descoberto continua jogando:** o corpo mole expulso vira torcida e ainda vota; com 2 corpos moles, o outro segue no jogo.
+- **O replay no fim** entrega tudo de uma vez, como o fim de um episódio.
+
+### 57.5 Balanceamento (antes de liberar)
+
+- Simulação de 10.000 partidas por tamanho de grupo (4 a 10), com:
+  - corpos moles que sempre amarelam, que só amarelam na defesa e que amarelam metade das vezes;
+  - grupos que votam ao acaso e grupos que votam em quem a narração mais culpou.
+- **Metas:** com 5 ou 6 pessoas, o corpo mole ganha entre 40% e 50% das partidas; sem ninguém amarelar, o time ganha ~80%; nenhum jeito de jogar do corpo mole ganha sempre.
+- Os ajustes possíveis são as chances de cada lance, quantos lances, quantos escalados e o peso da culpa na narração.
+
+### 57.6 Conteúdo
+
+- **30 adversários fictícios** com nome, jeito de jogar e uma frase de entrada. Nenhum nome de clube real.
+- **Narração:** pelo menos 25 frases para cada situação (gol nosso, gol perdido, defesa, gol sofrido, pênalti convertido, pênalti perdido, frango, expulsão), com o minuto e o nome do culpado.
+- **Imagens:**
+  - placar com o lance (minuto, tipo de lance, camisas escaladas);
+  - o VAR do intervalo;
+  - o replay final, com a linha do tempo.
+- **A Sexta não aparece:** pela regra do dono, ela só aparece em novidades, quando marcam o bot e no comando do admin.
+
+### 57.7 O que muda no código
+
+- Módulo novo `src/lib/party/corpomole.ts` com 4 etapas por lance: escalar (30 s), privado (20 s), resultado e pausa. Também o intervalo, os pênaltis e o fim.
+- Resposta no privado pelo mesmo caminho do Caô e do Bingo (*capricha*, *amarela*, canto do pênalti).
+- Voto no grupo (*var 5*, *segue o jogo*) e escalação (*escalo 2 5 7*), só para quem está na partida.
+- Tipos, `PARTY_CONFIG`, `MODULES`, regras, *abrir corpo mole* em `parsePartyStart`, imagens com plano B em texto.
+- Ajuda, página, novidades e testes, com a simulação do 57.5 como teste.
+
+### 57.8 Fontes (lidas em 11/12/2026)
+
+- [The Resistance (Wikipédia)](https://en.wikipedia.org/wiki/The_Resistance_(game)) e [regras oficiais (PDF)](https://cdn.shopify.com/s/files/1/1633/7907/files/the-resistance-rulebook.pdf): líder, missão e cartas secretas.
+- [Designing the policy deck in Secret Hitler (Tommy Maranges)](https://medium.com/@tommygents/designing-the-policy-deck-in-secret-hitler-827a0f7d165c) e [Hidden information in Secret Hitler](https://medium.com/@tommygents/hidden-information-in-secret-hitler-f71d0251ee82): a sorte como álibi.
+- [The Celebrity Traitors e a estratégia (Falmouth University)](https://www.falmouth.ac.uk/news/playing-game-what-celebrity-traitors-reveals-about-strategy-authenticity-and-self).
+- [Hidden traitor (Skeleton Code Machine)](https://www.skeletoncodemachine.com/p/hidden-traitor) e [Traitor games](https://gamesushi.github.io/quartz/Game-Structure/Traitor-Games): o traidor descoberto precisa continuar jogando.
+- [Hidden benefactor (Press Start)](https://press-start.gla.ac.uk/press-start/article/download/6/24/232): paranoia nos jogos com traidor.
+- [Factions, lobisomem no Discord](https://top.gg/bot/1519070490390560930) e [Social deduction game (Wikipédia)](https://en.wikipedia.org/wiki/Social_deduction_game).
+- [TC Freisenbruch: sócios escalam pela internet (ESPN)](https://www.espn.com/soccer/story/_/id/37469902/tc-freisenbruch-using-online-voting-pick-team-decide-transfers) e [Crowd Legends (Pocket Gamer)](https://www.pocketgamer.com/crowd-legends/select-launch).
+- [Mala branca e mala preta (Trivela)](https://trivela.com.br/brasil/campeonato-brasileiro/mala-branca-mala-preta-brasileirao/): o que é corpo mole.
+
+### 57.9 Fica de fora
+
+- **Casos reais de manipulação** (nomes, clubes, operações policiais): o jogo é ficção, com adversários inventados.
+- **Temporada do "time do grupo"** (o mesmo time jogando todo dia, com tabela): fica para uma 2ª versão, se o grupo gostar.
+- **Papéis extras** (goleiro fixo, "mala branca" que ganha bônus se o time golear, olheiro que vê um lance): 2ª versão.
+- **Impedir print do privado:** não dá; fica a regra e o *punir* do admin.
+- **Narração em áudio.**
+
+### 57.10 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Corpo Mole | Final narrada lance a lance, capitão em rodízio, capricha/amarela no privado, VAR no intervalo, pênaltis, replay | Aguarda o ok do dono |
+| Balanceamento | 10.000 partidas simuladas, corpo mole ganha 40–50% | Aguarda o ok do dono |
+| Conteúdo | 30 adversários fictícios, 25+ frases por situação, 3 imagens | Aguarda o ok do dono |

@@ -26,6 +26,7 @@ export function adminHelpText(site: string): string {
     '• *abrir pior time @fulano @ciclano* — abre o clube do dia; os marcados são os torcedores (voto vale 2)',
     '• *abrir pior time vasco @fulano* — outro clube (vale mesmo se o grupo já jogou hoje)',
     '• *pior time agenda* — os clubes dos próximos 7 dias · *pior time lista* (ou *lista vasco*) — os candidatos',
+    '• *pior time trocar vasco* — troca o clube de hoje (o que saiu vai para o dia do Vasco); *trocar amanhã vasco*, *trocar 15/12 vasco* · *pior time voltar* desfaz',
     '• *pior time incluir vasco zagueiro Fulano* · *pior time tirar vasco Fulano* — mexe na lista (vale na próxima partida)',
     '• *pior time sugestões* — o que o grupo mandou com *faltou Fulano* no fim da partida',
     '   As respostas desses comandos vão no seu privado. Na partida, *próxima* fecha a votação da posição.',

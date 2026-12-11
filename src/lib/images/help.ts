@@ -5,14 +5,14 @@ import { C, DISPLAY, box, brand, pill, stage, txt } from './theme';
 /** Imagem da ajuda: todos os comandos numa tela. */
 const upper = (s: string) => s.toLocaleUpperCase('pt-BR');
 
-function gameCard([command, what]: [string, string], compact: boolean, dense: boolean, tight: boolean): ReactElement {
+function gameCard([command, what]: [string, string], compact: boolean, dense: boolean, tight: boolean, mini = false): ReactElement {
   return box(
     {
-      flexDirection: 'column', justifyContent: 'center', width: 476, height: tight ? 38 : dense ? 42 : compact ? 47 : 54, padding: '0 16px', borderRadius: dense ? 10 : 12,
+      flexDirection: 'column', justifyContent: 'center', width: 476, height: mini ? 34 : tight ? 38 : dense ? 42 : compact ? 47 : 54, padding: '0 16px', borderRadius: dense ? 10 : 12,
       backgroundColor: C.panel, border: `2px solid ${C.panelLine}`,
     },
-    txt(upper(command), { fontFamily: DISPLAY, fontSize: tight ? 18 : dense ? 20 : compact ? 22 : 24, color: C.lime, lineHeight: 1.05 }),
-    txt(what, { fontSize: tight ? 14 : dense ? 15 : compact ? 16 : 18, color: C.muted, fontWeight: 600, lineHeight: 1.1 }),
+    txt(upper(command), { fontFamily: DISPLAY, fontSize: mini ? 17 : tight ? 18 : dense ? 20 : compact ? 22 : 24, color: C.lime, lineHeight: 1.05 }),
+    txt(what, { fontSize: mini ? 13 : tight ? 14 : dense ? 15 : compact ? 16 : 18, color: C.muted, fontWeight: 600, lineHeight: 1.1 }),
   );
 }
 
@@ -32,8 +32,10 @@ export function helpMenu(): ReactElement {
   const dense = half > 15;
   // Rodada 26: com mais de 18 por coluna, o mínimo que ainda se lê no celular.
   const tight = half > 18;
+  // Rodada 31: com mais de 20 por coluna, cartões de 34 px.
+  const mini = half > 20;
   const column = (list: typeof GROUP_GAMES) =>
-    box({ flexDirection: 'column', gap: tight ? 3 : dense ? 4 : compact ? 5 : 6 }, ...list.map((g) => gameCard(g, compact, dense, tight)));
+    box({ flexDirection: 'column', gap: mini ? 2 : tight ? 3 : dense ? 4 : compact ? 5 : 6 }, ...list.map((g) => gameCard(g, compact, dense, tight, mini)));
   return stage(
     box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.75), pill('COMANDOS', C.lime, C.ink, 24)),
     section(

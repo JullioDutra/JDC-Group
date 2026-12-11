@@ -50,7 +50,7 @@ const pick = <T>(xs: T[], rng: () => number): T => xs[Math.floor(rng() * xs.leng
  * título ou liga. Linhas: clubes (gigantes e conhecidos) e às vezes uma liga.
  * Toda casa precisa de pelo menos 2 respostas na base (1, se não der).
  */
-export function buildGrid(players: PlayerRecord[], rng: () => number): { rows: string[]; cols: string[] } | null {
+export function buildGrid(players: PlayerRecord[], rng: () => number, minAnswers = 2): { rows: string[]; cols: string[] } | null {
   const seen = new Set<string>();
   const feats: Features[] = [];
   for (const r of players) {
@@ -70,7 +70,7 @@ export function buildGrid(players: PlayerRecord[], rng: () => number): { rows: s
   };
   const brazil = NATION_CRITERIA.find((c) => c.id === 'brasil');
   for (let attempt = 0; attempt < 600; attempt++) {
-    const need = attempt < 400 ? 2 : 1;
+    const need = attempt < 400 ? minAnswers : Math.max(1, minAnswers - 1);
     const nation = brazil && rng() < 0.5 ? brazil : pick(NATION_CRITERIA, rng);
     const title = pick(TITLE_CRITERIA, rng);
     const r = rng();
@@ -94,7 +94,7 @@ export function buildGrid(players: PlayerRecord[], rng: () => number): { rows: s
 }
 
 /** Chaves de busca dos campeões das listas (para trazer as fichas deles da base). */
-const TITLE_KEYS = [...new Set(titleNames().flatMap((n) => queryKeys(n)))];
+export const TITLE_KEYS = [...new Set(titleNames().flatMap((n) => queryKeys(n)))];
 
 export async function startGrade(state: GradeParty, deps: PartyDeps): Promise<Outgoing[]> {
   const [sample, champions] = await Promise.all([
@@ -140,7 +140,7 @@ export function cellLabel(state: GradeParty, cell: number): string {
 }
 
 /** Contexto para a busca completa (IA) quando o jogador não está na base. */
-function lookupContext(row: Criterion, col: Criterion): LookupContext | undefined {
+export function lookupContext(row: Criterion, col: Criterion): LookupContext | undefined {
   if (row.kind === 'club') return { kind: 'club', teamId: row.id };
   if (col.kind === 'nation') return { kind: 'country', teamId: col.id };
   return undefined;
@@ -150,7 +150,7 @@ function lookupContext(row: Criterion, col: Criterion): LookupContext | undefine
  * Título fora da lista curada: pergunta de sim ou não à IA, guardada na base
  * (a mesma pergunta não se repete). Na dúvida, não vale.
  */
-async function titleByAi(deps: PartyDeps, title: TitleId, record: PlayerRecord): Promise<boolean> {
+export async function titleByAi(deps: PartyDeps, title: TitleId, record: PlayerRecord): Promise<boolean> {
   if (!deps.checkFact) return false;
   const key = `fato:${title}:${record.id}`;
   const cached = (await deps.store.getImportState(key).catch(() => null)) as { ok?: boolean } | null;

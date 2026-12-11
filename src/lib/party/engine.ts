@@ -65,7 +65,7 @@ import { IMPOSTOR_GERAL, findImpostorTheme, impostorThemeLabel } from './content
 import { isImpostorOnly } from '../game/groupMode';
 import { matchTop100, newTop100, pickTop100 } from './top100';
 import { dayKey } from './content/top100';
-import { findPiorClub, newPiorTime, piorClubOfDay, piorVote, asAdjust, buildPool, PIOR_ADJUST_KEY, startPiorTime } from './piortime';
+import { findPiorClub, newPiorTime, piorClubOfDay, piorVote, asAdjust, asSwaps, addDays, buildPool, PIOR_ADJUST_KEY, PIOR_SWAP_KEY, startPiorTime } from './piortime';
 import { PIOR_DAY_KEY } from './piortime-admin';
 import { blockedNames, targetsOf } from '../game/blocks';
 import { PIOR_CLUBS } from './content/piortime';
@@ -82,6 +82,8 @@ import { newTelefone, telefonePackLabel } from './telefone';
 import { newCampeonato } from './campeonato';
 import { PACK_LABEL, maletaPackOf } from './content/maletas';
 import { newMaleta } from './maleta';
+import { newBingo } from './bingo';
+import { newRara } from './rara';
 import { ONE_X_ONE, freshFirst, freshPick } from './common';
 
 const LOBBY_TTL_MS = 15 * 60_000;
@@ -184,7 +186,13 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (cv) return { game: 'cravada', rest: cv[4] ?? '' };
   const ana = norm.match(/^(abrir|jogar) (o )?anagramas?(?: (?:de |do |da |dos |das )?(.+))?$/);
   if (ana) return { game: 'anagrama', rest: ana[3] ?? '' };
+  // Grade Rara (plano 56): antes da Grade 3x3 ("abrir grade rara" não pode cair nela).
+  const rara = norm.match(/^(abrir|jogar) (a )?grade rara( completa)?$/);
+  if (rara) return { game: 'rara', rest: rara[3] ? 'completa' : '' };
   if (/^(abrir|jogar|desafio) (a )?(grade|grade 3x3|grade 3 x 3|jogo da velha)$/.test(norm)) return { game: 'grade', rest: '' };
+  // Bingo de Craques (plano 56): "abrir bingo", "abrir bingo brasil", "abrir bingo gringa".
+  const bingo = norm.match(/^(abrir|jogar) (o )?bingo( de craques)?(?: (brasil|brasileiro|brasileirao|gringa|gringo|europa))?$/);
+  if (bingo) return { game: 'bingo', rest: bingo[4] ? (bingo[4].startsWith('bras') ? 'brasil' : 'gringa') : '' };
   if (/^(abrir|jogar|desafio) (os )?(penaltis|penalti|disputa de penaltis)$/.test(norm)) return { game: 'penaltis', rest: '' };
   const mt = norm.match(/^(iniciar|abrir|jogar|desafio) (o )?melhor time((?: (?:ia|votacao|grupo|dificil))*)$/);
   if (mt) return { game: 'melhortime', rest: mt[3].trim() };
@@ -348,6 +356,10 @@ export async function createParty(
     const choice = cravadaChoice(start.rest);
     if (!choice) return [cravadaThemesImage(`Não achei o tema "${start.rest.trim()}".`)];
     state = { ...base('cravada', host, nowMs), ...newCravada(choice.category, choice.theme, choice.listIds) } as PartyState;
+  } else if (start.game === 'bingo') {
+    state = { ...base('bingo', host, nowMs), ...newBingo(start.rest === 'brasil' ? 'brasil' : start.rest === 'gringa' ? 'gringa' : null) } as PartyState;
+  } else if (start.game === 'rara') {
+    state = { ...base('rara', host, nowMs), ...newRara(start.rest === 'completa') } as PartyState;
   } else if (start.game === 'piortime') {
     // Sem sala: o admin abre e a votação começa na hora (quem votar entra).
     const prep = await preparePiorTime(msg, deps);
@@ -923,7 +935,7 @@ async function closeOnTimeout(state: PartyState, deps: PartyDeps): Promise<Outgo
 
 function canJoinLate(state: PartyState): boolean {
   const limit = PARTY_CONFIG[state.game].joinUntil;
-  if (state.game === 'melhortime' || state.game === 'abecedario') return false;
+  if (state.game === 'melhortime' || state.game === 'abecedario' || state.game === 'bingo') return false; // bingo: as cartelas saem no começo
   if (state.game === 'piortime') return true; // votação aberta a todos
   if (state.game === 'top10') return state.found.filter(Boolean).length < limit;
   return state.round < limit; // round é 0-based: rodadas 1 e 2
@@ -1410,7 +1422,7 @@ export type { PartyDeps };
  * Pior Time do Século: confere quem abre (só o admin), o clube (o do dia ou o
  * que o admin escreveu), a trava de 1 por dia e os torcedores marcados.
  */
-async function preparePiorTime(msg: IncomingMessage, deps: PartyDeps): Promise<{ error: string } | { fields: ReturnType<typeof newPiorTime> }> {
+async function preparePiorTime(msg: IncomingMessage, deps: PartyDeps): Promise<{ error: string } | { fields: ReturnType<typeof newPiorTime> & { nextClubId: string } }> {
   const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
   if (!ids.some((id) => deps.isAdmin(id))) return { error: 'O *Pior Time do Século* é aberto pelo admin, uma vez por dia. Fica de olho!' };
   // O que sobra do comando, sem as marcações (@número) e os números digitados.
@@ -1421,16 +1433,18 @@ async function preparePiorTime(msg: IncomingMessage, deps: PartyDeps): Promise<{
   const named = rest ? findPiorClub(rest) : undefined;
   if (rest && !named) return { error: `Não conheço o clube "${rest}". Clubes: ${PIOR_CLUBS.map((c) => c.name).join(', ')}.` };
   const day = dayKey(deps.now);
+  const swaps = asSwaps(await deps.store.getImportState(PIOR_SWAP_KEY).catch(() => null));
+  const ofDay = piorClubOfDay(day, swaps);
   if (!named) {
     const played = (await deps.store.getImportState(PIOR_DAY_KEY(msg.groupJid)).catch(() => null)) as { day?: string; clubId?: string } | null;
-    if (played?.day === day) {
-      const name = PIOR_CLUBS.find((c) => c.id === played.clubId)?.name ?? 'clube do dia';
-      return { error: `Hoje o grupo já montou o pior *${name}*. Para outro clube: *abrir pior time* + clube (ex.: *abrir pior time vasco*).` };
+    // Se o admin trocou o clube do dia depois, o grupo pode montar o novo.
+    if (played?.day === day && played.clubId === ofDay.id) {
+      return { error: `Hoje o grupo já montou o pior *${ofDay.name}*. Para outro clube: *abrir pior time* + clube (ex.: *abrir pior time vasco*).` };
     }
   }
-  const club = named ?? piorClubOfDay(day);
+  const club = named ?? ofDay;
   const pool = buildPool(club, asAdjust(await deps.store.getImportState(PIOR_ADJUST_KEY).catch(() => null)));
   const fans = targetsOf(msg);
   const fanNames = fans.length ? await blockedNames(deps.store, msg.groupJid, fans) : [];
-  return { fields: newPiorTime(club, day, pool, fans, fanNames) };
+  return { fields: { ...newPiorTime(club, day, pool, fans, fanNames), nextClubId: piorClubOfDay(addDays(day, 1), swaps).id } };
 }

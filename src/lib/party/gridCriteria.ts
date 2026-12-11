@@ -9,7 +9,7 @@ import { TITLE_ENTRIES, TITLE_INFO, type TitleEntry, type TitleId } from './cont
  * e título (campeão do mundo, Bola de Ouro, Champions, Libertadores).
  * No estado da partida, cada critério é um texto "tipo:id" ("league:premier").
  */
-export type CriterionKind = 'club' | 'nation' | 'league' | 'title';
+export type CriterionKind = 'club' | 'nation' | 'league' | 'title' | 'position' | 'decade';
 export interface Criterion {
   kind: CriterionKind;
   id: string;
@@ -38,11 +38,17 @@ export function parseCriterion(raw: string, legacy: 'club' | 'nation'): Criterio
   return { kind: raw.slice(0, i) as CriterionKind, id: raw.slice(i + 1) };
 }
 
-const SUB: Record<CriterionKind, string> = { club: 'CLUBE', nation: 'SELEÇÃO', league: 'LIGA', title: 'TÍTULO' };
+const SUB: Record<CriterionKind, string> = { club: 'CLUBE', nation: 'SELEÇÃO', league: 'LIGA', title: 'TÍTULO', position: 'POSIÇÃO', decade: 'NASCEU' };
+
+/** Bingo (plano 56): posição da ficha (GOL, DEF, MEI, ATA) e década de nascimento ("1980"). */
+export const POSITION_LABEL: Record<string, string> = { GOL: 'Goleiro', DEF: 'Defensor', MEI: 'Meio-campista', ATA: 'Atacante' };
+const decadeLabel = (id: string) => (Number(id) >= 2000 ? `Anos ${id}` : `Anos ${id.slice(2)}`);
 
 export function criterionLabel(c: Criterion): { name: string; sub: string } {
   if (c.kind === 'league') return { name: LEAGUES[c.id]?.name ?? c.id, sub: SUB.league };
   if (c.kind === 'title') return { name: TITLE_INFO[c.id as TitleId]?.label ?? c.id, sub: SUB.title };
+  if (c.kind === 'position') return { name: POSITION_LABEL[c.id] ?? c.id, sub: SUB.position };
+  if (c.kind === 'decade') return { name: decadeLabel(c.id), sub: SUB.decade };
   return { name: getTeam(c.id)?.name ?? c.id, sub: SUB[c.kind] };
 }
 
@@ -52,6 +58,8 @@ export function criterionMiss(c: Criterion): string {
   if (c.kind === 'club') return `não passou pelo ${name}`;
   if (c.kind === 'nation') return `não é da seleção ${name}`;
   if (c.kind === 'league') return `não jogou na ${name}`;
+  if (c.kind === 'position') return `não é ${name.toLowerCase()}`;
+  if (c.kind === 'decade') return `não nasceu nos ${name.toLowerCase()}`;
   if (c.id === 'copa') return 'não foi campeão do mundo';
   if (c.id === 'bola') return 'não ganhou a Bola de Ouro';
   if (c.id === 'champions') return 'não foi campeão da Champions';
@@ -109,6 +117,10 @@ export interface Features {
   nation: string | null;
   leagues: Set<string>;
   titles: Set<TitleId>;
+  /** Posições da ficha (o Bingo usa). */
+  positions?: Set<string>;
+  /** Década de nascimento ("1980"). */
+  decade?: string | null;
 }
 
 const ALL_CLUBS: Team[] = CLUBS;
@@ -124,7 +136,7 @@ function clubIdOf(raw: string): string | null {
   return id;
 }
 
-export function featuresOf(record: Pick<PlayerRecord, 'name' | 'aliases' | 'nationality' | 'clubs'>): Features {
+export function featuresOf(record: Pick<PlayerRecord, 'name' | 'aliases' | 'nationality' | 'clubs'> & Partial<Pick<PlayerRecord, 'positions' | 'birthDate'>>): Features {
   const clubs = new Set<string>();
   for (const raw of record.clubs) {
     const id = clubIdOf(raw);
@@ -133,13 +145,17 @@ export function featuresOf(record: Pick<PlayerRecord, 'name' | 'aliases' | 'nati
   const leagues = new Set<string>();
   for (const [id, league] of Object.entries(LEAGUES)) if (league.clubs.some((c) => clubs.has(c))) leagues.add(id);
   const nation = NATIONS.find((t) => isFromNation(t, record.nationality))?.id ?? null;
-  return { clubs, nation, leagues, titles: curatedTitles(record) };
+  const year = record.birthDate ? Number(record.birthDate.slice(0, 4)) : NaN;
+  const decade = Number.isFinite(year) && year > 1900 ? String(Math.floor(year / 10) * 10) : null;
+  return { clubs, nation, leagues, titles: curatedTitles(record), positions: new Set(record.positions ?? []), decade };
 }
 
 export function satisfies(f: Features, c: Criterion): boolean {
   if (c.kind === 'club') return f.clubs.has(c.id);
   if (c.kind === 'nation') return f.nation === c.id;
   if (c.kind === 'league') return f.leagues.has(c.id);
+  if (c.kind === 'position') return Boolean(f.positions?.has(c.id));
+  if (c.kind === 'decade') return f.decade === c.id;
   return f.titles.has(c.id as TitleId);
 }
 

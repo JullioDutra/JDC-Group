@@ -10,6 +10,7 @@ import { maletaBoard, maletaTeams } from './maleta';
 import { eleicaoBoard } from './eleicao';
 import { sextaExplica, sextaFala, sextaNovidades, sextaPoses } from './sexta';
 import { piorFinal, piorRound } from './piortime';
+import { bingoBall, bingoCard, raraBoard, raraReveal } from './bingo';
 import { SEXTA_POSES } from '../game/sexta';
 import { TURN_SECONDS, isBlind, totals, turnSeconds } from '../game/engine';
 import { MODES, getMode } from '../game/modes';
@@ -438,5 +439,13 @@ export function buildImage(spec: ImageSpec): ReactElement {
       return piorRound(spec.state);
     case 'piorFinal':
       return piorFinal(spec.state);
+    case 'bingoCard':
+      return bingoCard(spec);
+    case 'bingoBall':
+      return bingoBall(spec);
+    case 'raraBoard':
+      return raraBoard(spec.state, spec.final);
+    case 'raraReveal':
+      return raraReveal(spec);
   }
 }

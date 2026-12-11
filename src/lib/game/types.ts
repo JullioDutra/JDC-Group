@@ -195,7 +195,9 @@ export type PartyGame =
   | 'proibida'
   | 'maria'
   | 'abecedario'
-  | 'piortime';
+  | 'piortime'
+  | 'bingo'
+  | 'rara';
 
 export interface PartyPlayer {
   jid: string;
@@ -992,6 +994,72 @@ export interface PiorPick {
   drawn?: boolean;
 }
 
+/** Bingo de Craques (plano 56): um craque do globo e os critérios em que ele cabe. */
+export interface BingoBall {
+  id: string;
+  name: string;
+  /** Critérios ("club:milan", "position:ATA"...) das cartelas que ele cumpre. */
+  fits: string[];
+}
+
+export interface BingoParty extends PartyBase {
+  game: 'bingo';
+  pack: 'brasil' | 'gringa' | null;
+  balls: BingoBall[];
+  /** Índice da pedra atual (-1 antes da primeira). */
+  call: number;
+  /** 16 critérios de cada cartela (por jid), na ordem A1..D4. */
+  cards: Record<string, string[]>;
+  /** Pedra (índice em balls) marcada em cada casa, ou null. */
+  marks: Record<string, Array<number | null>>;
+  errors: Record<string, number>;
+  /** Quem já usou o coringa. */
+  joker: string[];
+  /** Quem já marcou (ou passou) na pedra atual. */
+  placed: string[];
+  /** Casas marcadas e erros da pedra atual (para o resumo). */
+  hits: number;
+  misses: number;
+  /** Ganhadores de cada prêmio e a pedra (1-based) em que saiu. */
+  prizes: { linha?: { jids: string[]; call: number }; duas?: { jids: string[]; call: number }; cheia?: { jids: string[]; call: number } };
+  closed: boolean;
+}
+
+/** Grade Rara (plano 56): a resposta de uma pessoa na casa da rodada. */
+export interface RaraAnswer {
+  /** Nome como está na base (ou como a pessoa escreveu, se não achou). */
+  name: string;
+  /** Id da ficha (agrupa respostas iguais com grafias diferentes). */
+  key: string;
+  ok: boolean;
+  why?: string;
+  /** Fama (quantas Wikipédias): lado B abaixo do corte. */
+  fame: number;
+  /** Tentativas nesta rodada. */
+  tries: number;
+}
+
+export interface RaraParty extends PartyBase {
+  game: 'rara';
+  rows: string[];
+  cols: string[];
+  /** Casas (0..8) na ordem das rodadas. */
+  order: number[];
+  round: number;
+  totalRounds: number;
+  /** Resposta de cada pessoa na rodada atual (a última certa vale). */
+  answers: Record<string, RaraAnswer>;
+  /** Jogadores (key) que cada pessoa já usou na partida. */
+  used: Record<string, string[]>;
+  /** Quem é o "dono" de cada casa jogada (a resposta mais rara e certa). */
+  owners: Array<{ jid: string; name: string; who: string } | null>;
+  /** Exemplos da base para cada casa (para o "ninguém lembrou de"). */
+  examples: Record<string, Array<{ key: string; name: string; fame: number }>>;
+  /** Pontos de cada pessoa por rodada. */
+  gains: Array<Record<string, number>>;
+  closed: boolean;
+}
+
 export interface PiorTimeParty extends PartyBase {
   game: 'piortime';
   clubId: string;
@@ -1015,6 +1083,8 @@ export interface PiorTimeParty extends PartyBase {
   fans: string[];
   /** Nomes dos convocados, para mostrar. */
   fanNames: string[];
+  /** Clube de amanhã (com as trocas do admin), para o convite do fim. */
+  nextClubId?: string;
   closed: boolean;
 }
 
@@ -1132,7 +1202,9 @@ export type PartyState =
   | PranchetaParty
   | ProibidaParty
   | MariaParty
-  | PiorTimeParty;
+  | PiorTimeParty
+  | BingoParty
+  | RaraParty;
 
 export type SessionState = MatchState | PartyState;
 
@@ -1266,6 +1338,12 @@ export type ImageSpec =
   /** Pior Time do Século: a votação de uma vaga, e o time final (campinho). */
   | { kind: 'piorRound'; state: PiorTimeParty }
   | { kind: 'piorFinal'; state: PiorTimeParty }
+  /** Bingo de Craques: a cartela de uma pessoa e a pedra cantada no grupo. */
+  | { kind: 'bingoCard'; title: string; subtitle: string; cells: Array<{ name: string; sub: string; mark: string | null }>; footer: string; win?: boolean }
+  | { kind: 'bingoBall'; number: number; total: number; name: string; footer: string; leaders: Array<{ name: string; marks: number; near: boolean }>; recent?: string[] }
+  /** Grade Rara: a grade com a casa da rodada, e a revelação das respostas. */
+  | { kind: 'raraBoard'; state: RaraParty; final: boolean }
+  | { kind: 'raraReveal'; cell: string; title: string; groups: Array<{ name: string; count: number; who: string[]; ok: boolean; tag: string; pts: number }>; missed: string | null; round: number; total: number }
   | { kind: 'pranchetaBoard'; phase: 'rodada' | 'revelacao' | 'final'; state: PranchetaParty }
   | { kind: 'textBoard'; game: PartyGame; title: string; subtitle: string; rows: Array<{ head: string; lines: string[]; color?: string; highlight?: boolean }>; /** Etiqueta do canto (padrão: nome do jogo). */ pill?: string }
   /** Cravada: a pergunta da rodada (lista + posição pedida). */

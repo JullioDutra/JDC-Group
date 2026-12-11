@@ -7,7 +7,9 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
-import type { PiorTimeParty } from '../game/types';
+import type { BingoParty, PiorTimeParty, RaraParty } from '../game/types';
+import { BINGO_RULES, bingoAnswer, bingoTimeout, finishBingo, newBingo, skipBingo, startBingo } from './bingo';
+import { RARA_RULES, finishRara, newRara, openRaraRound, raraAnswer, raraTimeout, skipRara, startRara } from './rara';
 import { PIOR_RULES, closePiorRound, finishPior, openPiorRound, piorAnswer, piorBoard, startPiorTime } from './piortime';
 import type { AnagramaParty, BatataParty, CampeonatoParty, CaoParty, PranchetaParty, CorridaParty, MariaParty, AbecedarioParty, ProibidaParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
 import { GUERRA_RULES, finishGuerra, guerraAnswer, guerraTimeout, newGuerra, openGuerraRound, skipGuerra, startGuerra } from './guerra';
@@ -32,7 +34,7 @@ import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagr
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty | PranchetaParty | PiorTimeParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty | PranchetaParty | PiorTimeParty | BingoParty | RaraParty;
 
 export interface PartyModule {
   rules: string[];
@@ -344,7 +346,31 @@ const piortime: PartyModule = {
   seenItems: (s) => [(s as PiorTimeParty).clubId],
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario, prancheta, piortime };
+const bingo: PartyModule = {
+  rules: BINGO_RULES,
+  create: () => newBingo(null),
+  start: (s, d) => startBingo(s as BingoParty, d),
+  answer: (s, p, m, d, save) => bingoAnswer(s as BingoParty, p, m, d, save),
+  timeout: (s, d) => bingoTimeout(s as BingoParty, d),
+  skip: (s, d) => skipBingo(s as BingoParty, d),
+  finish: (s, reason) => finishBingo(s as BingoParty, reason),
+  seenItems: (s) => (s as BingoParty).balls.map((b) => b.id),
+};
+
+const rara: PartyModule = {
+  rules: RARA_RULES,
+  create: () => newRara(false),
+  start: (s, d) => startRara(s as RaraParty, d),
+  answer: (s, p, m, d, save) => raraAnswer(s as RaraParty, p, m, d, save),
+  timeout: (s, d) => raraTimeout(s as RaraParty, d),
+  skip: (s, d) => skipRara(s as RaraParty, d),
+  resume: (s, d) => openRaraRound(s as RaraParty, d),
+  finish: (s, reason) => finishRara(s as RaraParty, reason),
+  board: (s, final) => ({ type: 'image', image: { kind: 'raraBoard', state: structuredClone(s as RaraParty), final } }),
+  seenItems: () => [],
+};
+
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario, prancheta, piortime, bingo, rara };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

@@ -32,6 +32,35 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-11b',
+    date: '11/12',
+    pose: 'comemorando',
+    line: 'Dois jogos de grade para o grupo todo ao mesmo tempo. Pelos meus cálculos, ninguém vai dormir cedo.',
+    items: [
+      {
+        head: 'Bingo de Craques',
+        lines: [
+          'Cartela 4x4 no privado, cada um a sua',
+          'O bot canta um craque por vez no grupo',
+          'Marque no privado a casa dele: B3',
+          'Linha, 2 linhas e cartela cheia: prêmio',
+          'Casa errada tira 1 ponto; 1 coringa',
+          'abrir bingo · bingo brasil · bingo gringa',
+        ],
+      },
+      {
+        head: 'Grade Rara',
+        lines: [
+          'Uma grade só, uma casa por rodada',
+          'Mande o jogador no privado (3 chances)',
+          'Ninguém mais lembrou dele? Vale 4',
+          'No fim, a Grade do Grupo com os donos',
+          'abrir grade rara · grade rara completa',
+        ],
+      },
+    ],
+  },
+  {
     id: '2026-12-11',
     date: '11/12',
     pose: 'microfone',

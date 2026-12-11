@@ -213,6 +213,20 @@ export function imageAsText(spec: ImageSpec): string | null {
     }
     case 'piorFinal':
       return [`🗑️ *O pior ${getPiorClub(spec.state.clubId)?.name ?? ''} do século XXI*`, ...piorLineup(spec.state)].join('\n');
+    case 'bingoCard': {
+      const rows = [0, 1, 2, 3].map((r) => spec.cells.slice(r * 4, r * 4 + 4).map((c) => `${c.mark ? '✅' : '⬜'} ${c.sub.split(' · ')[0]} ${c.name}${c.mark ? ` (${c.mark})` : ''}`).join('\n'));
+      return [`🎱 *${spec.title}*`, spec.subtitle, ...rows, spec.footer].join('\n\n');
+    }
+    case 'bingoBall':
+      return [`🎱 *Pedra ${spec.number}/${spec.total}: ${spec.name}*`, spec.footer, spec.recent?.length ? `Já saíram: ${spec.recent.join(', ')}` : '', spec.leaders.map((l) => `${l.name} ${l.marks}/16${l.near ? ' (por uma!)' : ''}`).join(' · ')].filter(Boolean).join('\n');
+    case 'raraBoard': {
+      const st = spec.state;
+      const label = (cell: number) => `${['A', 'B', 'C'][Math.floor(cell / 3)]}${(cell % 3) + 1}: ${criterionLabel(parseCriterion(st.rows[Math.floor(cell / 3)], 'club')).name} × ${criterionLabel(parseCriterion(st.cols[cell % 3], 'nation')).name}`;
+      if (!spec.final) return `💎 *Grade Rara · rodada ${st.round + 1}/${st.totalRounds}*\n${label(st.order[st.round])}`;
+      return ['💎 *A Grade do Grupo*', ...st.order.map((c) => `${label(c)} → ${st.owners[c] ? `*${st.owners[c]!.name}* (${st.owners[c]!.who})` : 'ninguém'}`)].join('\n');
+    }
+    case 'raraReveal':
+      return [`💎 *${spec.cell}*`, ...spec.groups.map((g) => `${g.ok ? '✅' : '❌'} *${g.name}* ×${g.count} (${g.who.join(', ')})${g.tag ? ` · ${g.tag}` : ''}${g.ok ? ` · +${g.pts}` : ''}`), spec.missed ? `Ninguém lembrou de: *${spec.missed}*` : ''].filter(Boolean).join('\n');
     case 'sextaExplica':
       return [`🤖 *Sexta explica: ${spec.explain.title}*`, spec.explain.text, ...spec.explain.steps.map((st, i) => `${i + 1}. *${st.head}*: ${st.line}`), ...spec.explain.tips.map((t) => `• *${t.head}*: ${t.line}`)].join('\n');
     default:

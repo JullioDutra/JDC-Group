@@ -333,8 +333,8 @@ test('Pior Time: ajuda, ajuda do admin e novidades', async () => {
   assert.ok(GROUP_GAMES.some(([c]) => c === 'pior time do século'));
   const { adminHelpText } = await import('../src/lib/game/adminHelp');
   assert.match(adminHelpText('https://x'), /abrir pior time @fulano @ciclano[\s\S]*pior time agenda[\s\S]*pior time incluir/);
-  const news = NEWS[0];
-  assert.equal(news.id, '2026-12-11');
+  const news = NEWS.find((n) => n.id === '2026-12-11')!;
+  assert.ok(news);
   assert.match(news.items.map((i) => [i.head, ...i.lines].join(' ')).join(' '), /Pior Time do Século/);
   for (const it of news.items) for (const l of it.lines) assert.ok(l.length <= 48, l);
 });

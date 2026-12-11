@@ -25,6 +25,8 @@ import { schedule as scheduleTimer } from '../party/common';
 import { duplasCard } from '../party/duplas';
 import { telefonePrivate } from '../party/telefone';
 import { caoPrivate } from '../party/cao';
+import { bingoPrivate } from '../party/bingo';
+import { raraApply, raraCard, raraCheck } from '../party/rara';
 import { pranchetaPrivate } from '../party/prancheta';
 import { mariaPrivate } from '../party/maria';
 import { ACTIVATE_IMPOSTOR, IMPOSTOR_GROUP_HELP, isImpostorOnly, setImpostorOnly } from './groupMode';
@@ -43,6 +45,8 @@ import {
   DuplasParty,
   TelefoneParty,
   CaoParty,
+  BingoParty,
+  RaraParty,
   MariaParty,
   PranchetaParty,
   ImpostorParty,
@@ -544,6 +548,11 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
   // Prancheta (rodada 28): a escalação vai no privado.
   const prancheta = await pranchetaPrivateMessage(msg.text, ids, deps);
   if (prancheta) return prancheta;
+  // Bingo de Craques e Grade Rara (plano 56): a marcação e a resposta vão no privado.
+  const bingo = await bingoPrivateMessage(msg.text, ids, deps);
+  if (bingo) return bingo;
+  const rara = await raraPrivateMessage(msg.text, ids, deps);
+  if (rara) return rara;
   // Impostor da Pergunta e Interrogatório: o que não é pedido de carta vira a resposta (rodadas 21 e 23).
   for (let attempt = 0; attempt < 3; attempt++) {
     const matches = await deps.store.openMatchesByGame('impostor').catch(() => []);
@@ -607,6 +616,86 @@ async function caoPrivateMessage(raw: string, ids: string[], deps: EngineDeps, g
       return out;
     }
     if (!conflict) return null;
+  }
+  return [text('Não consegui anotar agora. Manda de novo.')];
+}
+
+/** Bingo no privado: marca a casa (ou passa, ou coringa); null = a pessoa não está num bingo. */
+async function bingoPrivateMessage(raw: string, ids: string[], deps: EngineDeps): Promise<Outgoing[] | null> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const matches = await deps.store.openMatchesByGame('bingo').catch(() => []);
+    let conflict = false;
+    for (const m of matches) {
+      const st = m.state as BingoParty;
+      if (st.status !== 'PLAYING') continue;
+      const jid = st.players.find((p) => sameMember(ids, p.jid))?.jid;
+      if (!jid) continue;
+      const nowMs = (deps.now ?? (() => new Date()))().getTime();
+      const result = bingoPrivate(st, jid, raw, nowMs);
+      if (!result.changed) return result.out;
+      const out: Outgoing[] = [...result.out];
+      // Todos marcaram: a pedra fecha agora e o grupo vê a próxima.
+      if (result.all) {
+        const timer = scheduleTimer(st, 0, nowMs, 'bg') as Extract<Outgoing, { type: 'schedule' }>;
+        out.push({ ...timer, groupJid: m.groupJid });
+      }
+      st.updatedAt = nowMs;
+      if (!(await deps.store.saveMatch(m))) {
+        conflict = true;
+        break;
+      }
+      return out;
+    }
+    if (!conflict) return null;
+  }
+  return [text('Não consegui anotar agora. Manda de novo.')];
+}
+
+/**
+ * Grade Rara no privado: confere o nome (base e, nos títulos fora da lista, a
+ * IA) e anota. null = a pessoa não está numa partida.
+ */
+async function raraPrivateMessage(raw: string, ids: string[], deps: EngineDeps): Promise<Outgoing[] | null> {
+  const matches = await deps.store.openMatchesByGame('rara').catch(() => []);
+  const found = matches.find((m) => {
+    const st = m.state as RaraParty;
+    return st.status === 'PLAYING' && st.players.some((p) => sameMember(ids, p.jid));
+  });
+  if (!found) return null;
+  const first = found.state as RaraParty;
+  const jid = first.players.find((p) => sameMember(ids, p.jid))!.jid;
+  const norm = normalize(raw).trim();
+  if (['oi', 'ola', 'oi bot', 'carta', 'casa', 'grade', 'pergunta', 'minha carta'].includes(norm) || first.closed || first.intermission || first.round < 0) {
+    return [text(raraCard(first, jid))];
+  }
+  const now = deps.now ?? (() => new Date());
+  const pdeps = {
+    store: deps.store, lookup: deps.lookup, now: now(), rng: deps.rng ?? Math.random,
+    isAdmin: (j: string) => deps.canManageGroup?.(j) ?? false, checkFact: deps.checkFact,
+  };
+  const round = first.round;
+  let res;
+  try {
+    res = await raraCheck(first, raw, pdeps);
+  } catch (error) {
+    console.error('grade rara: consulta falhou', error);
+    return [text('A consulta falhou. Manda o nome de novo.')];
+  }
+  if (!res) return [text('Mande só o nome do jogador.')];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const m = await deps.store.getActiveMatch(found.groupJid);
+    if (!m || (m.state as RaraParty).game !== 'rara') return [text('A partida já acabou.')];
+    const st = m.state as RaraParty;
+    const result = raraApply(st, jid, round, res);
+    if (!result.changed) return [text(result.reply)];
+    const nowMs = now().getTime();
+    const out: Outgoing[] = [text(result.reply)];
+    if (result.all) {
+      const timer = scheduleTimer(st, 0, nowMs, 'rr') as Extract<Outgoing, { type: 'schedule' }>;
+      out.push({ ...timer, groupJid: m.groupJid });
+    }
+    st.updatedAt = nowMs;
+    if (await deps.store.saveMatch(m)) return out;
   }
   return [text('Não consegui anotar agora. Manda de novo.')];
 }

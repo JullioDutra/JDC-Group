@@ -46,10 +46,83 @@ export function addDays(day: string, n: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 }
 
-export function piorClubOfDay(day: string): PiorClub {
+/** Clube do rodízio no dia, sem contar as trocas do admin. */
+export function rotationClub(day: string): PiorClub {
   const n = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${ROTATION_START}T00:00:00Z`)) / 86_400_000);
   const len = PIOR_ROTATION.length;
   return getPiorClub(PIOR_ROTATION[((n % len) + len) % len])!;
+}
+
+/** Trocas do admin: dia (AAAA-MM-DD) → clube. Guardadas no banco. */
+export type PiorSwaps = Record<string, string>;
+export const PIOR_SWAP_KEY = 'piortime:trocas';
+
+export function asSwaps(raw: unknown): PiorSwaps {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: PiorSwaps = {};
+  for (const [day, id] of Object.entries(raw as Record<string, unknown>)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && typeof id === 'string' && getPiorClub(id)) out[day] = id;
+  }
+  return out;
+}
+
+/** Clube do dia: a troca do admin, se houver; senão, o rodízio. */
+export function piorClubOfDay(day: string, swaps: PiorSwaps = {}): PiorClub {
+  const swapped = swaps[day] ? getPiorClub(swaps[day]) : undefined;
+  return swapped ?? rotationClub(day);
+}
+
+/**
+ * O admin troca o clube de um dia. É uma troca de verdade: o clube que saiu
+ * vai para o próximo dia do clube que entrou (assim nenhum clube some do
+ * rodízio nem aparece duas vezes). Devolve as trocas novas e o dia que recebeu
+ * o clube que saiu (se houver).
+ */
+export function swapPiorDay(current: PiorSwaps, day: string, clubId: string, today: string): { swaps: PiorSwaps; movedTo: string | null; same: boolean } {
+  const swaps = pruneSwaps(current, today);
+  const before = piorClubOfDay(day, swaps);
+  if (before.id === clubId) return { swaps, movedTo: null, same: true };
+  let movedTo: string | null = null;
+  for (let i = 1; i <= 2 * PIOR_ROTATION.length; i++) {
+    const d = addDays(day, i);
+    if (piorClubOfDay(d, swaps).id === clubId) {
+      movedTo = d;
+      break;
+    }
+  }
+  const set = (d: string, id: string) => {
+    if (rotationClub(d).id === id) delete swaps[d];
+    else swaps[d] = id;
+  };
+  set(day, clubId);
+  if (movedTo) set(movedTo, before.id);
+  return { swaps, movedTo, same: false };
+}
+
+/** Desfaz a troca de um dia (e do dia que recebeu o clube na troca). */
+export function unswapPiorDay(current: PiorSwaps, day: string, today: string): { swaps: PiorSwaps; partner: string | null; had: boolean } {
+  const swaps = pruneSwaps(current, today);
+  if (!swaps[day]) return { swaps, partner: null, had: false };
+  const now = swaps[day];
+  const original = rotationClub(day).id;
+  let partner: string | null = null;
+  for (let i = -2 * PIOR_ROTATION.length; i <= 2 * PIOR_ROTATION.length; i++) {
+    const d = addDays(day, i);
+    if (i !== 0 && swaps[d] === original && rotationClub(d).id === now) {
+      partner = d;
+      break;
+    }
+  }
+  delete swaps[day];
+  if (partner) delete swaps[partner];
+  return { swaps, partner, had: true };
+}
+
+/** Tira as trocas de dias que já passaram. */
+export function pruneSwaps(swaps: PiorSwaps, today: string): PiorSwaps {
+  const out: PiorSwaps = {};
+  for (const [d, id] of Object.entries(swaps)) if (d >= today) out[d] = id;
+  return out;
 }
 
 /** "fluminense", "flu", "tricolor carioca", "galo"... */
@@ -330,7 +403,7 @@ export function finishPior(state: PiorTimeParty, reason: string): Outgoing[] {
   const club = piorClub(state);
   if (!state.picks.length) return [text([reason, 'Pior Time encerrado antes da primeira votação.'].filter(Boolean).join('\n'))];
   const full = state.picks.length >= PIOR_SLOTS.length;
-  const next = piorClubOfDay(addDays(state.day, 1));
+  const next = (state.nextClubId && getPiorClub(state.nextClubId)) || piorClubOfDay(addDays(state.day, 1));
   const caption = [
     reason,
     `🗑️ *O pior ${club.name} do século XXI*, ${full ? 'segundo o grupo' : `até a ${state.picks.length}ª posição`}:`,
