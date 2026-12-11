@@ -3917,3 +3917,115 @@ Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +
 | Ajuda, página, novidades | Entradas novas | *ajuda*, *ajuda adm*, página e novidades 2026-12-11 |
 | Testes | Novos | `tests/rodada55.test.ts` (15) |
 | Marcação no envio | Bot marcando gente | `mentions` no texto; a Evolution recebe `mentioned` (a Z-API ignora). Não testado no WhatsApp de verdade |
+
+## 56. Dois jogos no nicho da Grade: Bingo de Craques e Grade Rara (11/12, planejamento)
+
+**Pedido do dono (11/12):** "sabe o grade, pode fazer o planejamento para adicionar dois jogos no mesmo nicho, pesquise bem e traga ideias bem divertidas e dinamicas".
+
+Esta seção é só o plano. Nada entra no bot antes do ok do dono.
+
+### 56.1 Inventário (como está hoje)
+
+- **Grade 3x3** (`src/lib/party/grade.ts`): jogo da velha 1x1. As linhas são clubes (nível 1 e 2) ou ligas; as colunas são seleções, títulos (Copa, Bola de Ouro, Champions, Libertadores) ou ligas. Cada um, na sua vez, manda "A2 Neymar"; 60 s por vez; 3 em linha ganha.
+- **Motor de critérios** (`gridCriteria.ts`): 4 tipos (`club`, `nation`, `league`, `title`); `featuresOf` lê a ficha e diz o que o jogador cumpre; `satisfies` confere; `trivialPair` evita cruzamentos óbvios (clube dentro da própria liga). Títulos fora das listas são conferidos pela IA, com memória (`fato:<título>:<id>`).
+- **Montagem da grade** (`buildGrid`): sorteia até 600 vezes até cada casa ter pelo menos 2 respostas na base.
+- **A ficha tem mais coisa que a Grade não usa:** posição (GOL, DEF, MEI, ATA), data de nascimento e fama (`sitelinks`, quantas Wikipédias têm artigo dele).
+- **Resposta no privado** já existe (Caô, Impostor, Eleições): é o mesmo caminho que os dois jogos novos usam.
+- **O que falta no nicho:** a Grade é só para 2 pessoas e por turno. Não existe jogo de grade para o grupo todo, ao mesmo tempo.
+
+### 56.2 O que a pesquisa mostrou
+
+- **Immaculate Grid / Soccer Grid:** grade 3x3 diária, 9 palpites para 9 casas; quem erra gasta o palpite. A graça está na **raridade**: a resposta que pouca gente deu vale mais. A Sports Reference publica as respostas mais dadas de cada casa.
+- **Tiki-Taka-Toe** (o jogo em que a Grade se baseia): jogo da velha com critérios (times, seleções, títulos, técnicos, companheiros); errar ou estourar o tempo passa a vez; modo online por sala. O modo Box2Box é solo: encher a grade em 3 minutos.
+- **Football Bingo:** cartela 4x4 de categorias (clube, seleção, liga, posição, idade). Aparece um jogador por vez, com nome e foto, e você escolhe a casa em que ele cabe. Casa errada conta erro; dá para passar; **1 coringa** marca o jogador em todas as casas abertas em que ele cabe. Dica do próprio jogo: guardar jogador "coringa" para casa difícil.
+- **Pointless (BBC):** a resposta certa que **ninguém** deu é a melhor. É o contrário do Family Feud, e o momento mais divertido é a revelação ("ninguém lembrou de X!").
+- **Bingo de salão no Brasil:** prêmios por etapa (linha, quadra, quina, cartela cheia); a partida continua depois do primeiro prêmio. O "tá por uma" cria tensão em todo mundo.
+- **Conclusão:** os dois formatos que faltam ao bot são (1) **bingo**, em que cada um tem a sua cartela e todos jogam juntos, e (2) **grade com raridade**, em que acertar o óbvio vale pouco e lembrar do lado B vale muito. Os dois são simultâneos, então funcionam com 3 ou com 15 pessoas.
+
+### 56.3 Jogo 1: Bingo de Craques (*abrir bingo*)
+
+**A ideia:** cada um recebe no privado uma cartela 4x4 diferente, com 16 critérios. O bot "canta" um craque por vez no grupo, e cada um marca a casa em que ele cabe. A primeira linha completa grita BINGO.
+
+- **Pessoas:** 2 a 15, sala de entrada como os outros jogos (*entrar*).
+- **Pacotes:** *abrir bingo* (mistura), *abrir bingo brasil* (só craques que jogaram no Brasileirão, casas de clubes brasileiros e Libertadores) e *abrir bingo gringa* (Europa).
+- **O globo:** 20 craques sorteados na base, só gente bem conhecida (fama alta e ficha completa). O grupo não vê a lista.
+- **A cartela:** 16 casas, de 6 tipos: clube, seleção, liga, título, **posição** (goleiro, defensor, meia, atacante) e **década de nascimento** (anos 70, 80, 90, 2000). Posição e década são tipos novos, e no máximo 2 casas por cartela (senão ficam fáceis demais).
+- **Cartelas justas:** as cartelas são montadas a partir do globo. Cada casa tem de 2 a 5 craques do globo que cabem nela, e a soma de chances de cada cartela fica a até 10% das outras. Ninguém recebe a cartela "premiada".
+- **A pedra:** no grupo sai a imagem "Pedra 7 · KAKÁ" (com a foto, quando o Rosto Borrado tiver uma). Cada um tem 25 s para mandar no privado a casa: *B3*. Depois da pedra 12, o tempo cai para 15 s (reta final).
+- **Uma pedra, uma casa.** Quem não quiser marcar, deixa passar.
+- **Coringa (1 por partida):** *coringa* marca a pedra em todas as casas abertas em que ela cabe. Guardar para o craque certo é a estratégia.
+- **Erro:** casa errada leva ❌ no privado, a casa continua aberta e o erro tira 1 ponto no fim. Chutar não compensa.
+- **No grupo, uma mensagem por pedra:** o resumo da pedra anterior vai na legenda da próxima: "Pedra 6: ✅ 5 marcaram, ❌ 2 erraram. 👀 Ana e Léo estão por uma!".
+- **Prêmios por etapa (como no bingo de salão):**
+  - **1ª linha** (linha, coluna ou diagonal): +5 e imagem "BINGO!" com a cartela de quem fechou.
+  - **2 linhas:** +5.
+  - **Cartela cheia:** +10 (raro, e por isso vale muito).
+  - Duas pessoas na mesma pedra dividem o prêmio (os dois ganham).
+- **Fim:** cartela cheia ou fim do globo (20 pedras, uns 9 minutos). **Pontos:** 1 por casa marcada + prêmios − erros. Vai para o ranking da temporada.
+- **Comandos no privado:** *B3*, *coringa*, *cartela* (manda a cartela de novo, com o que já marcou).
+- **Imagens:** cartela (privado), pedra (grupo), BINGO (grupo) e final com o ranking e a melhor cartela.
+
+### 56.4 Jogo 2: Grade Rara (*abrir grade rara*)
+
+**A ideia:** o grupo todo joga a mesma grade 3x3, uma casa por rodada, e responde no privado. Acertar vale pouco; acertar com o jogador que **ninguém mais lembrou** vale muito. A revelação ("4 pessoas mandaram Neymar 😂") é o ponto alto.
+
+- **Pessoas:** 3 a 20, sala de entrada.
+- **Rodadas:** 5 casas da grade (padrão). *abrir grade rara completa* joga as 9.
+- **A grade:** a mesma montagem da Grade 3x3 (`buildGrid`), com casas de pelo menos 4 respostas na base (para dar espaço à raridade).
+- **Cada rodada:** a imagem da grade com a casa acesa ("B2: Milan × Brasil"). 45 s para mandar o **nome** no privado; vale a última resposta. Fecha antes se todo mundo já mandou.
+- **Pontos da rodada:**
+  - Errou ou não mandou: 0.
+  - Acertou: 1.
+  - **Ninguém mais deu essa resposta:** +3 (💎).
+  - Só 2 pessoas deram: +1.
+  - 3 ou mais deram a mesma: +0 (🐑 "manada").
+  - **Lado B** (jogador com fama baixa na base): +1 (⛏️ garimpo).
+  - Máximo de 5 por rodada. A **última rodada vale o dobro**.
+- **Revelação:** imagem com as respostas agrupadas ("NEYMAR ×4 🐑", "SERGINHO ×1 💎 Léo", "❌ KAKÁ: não passou pelo Milan") e "Ninguém lembrou de: ___", um jogador da base que cabia e ninguém mandou.
+- **Sem repetir:** cada pessoa não pode usar o mesmo jogador duas vezes na partida.
+- **Final:** a "Grade do Grupo", com o dono de cada casa (a resposta mais rara e certa; empate vai para a de menor fama, depois para quem mandou primeiro), e o ranking. Vai para o ranking da temporada.
+
+### 56.5 O que muda no código
+
+- `gridCriteria.ts`: tipos novos `position` e `decade` (só o Bingo usa no começo; a Grade continua igual).
+- `grade.ts`: separar a conferência de uma resposta (`gradeAnswer` → função de busca e conferência reaproveitada) e exportar `buildGrid` com o mínimo de respostas por casa como parâmetro.
+- Módulos novos: `src/lib/party/bingo.ts` e `src/lib/party/graderara.ts`, registrados em `MODULES`, `PARTY_CONFIG`, regras e `parsePartyStart` (cuidado: *abrir grade rara* não pode cair na Grade 3x3).
+- Resposta no privado pelo mesmo caminho do Caô.
+- Imagens novas: `bingoCard`, `bingoPedra`, `bingoWin`, `bingoFinal`, `raraRound`, `raraReveal`, `raraFinal`, com texto de plano B.
+- **Simulação antes de liberar** (teste): 1.000 partidas de Bingo com 8 cartelas. A 1ª linha precisa sair entre a pedra 8 e a 16 em pelo menos 9 de 10 partidas, e nenhuma cartela pode fechar linha muito antes das outras.
+- Ajuda, página, novidades (com imagem) e testes.
+
+### 56.6 Fontes (lidas em 11/12/2026)
+
+Os sites dos jogos não abrem daqui (a rede bloqueia). Li pelos resumos da busca:
+
+- [Tiki Taka Toe (App Store)](https://apps.apple.com/gb/app/tiki-taka-toe/id6476237985): regras, categorias e modos (online, Box2Box).
+- [Football Tic-Tac-Toe online (RenderFoot)](https://www.renderfoot.com/games/tic-tac-toe/online): 45 s por vez, erro passa a vez.
+- [Football Bingo (RenderFoot)](https://www.renderfoot.com/games/football-bingo): cartela 4x4, um jogador por vez, erro, passar e coringa.
+- [Soccer Grid (RenderFoot)](https://www.renderfoot.com/games/soccer-grid): grade diária, 9 palpites.
+- [GOAL: Box2Box e Football Bingo](https://www.goal.com/en/news/play-free-football-games--goal-live-scores-apps-new-box2box-football-bingo/bltf5f247cd19c798ce).
+- [Sports Reference: respostas mais dadas no Immaculate Footy](https://info.sports-reference.com/ig-fb-all-time-recap-0725).
+- [NRL Grid: pontuação por raridade](https://www.nrlgrid.com/blog/nrl-grid-ranking-over-rarity).
+- [Pointless (Wikipédia)](https://en.wikipedia.org/wiki/Pointless), [a matemática do Pointless (Plus Magazine)](https://plus.maths.org/content/pointless-maths-tv-gameshows) e [como ganhar no Pointless (The Aperiodical)](https://aperiodical.com/2013/07/how-to-win-at-pointless/).
+- [Como jogar bingo (Focus GN)](https://focusgn.com/brasil/como-jogar-bingo) e [Quem ganha o bingo? (Auditório Ibirapuera)](https://www.auditorioibirapuera.com.br/quem-ganha-o-bingo/): prêmios por etapa.
+- [Two Clubs One Player (Steam)](https://store.steampowered.com/app/4910600/) e [jogo da velha do FootballMinigames](https://footballminigames.pages.dev/tictactoe): variações conferidas e descartadas (abaixo).
+
+### 56.7 Fica de fora
+
+- **Grade em times com roubo de casa:** é por turno, e no grupo fica lento; a Grade 3x3 já cobre o duelo por turno.
+- **Casas de técnico e de companheiro de time** (como no Tiki-Taka-Toe): a base não tem técnicos nem os anos de cada passagem, então o bot não conseguiria conferir.
+- **"Dois clubes, um jogador"** (Two Clubs One Player): a Ponte já faz isso.
+- **Raridade entre todos os grupos** (como o Immaculate Grid diário): precisaria de muita gente jogando a mesma grade; fica para depois.
+- **Foto de todo craque na pedra:** só quando o Rosto Borrado já tiver a foto; nada de foto de outro lugar.
+- **A Sexta nas partidas:** pela regra do dono, ela só aparece em novidades, quando marcam o bot e no comando do admin.
+- **Dado de 2026:** nenhum critério novo depende de 2026 (título de 2026 só entra pelas listas já conferidas).
+
+### 56.8 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Bingo de Craques | Cartela 4x4 no privado, 20 pedras, coringa, linha / 2 linhas / cheia, pacotes brasil e gringa | Aguarda o ok do dono |
+| Grade Rara | Mesma grade para o grupo, resposta no privado, raridade, lado B, revelação, Grade do Grupo | Aguarda o ok do dono |
+| Critérios novos | Posição e década de nascimento | Aguarda o ok do dono |
+| Simulação | 1.000 partidas de Bingo, cartelas justas | Aguarda o ok do dono |
+| Ajuda, página, novidades, testes | Entradas novas | Aguarda o ok do dono |
