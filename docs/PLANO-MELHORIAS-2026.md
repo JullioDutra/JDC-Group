@@ -4273,3 +4273,78 @@ Por clube (antes → depois): Fluminense 50 → 56, Flamengo 44 → 49, Grêmio 
 
 **Novidades:** a entrada de 11/12 do Bingo e da Grade Rara ganhou o item do Pior Time e passou a se chamar `2026-12-11c`. Assim, quem ainda não viu o Bingo e a Grade Rara vê os três itens de uma vez. Quem já tinha visto recebe a imagem de novo, agora com o item novo.
 
+
+## 59. Pior Time do Século: 4 nomes por votação e nomes que viraram meme (11/12)
+
+**Pedido do dono (11/12):** "Queria que fosse no mínimo 4 opções cada posição / Traga nomes que viraram meme também como ribamar / E outros".
+
+### 59.1 Inventário (como estava)
+
+- Cada votação mostrava até 3 nomes. Com lista curta, entrava "de volta" (quem escapou antes) e, se ainda ficasse com menos de 2, um improvisado de outra posição. No gol não tinha improviso: o único goleiro entrava direto, sem votação.
+- 402 nomes. As posições mais curtas eram goleiro e laterais:
+
+| Clube | GOL | LD | LE | ZAG | MEI | ATA |
+|---|---|---|---|---|---|---|
+| Fluminense | 7 | 4 | 7 | 9 | 14 | 15 |
+| Flamengo | 4 | 1 | 2 | 6 | 17 | 19 |
+| Vasco | 3 | 4 | 1 | 10 | 17 | 7 |
+| Botafogo | 1 | 3 | 1 | 5 | 8 | 7 |
+| Corinthians | 5 | 2 | 4 | 3 | 9 | 7 |
+| Palmeiras | 1 | 2 | 2 | 3 | 12 | 7 |
+| Santos | 1 | 2 | 1 | 2 | 9 | 7 |
+| São Paulo | 3 | 3 | 2 | 4 | 8 | 9 |
+| Atlético-MG | 3 | 2 | 2 | 4 | 8 | 6 |
+| Cruzeiro | 1 | 1 | 1 | 2 | 4 | 6 |
+| Grêmio | 5 | 7 | 6 | 7 | 17 | 14 |
+| Inter | 3 | 1 | 2 | 3 | 7 | 10 |
+
+- Nomes-meme que já estavam: Val Baiano, Jael, Walter Minhoca, Gustavo Geladeira, Lucão do Break, Marcelinho das Arábias, William Batoré, Somália, Valdir Papel, Bill, Alex Muralha, Jumar, Rosembrick, Riascos, Ruy Cabeção, Bruno Mezenga, Geuvânio, Marcelo Cirino e Mancuello.
+
+### 59.2 Metas
+
+- **4 nomes em toda votação**, nos 12 clubes. Pesquisar goleiro e lateral com fonte para 4 por posição em todo clube daria semanas, e as fontes de lateral quase não existem. Por isso, o que faltar é completado nesta ordem:
+  1. nomes inéditos da posição (guardando 2 para cada vaga igual que ainda vem);
+  2. quem escapou numa votação da mesma posição ("de volta");
+  3. improvisado de outra posição: primeiro de onde sobra nome, depois quem já escapou, depois qualquer inédito;
+  4. goleiro jogando na linha, só em último caso.
+- **Improviso no gol:** clube com menos de 4 goleiros completa a votação do gol com jogadores de linha, e a legenda avisa ("jogam improvisados no gol").
+- **Voto de 1 a 4**, com texto, regras e imagem novos (4 fichas na imagem).
+- **Nomes que viraram meme**, com fonte, a começar pelo Ribamar. Também goleiros novos onde a lista tinha um só.
+
+### 59.3 Fontes
+
+- [90min: gol de Ribamar "quebra a web"](https://www.90min.com/pt-br/posts/vitoria-com-gol-de-ribamar-quebra-a-web-e-rende-postagem-empolgada-do-vasco-confira) (lida: "o questionado Ribamar", "chuva de memes").
+- [Lance!: Sidão falha e ganha o Craque do Jogo na votação da internet](https://www.lance.com.br/fora-de-campo/sidao-falha-mas-ganha-premio-craque-votacao-internet.html).
+- [Jornal de Brasília: gol perdido por Deivid vira piada](https://jornaldebrasilia.com.br/futebol/gol-perdido-por-deivid-repercute-na-internet-e-vira-piada/).
+- [Jornal de Brasília: falha de Bruno e o Palmeiras fora da Libertadores 2013](https://jornaldebrasilia.com.br/futebol/tijuana-vence-com-falha-de-bruno-e-acaba-com-sonho-do-palmeiras/).
+- [Lance!: Mouche, emprestado depois de pouco jogar](https://www.lance.com.br/palmeiras/empresta-mouche-san-lorenzo-ate-meio-2019.html).
+- [Lance!: Bryan Ruiz encostado no Santos](https://www.lance.com.br/santos/encostado-sem-auxilio-sampaoli-situacao-bryan-ruiz.html).
+- [Itatiaia: Anderson admite falha contra o Atlético](https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/futebol-mineiro/cruzeiro/anderson-admite-falha-contra-o-atletico-e-manda-recado-a-torcida-do-cruzeiro/) e [90min: Anderson chega ao Cruzeiro em 2023](https://www.90min.com/pt-br/posts/cruzeiro-anuncia-anderson-o-11-reforco-para-2023).
+- [Goal: Inter rescinde com Abel Hernández](https://www.goal.com/br/not%C3%ADcias/inter-rescinde-com-abel-hernandez-flu-e-provavel-destino/1pq56vqnead0ez3z56noy2q2g).
+- Lance!, Goal e Itatiaia não abrem daqui; a nota de cada nome segue o que o título e o resumo da busca dizem.
+
+### 59.4 Fica de fora
+
+- As regras do 55.4 e do 58.4 continuam valendo.
+- **Estavam em elenco campeão:** Vagner (Palmeiras, campeão brasileiro de 2016), Denis (São Paulo, 9 anos de clube e elenco da Sul-Americana de 2012), Neto (Botafogo, campeão da Libertadores e do Brasileiro de 2024; e a passagem foi até 2026) e Galhardo (Inter, artilheiro do time em 2020).
+- **Falha recente demais:** Léo Linck e Raul (Botafogo), porque as falhas mais lembradas são de 2026.
+- **Fora de campo, morte ou corpo:** Thalles (Vasco), Max, Sassá, Bruno Cheddar, Edilson Cachaça, Barriga de Cadela e Pedrinho Anemia.
+- **A fonte não diz que foi ruim:** Bottinelli (Flamengo) e Pottker (Inter, a fonte achada é do Coritiba).
+- **Cria da base:** Lulinha.
+- **Ainda com poucos goleiros:** Botafogo e Santos (1), Palmeiras e Cruzeiro (2), São Paulo, Atlético-MG e Inter (3). Nesses clubes a votação do gol tem improvisado.
+
+### 59.5 Planejado x entregue
+
+| Planejado | Entregue |
+|---|---|
+| No mínimo 4 nomes por votação | **4 em toda votação dos 12 clubes**, conferido em 300 partidas simuladas por clube e testado em 40 por clube |
+| Completar posição curta | Ordem: inéditos da posição, "de volta", improvisado de onde sobra, quem já escapou, qualquer inédito e, por último, goleiro na linha |
+| Improviso no gol | Só quando o clube tem menos de 4 goleiros; a legenda e a ficha avisam ("IMPROVISADO") |
+| Voto, textos e imagem | Voto de *1* a *4*; regras, abertura e legenda com 4 nomes; imagem com 4 fichas menores |
+| Nomes-meme | Ribamar e Sidão (Vasco) e Deivid (Flamengo), além dos 19 que já estavam |
+| Outros nomes | Bruno e Mouche (Palmeiras), Bryan Ruiz (Santos), Anderson (Cruzeiro) e Abel Hernández (Inter) |
+| Total | De 402 para **410** nomes, 8 fontes novas |
+| Testes | `tests/rodada59.test.ts`; `rodada55`, `rodada56` e `rodada58` atualizados |
+| Novidades | A entrada de 11/12 passou a `2026-12-11d`, com o item do Pior Time atualizado |
+
+**Quanto ainda depende de improviso** (média por partida simulada, contando as 11 votações): Fluminense e Grêmio 0; Vasco 3; Flamengo 5; Corinthians e São Paulo 7 a 8; Palmeiras, Atlético-MG, Botafogo e Inter 10 a 11; Santos 14; Cruzeiro 23 (lista de 16 nomes). No gol: Botafogo e Santos 3 improvisados, Palmeiras e Cruzeiro 2, São Paulo, Atlético-MG e Inter 1.

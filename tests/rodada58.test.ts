@@ -63,7 +63,7 @@ test('Pior Time: William sai do Cruzeiro (foi à Seleção em 2024) e Gilberto e
 
 test('Pior Time: o item novo está na entrada mais nova das novidades', () => {
   const news = NEWS[0];
-  assert.equal(news.id, '2026-12-11c');
+  assert.equal(news.id, '2026-12-11d');
   const item = news.items.find((i) => i.head === 'Pior Time do Século')!;
   assert.ok(item, 'sem item do Pior Time');
   const total = PIOR_CLUBS.reduce((a, c) => a + c.candidates.length, 0);

@@ -7,7 +7,7 @@ import { PIOR_CLUBS, getPiorClub, type PiorClub, type PiorPos } from './content/
 /**
  * Pior Time do Século (rodada 30, plano 55): uma vez por dia o admin abre o
  * pior time de um clube (o do dia ou outro) e marca os torcedores. São 11
- * votações, uma por posição do 4-3-3, com até 3 nomes cada. Qualquer pessoa
+ * votações, uma por posição do 4-3-3, com 4 nomes cada. Qualquer pessoa
  * vota; o voto de torcedor convocado vale 2. Não vale ponto no ranking.
  */
 
@@ -29,10 +29,10 @@ export const PIOR_SLOTS: Array<{ id: string; pos: PiorPos; label: string; short:
 
 export const PIOR_RULES = [
   'Uma vez por dia o admin abre o *Pior Time do Século* de um clube e marca os torcedores dele.',
-  'São 11 votações, uma por posição do 4-3-3, com até 3 nomes cada. Vote no PIOR com *1*, *2* ou *3* (ou o nome).',
+  'São 11 votações, uma por posição do 4-3-3, com 4 nomes cada. Vote no PIOR com *1*, *2*, *3* ou *4* (ou o nome).',
   'Qualquer pessoa do grupo vota, e vale o último voto. O voto de torcedor convocado vale 2.',
   'Empate: ganha quem teve mais votos de torcedor; se continuar, sorteio. Sem voto nenhum, o bot sorteia.',
-  'Faltou nome na posição? Entra alguém improvisado de outra (o bot avisa). Não vale ponto no ranking: é resenha.',
+  'Faltou nome na posição? Entra alguém improvisado de outra, até no gol (o bot avisa). Não vale ponto no ranking: é resenha.',
   'No fim sai o time na imagem. Faltou quem? Mande *faltou* + nome, e o admin pode incluir para a próxima vez.',
 ];
 
@@ -193,7 +193,7 @@ export function startPiorTime(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
     text:
       `🗑️ *O PIOR ${club.name.toLocaleUpperCase('pt-BR')} DO SÉCULO XXI*\n\n` +
       `Hoje o grupo escala o pior ${club.name} dos anos 2000 pra cá: 11 votações, uma por posição, num 4-3-3. ` +
-      `Vote no PIOR com *1*, *2* ou *3* (ou o nome). ${PIOR_SECONDS}s por posição. Não vale ponto no ranking.${fans}`,
+      `Vote no PIOR com *1*, *2*, *3* ou *4* (ou o nome). ${PIOR_SECONDS}s por posição. Não vale ponto no ranking.${fans}`,
     ...(state.fans.length ? { mentions: state.fans.map((d) => `${d}@s.whatsapp.net`) } : {}),
   };
   return [intro, ...openPiorRound(state, deps)];
@@ -204,61 +204,69 @@ function laterSlots(round: number, pos: PiorPos): number {
   return PIOR_SLOTS.slice(round + 1).filter((s) => s.pos === pos).length;
 }
 
-/** Posições de onde sai um improvisado, na ordem de preferência. */
+/** Nomes em cada votação (quando a lista do clube deixa). */
+export const PIOR_OPTIONS = 4;
+
+/** Posições de onde sai um improvisado, na ordem de preferência. Goleiro só vai para a linha em último caso. */
 const IMPROVISE_FROM: Record<PiorPos, PiorPos[]> = {
-  GOL: [],
-  ZAG: ['MEI', 'LD', 'LE', 'ATA'],
-  LD: ['LE', 'ZAG', 'MEI', 'ATA'],
-  LE: ['LD', 'ZAG', 'MEI', 'ATA'],
-  MEI: ['ATA', 'ZAG', 'LD', 'LE'],
-  ATA: ['MEI', 'LD', 'LE', 'ZAG'],
+  GOL: ['ZAG', 'MEI', 'ATA', 'LD', 'LE'],
+  ZAG: ['MEI', 'LD', 'LE', 'ATA', 'GOL'],
+  LD: ['LE', 'ZAG', 'MEI', 'ATA', 'GOL'],
+  LE: ['LD', 'ZAG', 'MEI', 'ATA', 'GOL'],
+  MEI: ['ATA', 'ZAG', 'LD', 'LE', 'GOL'],
+  ATA: ['MEI', 'LD', 'LE', 'ZAG', 'GOL'],
 };
 
 /**
- * Candidatos da rodada: até 3 nomes inéditos da posição (guardando 2 para cada
- * vaga igual que ainda vem); se faltar, volta quem escapou antes ("de volta");
- * se ainda ficar com menos de 2, entra um improvisado de uma posição que tem
- * sobra. No gol não tem improviso: o único goleiro entra direto.
+ * Candidatos da rodada, sempre 4 quando a lista deixa:
+ * 1. nomes inéditos da posição (guardando 2 para cada vaga igual que ainda vem);
+ * 2. quem escapou numa votação da mesma posição ("de volta");
+ * 3. improvisados de outra posição: primeiro inéditos de onde sobra nome
+ *    (guardando 2 por vaga dela que ainda vem), depois quem já escapou e, em
+ *    último caso, qualquer inédito. Vale também para o gol.
  */
 export function planOffer(state: PiorTimeParty, round: number, rng: () => number): { offer: number[]; improvised: number[]; back: number[] } {
+  const N = PIOR_OPTIONS;
   const pos = PIOR_SLOTS[round].pos;
   const picked = new Set(state.picks.map((p) => p.cand));
   const fresh = (p: PiorPos) => state.pool.map((c, i) => ({ c, i })).filter(({ c, i }) => c.pos === p && !state.shown.includes(i)).map(({ i }) => i);
+  const escaped = (p: PiorPos) => state.shown.filter((i) => state.pool[i].pos === p && !picked.has(i));
   const own = shuffle(fresh(pos), rng);
   const keep = 2 * laterSlots(round, pos);
-  const take = Math.min(3, Math.max(own.length - keep, Math.min(2, own.length)));
+  const take = Math.min(N, Math.max(own.length - keep, Math.min(2, own.length)));
   const offer = own.slice(0, take);
   const back: number[] = [];
-  if (offer.length < 3) {
-    const escaped = shuffle(state.shown.filter((i) => state.pool[i].pos === pos && !picked.has(i)), rng);
-    for (const i of escaped) {
-      if (offer.length >= 3) break;
-      offer.push(i);
-      back.push(i);
-    }
+  for (const i of shuffle(escaped(pos), rng)) {
+    if (offer.length >= N) break;
+    offer.push(i);
+    back.push(i);
   }
   const improvised: number[] = [];
-  if (offer.length < 2 && pos !== 'GOL') {
-    const add = (ids: number[], returning = false) => {
-      for (const i of ids) {
-        if (offer.length >= 2) return;
-        if (offer.includes(i)) continue;
-        offer.push(i);
-        improvised.push(i);
-        if (returning) back.push(i);
-      }
-    };
-    // 1º: inéditos de outra posição, guardando 1 para cada vaga dela que ainda vem.
-    for (const other of IMPROVISE_FROM[pos]) {
-      const spare = fresh(other);
-      const surplus = spare.length - PIOR_SLOTS.slice(round).filter((s) => s.pos === other).length;
-      add(shuffle(spare, rng).slice(0, Math.max(0, surplus)));
+  const add = (ids: number[], returning = false) => {
+    for (const i of ids) {
+      if (offer.length >= N) return;
+      if (offer.includes(i)) continue;
+      offer.push(i);
+      improvised.push(i);
+      if (returning) back.push(i);
     }
-    // 2º: quem escapou numa rodada de outra posição volta improvisado.
-    for (const other of IMPROVISE_FROM[pos]) {
-      const escaped = state.shown.filter((i) => state.pool[i].pos === other && !picked.has(i));
-      add(shuffle(escaped, rng), true);
-    }
+  };
+  // Goleiro na linha só no fim de tudo.
+  const field = IMPROVISE_FROM[pos].filter((p) => p !== 'GOL');
+  // 1º: inéditos de outra posição, guardando 2 para cada vaga dela que ainda vem.
+  for (const other of field) {
+    const spare = fresh(other);
+    const surplus = spare.length - 2 * PIOR_SLOTS.slice(round).filter((s) => s.pos === other).length;
+    add(shuffle(spare, rng).slice(0, Math.max(0, surplus)));
+  }
+  // 2º: quem escapou numa votação de outra posição volta improvisado.
+  for (const other of field) add(shuffle(escaped(other), rng), true);
+  // 3º: qualquer inédito de outra posição.
+  for (const other of field) add(shuffle(fresh(other), rng));
+  // 4º: último caso, goleiro na linha.
+  if (pos !== 'GOL') {
+    add(shuffle(escaped('GOL'), rng), true);
+    add(shuffle(fresh('GOL'), rng));
   }
   return { offer, improvised, back };
 }
@@ -292,9 +300,14 @@ export function openPiorRound(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
   }
   const slot = PIOR_SLOTS[state.round];
   const notes: string[] = [];
-  const names = (ids: number[]) => ids.map((i) => `*${state.pool[i].name}*`).join(' e ');
-  if (state.improvised.length) notes.push(`${names(state.improvised)} joga improvisado (faltou nome na posição).`);
-  if (state.back.length) notes.push(`${names(state.back)} escapou antes e voltou.`);
+  const names = (ids: number[]) => ids.map((i) => `*${state.pool[i].name}*`).join(', ').replace(/, ([^,]+)$/, ' e $1');
+  const many = (ids: number[], one: string, more: string) => (ids.length > 1 ? more : one);
+  if (state.improvised.length) {
+    const where = slot.pos === 'GOL' ? ' no gol (faltou goleiro na lista)' : ' (faltou nome na posição)';
+    notes.push(`${names(state.improvised)} ${many(state.improvised, 'joga improvisado', 'jogam improvisados')}${where}.`);
+  }
+  const back = state.back.filter((i) => !state.improvised.includes(i));
+  if (back.length) notes.push(`${names(back)} ${many(back, 'escapou antes e voltou', 'escaparam antes e voltaram')}.`);
   const nums = state.offer.map((_, k) => `*${k + 1}*`).join(', ').replace(/, (\*\d\*)$/, ' ou $1');
   return [
     ...out,
@@ -307,11 +320,11 @@ export function openPiorRound(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
   ];
 }
 
-/** O texto é um voto? Devolve a posição na oferta (0, 1 ou 2). */
+/** O texto é um voto? Devolve a posição na oferta (0 a 3). */
 export function piorVote(state: PiorTimeParty, raw: string): number | null {
   if (state.status !== 'PLAYING' || state.closed || state.intermission || state.round < 0 || state.offer.length < 2) return null;
   const n = normalize(raw).trim().replace(/^(voto|voto no|voto na|vou no|vou na) /, '');
-  const num = n.match(/^([1-3])$/);
+  const num = n.match(/^([1-4])$/);
   if (num) {
     const k = Number(num[1]) - 1;
     return k < state.offer.length ? k : null;

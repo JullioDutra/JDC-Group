@@ -5,7 +5,7 @@ import { PIOR_SLOTS } from '../party/piortime';
 import { BODY, C, DISPLAY, box, brand, fit, pill, stage, txt } from './theme';
 
 /**
- * Pior Time do Século (plano 55): a votação de cada posição (até 3 fichas e o
+ * Pior Time do Século (plano 55): a votação de cada posição (4 fichas e o
  * time até ali) e o time final num campo 4-3-3, como no fim do vídeo.
  */
 
@@ -47,7 +47,7 @@ const nameOf = (state: PiorTimeParty, p: PiorPick | undefined) => (p ? (p.cand >
 export function piorRound(state: PiorTimeParty): ReactElement {
   const slot = PIOR_SLOTS[Math.max(0, Math.min(state.round, PIOR_SLOTS.length - 1))];
   const club = getPiorClub(state.clubId)!;
-  const cardH = state.offer.length === 3 ? 196 : 260;
+  const cardH = state.offer.length >= 4 ? 150 : state.offer.length === 3 ? 196 : 260;
   const picked = state.picks.filter((p) => p.cand >= 0);
   return stage(
     ...header(state, `POSIÇÃO ${state.round + 1} DE ${PIOR_SLOTS.length}`),

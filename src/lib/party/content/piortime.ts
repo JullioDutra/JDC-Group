@@ -120,6 +120,14 @@ export const PIOR_SOURCES: Record<string, { label: string; url: string }> = {
   badalados: { label: '90min: 7 reforços badalados que não deram o resultado esperado', url: 'https://www.90min.com/pt-br/posts/7-reforcos-que-foram-recebidos-com-festa-e-nao-deram-o-resultado-esperado' },
   'gringos-2024': { label: '90min: craques estrangeiros que decepcionaram no Brasil', url: 'https://www.90min.com/pt-br/posts/craques-estrangeiros-que-decepcionaram-atuando-no-futebol-brasileiro' },
   'idolos-volta': { label: '90min: ídolos que voltaram para casa e decepcionaram', url: 'https://www.90min.com/pt-br/posts/8-idolos-que-voltaram-para-casa-e-decepcionaram' },
+  'vasco-ribamar': { label: '90min: gol de Ribamar quebra a web', url: 'https://www.90min.com/pt-br/posts/vitoria-com-gol-de-ribamar-quebra-a-web-e-rende-postagem-empolgada-do-vasco-confira' },
+  'vasco-sidao': { label: 'Lance!: Sidão falha e ganha o Craque do Jogo na votação', url: 'https://www.lance.com.br/fora-de-campo/sidao-falha-mas-ganha-premio-craque-votacao-internet.html' },
+  'fla-deivid': { label: 'Jornal de Brasília: gol perdido por Deivid vira piada', url: 'https://jornaldebrasilia.com.br/futebol/gol-perdido-por-deivid-repercute-na-internet-e-vira-piada/' },
+  'pal-bruno': { label: 'Jornal de Brasília: falha de Bruno e o Palmeiras fora da Libertadores', url: 'https://jornaldebrasilia.com.br/futebol/tijuana-vence-com-falha-de-bruno-e-acaba-com-sonho-do-palmeiras/' },
+  'pal-mouche': { label: 'Lance!: Mouche, pedido de Gareca que pouco jogou', url: 'https://www.lance.com.br/palmeiras/empresta-mouche-san-lorenzo-ate-meio-2019.html' },
+  'santos-bryan': { label: 'Lance!: Bryan Ruiz encostado no Santos', url: 'https://www.lance.com.br/santos/encostado-sem-auxilio-sampaoli-situacao-bryan-ruiz.html' },
+  'cru-anderson': { label: 'Itatiaia: Anderson admite falha contra o Atlético', url: 'https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/futebol-mineiro/cruzeiro/anderson-admite-falha-contra-o-atletico-e-manda-recado-a-torcida-do-cruzeiro/' },
+  'inter-abel': { label: 'Goal: Inter rescinde com Abel Hernández', url: 'https://www.goal.com/br/not%C3%ADcias/inter-rescinde-com-abel-hernandez-flu-e-provavel-destino/1pq56vqnead0ez3z56noy2q2g' },
 };
 
 type Row = [name: string, pos: PiorPos, years: string, note: string, source: string];
@@ -250,6 +258,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Arturo Vidal', 'MEI', '2022', 'Os títulos vieram mais do time do que dele', 'gringos-2024'],
       ['Pedro Rocha', 'ATA', '2020', 'Mais tempo no departamento médico que em campo', 'fla-2020'],
       ['Luiz Araújo', 'ATA', '2023', '1º reforço da era Sampaoli; não engrenou', 'fla-2023'],
+      ['Deivid', 'ATA', '2012', 'Perdeu gol feito contra o Vasco e virou piada', 'fla-deivid'],
     ]),
   },
   {
@@ -302,6 +311,8 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Sebastián Ferreira', 'ATA', '2023', '13 jogos e nenhum gol pelo Vasco', 'vasco-2023r'],
       ['Pedro Raul', 'ATA', '2023', 'Chegou como estrela e nunca caiu nas graças', 'vasco-2023r'],
       ['Mauricio Pinilla', 'ATA', '2008', 'Chegou badalado e foi parado por lesões', 'vasco-nem'],
+      ['Ribamar', 'ATA', '2020', 'O questionado que virou meme em 2020', 'vasco-ribamar'],
+      ['Sidão', 'GOL', '2019', 'Falhou e levou o Craque do Jogo na zoeira', 'vasco-sidao'],
     ]),
   },
   {
@@ -414,6 +425,8 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Felipe Anderson', 'MEI', '2024-2025', 'Maior decepção de 2024 e pouco em 2025', 'pal-2024'],
       ['Lázaro', 'ATA', '2024', 'Perdeu a vaga e mostrou péssima leitura de jogo', 'pal-2024'],
       ['Facundo Torres', 'ATA', '2025', '12 milhões de dólares e 10 gols em 65 jogos', 'pal-2025'],
+      ['Bruno', 'GOL', '2013', 'Falhou e o Palmeiras caiu na Libertadores', 'pal-bruno'],
+      ['Mouche', 'ATA', '2014', 'Pedido de Gareca, pouco jogou no Verdão', 'pal-mouche'],
     ]),
   },
   {
@@ -446,6 +459,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Daniel Ruiz', 'MEI', '2023', 'Não se adaptou ao futebol brasileiro', 'santos-2023'],
       ['Bruno Mezenga', 'ATA', '2023', 'Sem nível para time de ponta, diz a fonte', 'santos-2023'],
       ['Tiquinho Soares', 'ATA', '2025', 'Salário alto e só 7 gols no ano', 'santos-2025'],
+      ['Bryan Ruiz', 'MEI', '2018-2020', 'Encostado, quase não jogou', 'santos-bryan'],
     ]),
   },
   {
@@ -545,6 +559,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Gabigol', 'ATA', '2025', 'Votado a pior contratação de 2025', 'cru-2025'],
       ['Dudu', 'ATA', '2025', 'Chegou como estrela e não se firmou', 'turno-2025'],
       ['Gilberto', 'ATA', '2023', '151 dias sem gol e afastado do elenco', 'cru-gilberto'],
+      ['Anderson', 'GOL', '2023-2024', 'Admitiu falha no clássico contra o Atlético', 'cru-anderson'],
     ]),
   },
   {
@@ -647,6 +662,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Ignacio Scocco', 'ATA', '2013', '21 jogos, 4 gols e seis meses de clube', 'inter-fundos'],
       ['Jonatan Álvez', 'ATA', '2018', 'Destaque na Libertadores e quase nada no Inter', 'inter-nem'],
       ['Lucas Alario', 'ATA', '2024', 'Não se adaptou ao Brasil e rescindiu', 'atacantes-2024'],
+      ['Abel Hernández', 'ATA', '2020-2021', 'Poucos gols e contrato rescindido', 'inter-abel'],
     ]),
   },
 ];
