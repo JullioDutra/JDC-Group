@@ -4500,3 +4500,66 @@ Nenhuma partida travou: todas terminaram com 11 escolhidos diferentes.
 | Textos | Regras: "com 5 nomes cada"; página: "todos votam de 1 a 5 no PIOR" |
 | Testes | `tests/rodada61.test.ts` (5 nomes, trava, piso, partida antiga, nomes novos); `rodada55` e `rodada59` ajustados |
 | Ficou faltando | Goleiros e laterais com fonte em Cruzeiro, Santos, Atlético-MG, Botafogo, Palmeiras e Inter. Caminho: prints ou listas do dono, como no Fluminense |
+
+## 62. Pior Time do Século: só posição autêntica, sem improvisado (11/12)
+
+**Pedido do dono (11/12):** "Não queria que tivesse improvisados / Traga os 5 de posição autêntica" (logo depois da seção 61, que completava as votações com jogadores de outra posição).
+
+### 62.1 Inventário
+
+- Desde a seção 59, quando faltava nome na posição, o bot completava a votação com alguém de outra posição, até no gol. Na seção 61 isso dava de 6 a 35 improvisados por partida nos clubes de lista curta.
+- Para ter **5 nomes da posição em toda votação**, cada clube precisa de pelo menos 5 goleiros, 5 laterais-direitos, 5 laterais-esquerdos, 6 zagueiros, 7 meias e 7 atacantes. Os nomes que escapam numa votação podem voltar na vaga igual seguinte.
+- Só **Fluminense e Grêmio** chegam a isso. Nos outros 10 clubes faltavam 99 nomes, quase todos goleiros, laterais e zagueiros.
+
+### 62.2 Metas
+
+- **Nenhum improvisado**: goleiro só na votação do gol, lateral só na da lateral, e assim por diante.
+- **Até 5 nomes da posição** por votação. Se a lista do clube não tem 5, a votação sai com os que tem; com um nome só, ele entra direto (como já acontecia).
+- **Mais goleiros, laterais e zagueiros com fonte**, para mais votações chegarem a 5.
+
+### 62.3 Fontes
+
+- [Correio Braziliense: gol contra de Pará e a crise nas laterais do Flamengo](https://blogs.correiobraziliense.com.br/dribledecorpo/gol-contra-de-para-escancara-um-novo-velho-problema-do-flamengo-os-laterais/) (Pará).
+- [Gazeta Esportiva: Felipe Alves e a desconfiança dos são-paulinos](https://www.gazetaesportiva.com/times/sao-paulo/felipe-alves-ignora-desconfianca-de-sao-paulinos-e-cita-ceni-conhece-meu-carater/) e [Trivela: as falhas de Jandrei](https://trivela.com.br/brasil/campeonato-brasileiro/jandrei-falhas-chance-young-sao-paulo/) (São Paulo).
+- [Trivela: retrospectiva da defesa do Santos em 2023](https://trivela.com.br/brasil/retrospectiva-defesa-santos-2023/) (Dodô; as laterais foram o ponto fraco no ano da queda) e [Lance!: a temporada dos zagueiros do Santos](https://www.lance.com.br/santos/maicon-joaquim-bauermann-ou-messias-compare-a-temporada-dos-zagueiros-do-santos.html) (Maicon, "constantemente contestado").
+- [Trivela: retrospectiva da defesa do Cruzeiro em 2023](https://trivela.com.br/brasil/retrospectiva-defesa-cruzeiro-2023/) (Luciano Castán, "bastante questionado").
+- Saídas conferidas: Maicon rescindiu com o Santos em junho de 2023, Dodô em novembro de 2024, e Castán saiu do Cruzeiro no fim de 2023.
+- Lance!, Trivela e Gazeta Esportiva não abrem daqui; as notas seguem o título e o resumo da busca.
+
+### 62.4 Fica de fora
+
+- **Campeão relevante no clube:** Rodinei (Libertadores e Copa do Brasil de 2022 pelo Flamengo), Mariano (Brasileirão e Copa do Brasil de 2021 pelo Atlético-MG) e Neris (titular no título da Série B de 2022 pelo Cruzeiro).
+- **Passagem que pode não ter acabado ou sem confirmação:** Joaquim (Santos), Fagner e Palacios (Cruzeiro), Saravia (Atlético-MG).
+- **Fora de campo:** Nathan e Lucas Pires (Santos).
+- **A fonte não diz que foi ruim:** Raúl Cáceres (Cruzeiro), Messias (Santos), os nomes do Palmeiras de 2012 e os do Inter de 2016 sem posição clara.
+- **Novidades:** nada, a pedido do dono (como em 59.6, 60.4 e 61.5).
+
+### 62.5 O que ainda falta para 5 nomes em toda votação
+
+| Clube | Votações com 5 nomes | Faltam (com fonte) |
+|---|---|---|
+| Fluminense | 100% | nada |
+| Grêmio | 100% | nada |
+| Vasco | 80% | 1 GOL, 1 LD, 4 LE |
+| Flamengo | 73% | 1 GOL, 3 LD, 2 LE |
+| Corinthians | 73% | 3 LD, 3 ZAG |
+| Botafogo | 64% | 3 GOL, 1 LD, 3 LE, 1 ZAG |
+| São Paulo | 64% | 2 LD, 3 LE, 2 ZAG |
+| Inter | 60% | 2 GOL, 4 LD, 1 LE, 3 ZAG |
+| Palmeiras | 55% | 3 GOL, 3 LD, 1 LE, 3 ZAG |
+| Santos | 55% | 3 GOL, 3 LD, 3 LE, 3 ZAG |
+| Atlético-MG | 45% | 2 GOL, 3 LD, 3 LE, 2 ZAG, 1 ATA |
+| Cruzeiro | 20% | 3 GOL, 4 LD, 3 LE, 3 ZAG, 3 MEI, 1 ATA |
+
+Total: 93 nomes. A busca nome a nome rende cerca de um nome a cada duas buscas, e o 90min (que abre daqui) não tem mais listas por clube que o jogo ainda não use. Caminhos: prints ou listas do dono (como no Fluminense) ou um critério novo, como "titular na campanha do rebaixamento", que depende do aval dele.
+
+### 62.6 Planejado x entregue
+
+| Planejado | Entregue |
+|---|---|
+| Nenhum improvisado | O sorteio só usa nome da posição da vaga. Em 3.600 partidas simuladas (300 por clube), **zero** improvisados. Regras: "até 5 nomes cada, todos da posição" e "Ninguém joga improvisado" |
+| 5 da posição em toda votação | Fluminense e Grêmio: 100%. Nos outros, a votação sai com os nomes da posição que existem (de 2 a 5); com um nome só, ele entra direto |
+| Mais defensores com fonte | **6 nomes**: Pará (LD, Flamengo), Felipe Alves e Jandrei (GOL, São Paulo), Dodô (LE) e Maicon (ZAG, Santos), Luciano Castán (ZAG, Cruzeiro). Total de 434 para **440** |
+| Código | Saíram o improviso, a trava de 3 votações e o piso de 3 nomes (a trava ficou desnecessária: um nome só volta na mesma posição, que tem no máximo 3 vagas). Quem escapou volta primeiro se apareceu menos |
+| Testes | `tests/rodada62.test.ts` (sem improvisado em todo clube, votação com todos os nomes que sobram, entrada direta, partida antiga, nomes novos); `rodada55`, `rodada59` e `rodada61` ajustados |
+| Ficou faltando | Os 93 nomes do quadro 62.5 |

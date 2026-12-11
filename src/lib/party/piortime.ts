@@ -7,7 +7,8 @@ import { PIOR_CLUBS, getPiorClub, type PiorClub, type PiorPos } from './content/
 /**
  * Pior Time do Século (rodada 30, plano 55): uma vez por dia o admin abre o
  * pior time de um clube (o do dia ou outro) e marca os torcedores. São 11
- * votações, uma por posição do 4-3-3, com 5 nomes cada. Qualquer pessoa
+ * votações, uma por posição do 4-3-3, com até 5 nomes da posição (sem
+ * improvisado, desde o plano 62). Qualquer pessoa
  * vota; o voto de torcedor convocado vale 2. Não vale ponto no ranking.
  */
 
@@ -29,10 +30,10 @@ export const PIOR_SLOTS: Array<{ id: string; pos: PiorPos; label: string; short:
 
 export const PIOR_RULES = [
   'Uma vez por dia o admin abre o *Pior Time do Século* de um clube e marca os torcedores dele.',
-  'São 11 votações, uma por posição do 4-3-3, com 5 nomes cada. Vote no PIOR pelo número (ou o nome).',
+  'São 11 votações, uma por posição do 4-3-3, com até 5 nomes cada, todos da posição. Vote no PIOR pelo número (ou o nome).',
   'Qualquer pessoa do grupo vota, e vale o último voto. O voto de torcedor convocado vale 2.',
   'Empate: ganha quem teve mais votos de torcedor; se continuar, sorteio. Sem voto nenhum, o bot sorteia.',
-  'Faltou nome na posição? Entra alguém improvisado de outra, até no gol (o bot avisa). Não vale ponto no ranking: é resenha.',
+  'Ninguém joga improvisado: goleiro só na votação do gol, lateral só na da lateral. Não vale ponto no ranking: é resenha.',
   'No fim sai o time na imagem. Faltou quem? Mande *faltou* + nome, e o admin pode incluir para a próxima vez.',
 ];
 
@@ -202,12 +203,6 @@ export function startPiorTime(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
 /** Nomes em cada votação (quando a lista do clube deixa). */
 export const PIOR_OPTIONS = 5;
 
-/** Em quantas votações o mesmo nome pode aparecer, para a lista curta não repetir sempre os mesmos. */
-export const PIOR_MAX_SHOWS = 3;
-
-/** Menos nomes que isso numa votação, o limite de repetição deixa de valer. */
-export const PIOR_MIN_OPTIONS = 3;
-
 /** Nomes por votação no clube: o padrão, ou mais quando a lista dele deixa. */
 export function piorOptions(club: PiorClub | undefined): number {
   return Math.max(2, Math.min(5, club?.options ?? PIOR_OPTIONS));
@@ -218,25 +213,15 @@ export function voteNumbers(n: number): string {
   return Array.from({ length: n }, (_, k) => `*${k + 1}*`).join(', ').replace(/, (\*\d\*)$/, ' ou $1');
 }
 
-/** Posições de onde sai um improvisado, na ordem de preferência. Goleiro só vai para a linha em último caso. */
-const IMPROVISE_FROM: Record<PiorPos, PiorPos[]> = {
-  GOL: ['ZAG', 'MEI', 'ATA', 'LD', 'LE'],
-  ZAG: ['MEI', 'LD', 'LE', 'ATA', 'GOL'],
-  LD: ['LE', 'ZAG', 'MEI', 'ATA', 'GOL'],
-  LE: ['LD', 'ZAG', 'MEI', 'ATA', 'GOL'],
-  MEI: ['ATA', 'ZAG', 'LD', 'LE', 'GOL'],
-  ATA: ['MEI', 'LD', 'LE', 'ZAG', 'GOL'],
-};
-
 /**
- * Candidatos da rodada, 5 quando a lista deixa (ninguém aparece em mais de
- * PIOR_MAX_SHOWS votações, a não ser para a votação ter pelo menos 3 nomes):
+ * Candidatos da rodada, até 5, todos da posição da vaga (plano 62: nada de
+ * improvisado):
  * 0. os nomes fixos da vaga, se o clube tiver roteiro (o vídeo do Fluminense);
  * 1. nomes inéditos da posição (guardando 2 para cada vaga igual que ainda vem);
- * 2. quem escapou numa votação da mesma posição ("de volta");
- * 3. improvisados de outra posição: primeiro inéditos de onde sobra nome
- *    (guardando 2 por vaga dela que ainda vem), depois quem já escapou e, em
- *    último caso, qualquer inédito. Vale também para o gol.
+ * 2. quem escapou numa votação da mesma posição ("de volta"), primeiro quem
+ *    apareceu menos;
+ * 3. se ainda faltar, os inéditos que estavam guardados.
+ * Lista curta da posição: a votação sai com menos nomes.
  */
 export function planOffer(state: PiorTimeParty, round: number, rng: () => number): { offer: number[]; improvised: number[]; back: number[] } {
   const club = getPiorClub(state.clubId);
@@ -248,73 +233,27 @@ export function planOffer(state: PiorTimeParty, round: number, rng: () => number
   const scripted = (r: number) =>
     (script[PIOR_SLOTS[r].id] ?? []).map((n) => state.pool.findIndex((c) => normalize(c.name) === normalize(n))).filter((i) => i >= 0);
   const reserved = new Set(PIOR_SLOTS.flatMap((_, r) => (r >= round ? scripted(r) : [])));
-  const fresh = (p: PiorPos) => state.pool.map((c, i) => ({ c, i })).filter(({ c, i }) => c.pos === p && !state.shown.includes(i) && !reserved.has(i)).map(({ i }) => i);
-  // Quem já apareceu PIOR_MAX_SHOWS vezes descansa (estado antigo, sem contagem: conta 1).
-  const tired = (i: number) => (state.seen?.[i] ?? 1) >= PIOR_MAX_SHOWS;
-  let capped = true;
-  const escaped = (p: PiorPos) => state.shown.filter((i) => state.pool[i].pos === p && !picked.has(i) && !(capped && tired(i)));
+  const fresh = state.pool.map((c, i) => ({ c, i })).filter(({ c, i }) => c.pos === pos && !state.shown.includes(i) && !reserved.has(i)).map(({ i }) => i);
   const offer = scripted(round).filter((i) => !picked.has(i) && !state.shown.includes(i)).slice(0, N);
   // Guarda 2 inéditos para cada vaga igual que ainda vem (menos, se ela tem roteiro).
   const keep = PIOR_SLOTS.reduce((a, s, r) => a + (r > round && s.pos === pos ? Math.min(2, Math.max(0, N - scripted(r).length)) : 0), 0);
-  const own = shuffle(fresh(pos), rng);
-  const take = Math.min(N - offer.length, Math.max(own.length - keep, Math.min(2, own.length)));
-  offer.push(...own.slice(0, Math.max(0, take)));
+  const own = shuffle(fresh, rng);
+  const take = Math.max(0, Math.min(N - offer.length, Math.max(own.length - keep, Math.min(2, own.length))));
+  offer.push(...own.slice(0, take));
   const back: number[] = [];
-  for (const i of shuffle(escaped(pos), rng)) {
+  // Estado antigo, sem contagem: quem já apareceu conta 1.
+  const seen = (i: number) => state.seen?.[i] ?? 1;
+  const escaped = shuffle(state.shown.filter((i) => state.pool[i].pos === pos && !picked.has(i) && !offer.includes(i)), rng).sort((x, y) => seen(x) - seen(y));
+  for (const i of escaped) {
     if (offer.length >= N) break;
     offer.push(i);
     back.push(i);
   }
-  const improvised: number[] = [];
-  const add = (ids: number[], returning = false) => {
-    for (const i of ids) {
-      if (offer.length >= N) return;
-      if (offer.includes(i)) continue;
-      offer.push(i);
-      improvised.push(i);
-      if (returning) back.push(i);
-    }
-  };
-  // Goleiro na linha só no fim de tudo.
-  const field = IMPROVISE_FROM[pos].filter((p) => p !== 'GOL');
-  // 1º: inéditos de outra posição, guardando 2 para cada vaga dela que ainda vem.
-  for (const other of field) {
-    const spare = fresh(other);
-    const surplus = spare.length - 2 * PIOR_SLOTS.slice(round).filter((s) => s.pos === other).length;
-    add(shuffle(spare, rng).slice(0, Math.max(0, surplus)));
+  for (const i of own.slice(take)) {
+    if (offer.length >= N) break;
+    offer.push(i);
   }
-  // 2º: quem escapou numa votação de outra posição volta improvisado.
-  for (const other of field) add(shuffle(escaped(other), rng), true);
-  // 3º: qualquer inédito de outra posição.
-  for (const other of field) add(shuffle(fresh(other), rng));
-  // 4º: último caso, goleiro na linha.
-  if (pos !== 'GOL') {
-    add(shuffle(escaped('GOL'), rng), true);
-    add(shuffle(fresh('GOL'), rng));
-  }
-  // Lista curta demais: para não ficar com menos de 3 nomes, quem já cansou volta.
-  if (offer.length < PIOR_MIN_OPTIONS) {
-    capped = false;
-    for (const i of shuffle(escaped(pos), rng)) {
-      if (offer.length >= PIOR_MIN_OPTIONS) break;
-      if (offer.includes(i)) continue;
-      // Quem é da posição entra antes dos improvisados.
-      const at = offer.findIndex((j) => improvised.includes(j));
-      if (at < 0) offer.push(i);
-      else offer.splice(at, 0, i);
-      back.push(i);
-    }
-    for (const other of [...field, ...(pos !== 'GOL' ? (['GOL'] as PiorPos[]) : [])]) {
-      for (const i of shuffle(escaped(other), rng)) {
-        if (offer.length >= PIOR_MIN_OPTIONS) break;
-        if (offer.includes(i)) continue;
-        offer.push(i);
-        improvised.push(i);
-        back.push(i);
-      }
-    }
-  }
-  return { offer, improvised, back };
+  return { offer, improvised: [], back };
 }
 
 export function openPiorRound(state: PiorTimeParty, deps: PartyDeps): Outgoing[] {

@@ -146,6 +146,13 @@ export const PIOR_SOURCES: Record<string, { label: string; url: string }> = {
   'cor-esquerda': { label: 'Gazeta Esportiva: laterais esquerdos que decepcionaram no Corinthians', url: 'https://www.gazetaesportiva.com/times/corinthians/relembre-5-laterais-esquerdos-que-decepcionaram-com-a-camisa-do-corinthians/' },
   'pal-esquerda': { label: 'Goal: a lateral esquerda sofrida do Palmeiras na década', url: 'https://www.goal.com/br/not%C3%ADcias/com-estreia-de-vina-palmeiras-quer-resolver-posicao-sofrida/1qe1z01p406u71apu4gn9ncsfm' },
   'inter-esquerda': { label: 'Trivela: a maldição da lateral esquerda do Inter', url: 'https://trivela.com.br/brasil/internacional-bernabei-lateral-esquerda-maldicao/' },
+  // Plano 62: só posição autêntica (sem improvisado).
+  'fla-para': { label: 'Correio Braziliense: gol contra de Pará e a crise nas laterais', url: 'https://blogs.correiobraziliense.com.br/dribledecorpo/gol-contra-de-para-escancara-um-novo-velho-problema-do-flamengo-os-laterais/' },
+  'sp-felipe-alves': { label: 'Gazeta Esportiva: Felipe Alves e a desconfiança dos são-paulinos', url: 'https://www.gazetaesportiva.com/times/sao-paulo/felipe-alves-ignora-desconfianca-de-sao-paulinos-e-cita-ceni-conhece-meu-carater/' },
+  'sp-jandrei': { label: 'Trivela: as falhas de Jandrei no São Paulo', url: 'https://trivela.com.br/brasil/campeonato-brasileiro/jandrei-falhas-chance-young-sao-paulo/' },
+  'santos-defesa-2023': { label: 'Trivela: retrospectiva da defesa do Santos em 2023', url: 'https://trivela.com.br/brasil/retrospectiva-defesa-santos-2023/' },
+  'santos-zaga-2023': { label: 'Lance!: compare a temporada dos zagueiros do Santos', url: 'https://www.lance.com.br/santos/maicon-joaquim-bauermann-ou-messias-compare-a-temporada-dos-zagueiros-do-santos.html' },
+  'cru-defesa-2023': { label: 'Trivela: retrospectiva da defesa do Cruzeiro em 2023', url: 'https://trivela.com.br/brasil/retrospectiva-defesa-cruzeiro-2023/' },
 };
 
 type Row = [name: string, pos: PiorPos, years: string, note: string, source: string];
@@ -303,6 +310,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Luiz Araújo', 'ATA', '2023', '1º reforço da era Sampaoli; não engrenou', 'fla-2023'],
       ['Deivid', 'ATA', '2012', 'Perdeu gol feito contra o Vasco e virou piada', 'fla-deivid'],
       ['Thallyson', 'LE', '2015', 'Reserva que nunca ganhou a confiança da torcida', 'fla-esquerda'],
+      ['Pará', 'LD', '2015-2019', 'Gol contra virou símbolo da crise na lateral', 'fla-para'],
     ]),
   },
   {
@@ -514,6 +522,8 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Tiquinho Soares', 'ATA', '2025', 'Salário alto e só 7 gols no ano', 'santos-2025'],
       ['Bryan Ruiz', 'MEI', '2018-2020', 'Encostado, quase não jogou', 'santos-bryan'],
       ['Vladimir', 'GOL', '2023', 'Torcida na bronca: falhou nos vexames de 2023', 'santos-2023l'],
+      ['Dodô', 'LE', '2023-2024', 'Lateral no ano da queda, o setor mais fraco', 'santos-defesa-2023'],
+      ['Maicon', 'ZAG', '2022-2023', 'Líder da zaga, mas sempre contestado pela torcida', 'santos-zaga-2023'],
     ]),
   },
   {
@@ -553,6 +563,8 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Maicon', 'MEI', '2012', 'Meia do Figueirense que não rendeu o esperado', 'spfc-nem'],
       ['Erick', 'ATA', '2024', 'Estreia abaixo do esperado depois do Ceará', 'spfc-2024'],
       ['Éder', 'ATA', '2021', 'Repatriado da Itália e em dívida no Morumbi', 'badalados'],
+      ['Felipe Alves', 'GOL', '2021-2023', 'Nunca foi unanimidade com a torcida tricolor', 'sp-felipe-alves'],
+      ['Jandrei', 'GOL', '2022-2025', 'Perdeu a vaga após falhas seguidas e críticas', 'sp-jandrei'],
     ]),
   },
   {
@@ -615,6 +627,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Gilberto', 'ATA', '2023', '151 dias sem gol e afastado do elenco', 'cru-gilberto'],
       ['Anderson', 'GOL', '2023-2024', 'Admitiu falha no clássico contra o Atlético', 'cru-anderson'],
       ['Alan Ruschel', 'LE', '2021', 'Maior decepção do Cruzeiro no começo de 2021', 'cru-2021'],
+      ['Luciano Castán', 'ZAG', '2023', 'Bastante questionado na zaga celeste de 2023', 'cru-defesa-2023'],
     ]),
   },
   {

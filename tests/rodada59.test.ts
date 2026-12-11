@@ -1,6 +1,6 @@
 /**
- * Rodada 33 (plano 59): Pior Time do Século com 4 nomes em toda votação (5 desde o plano 61),
- * improviso até no gol e nomes que viraram meme.
+ * Rodada 33 (plano 59): Pior Time do Século com 4 nomes em toda votação (até 5 da posição desde o plano 62),
+ * nomes que viraram meme (o improviso no gol saiu no plano 62).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,16 +31,17 @@ function play(clubId: string, seed0: number, onRound: (st: PiorTimeParty, captio
   return st;
 }
 
-test('Pior Time: votações com até 5 nomes diferentes (5 nas listas longas), sem quem já está no time', () => {
+test('Pior Time: votações com até 5 nomes diferentes (5 nas listas completas), sem quem já está no time', () => {
   assert.equal(PIOR_OPTIONS, 5);
   for (const c of PIOR_CLUBS) {
     const n = piorOptions(c);
     assert.equal(n, 5, c.id);
     for (let run = 0; run < 40; run++) {
       const st = play(c.id, run * 11 + 3, (s) => {
-        const full = !['cruzeiro', 'santos', 'atletico-mg'].includes(c.id);
+        // Desde o plano 62 só entra nome da posição: lista curta dá votação menor.
+        const full = ['fluminense', 'gremio'].includes(c.id);
         if (full) assert.equal(s.offer.length, n, `${c.id}: ${s.offer.length} nomes`);
-        else assert.ok(s.offer.length >= 3 && s.offer.length <= n, `${c.id}: ${s.offer.length} nomes`);
+        else assert.ok(s.offer.length >= 2 && s.offer.length <= n, `${c.id}: ${s.offer.length} nomes`);
         assert.equal(new Set(s.offer).size, s.offer.length, `${c.id}: nome repetido na votação`);
         const inTeam = new Set(s.picks.map((p) => p.cand));
         assert.ok(s.offer.every((i) => !inTeam.has(i)), `${c.id}: já escalado voltou`);
@@ -55,31 +56,31 @@ test('Pior Time: votações com até 5 nomes diferentes (5 nas listas longas), s
   }
 });
 
-test('Pior Time: improviso no gol só quando falta goleiro, e goleiro na linha só em último caso', () => {
-  // Clubes com 5 goleiros ou mais nunca improvisam no gol.
-  for (const c of PIOR_CLUBS.filter((x) => x.candidates.filter((y) => y.pos === 'GOL').length >= 5)) {
-    play(c.id, 7, (s) => {
-      if (PIOR_SLOTS[s.round].pos === 'GOL') assert.equal(s.improvised.length, 0, c.id);
-    });
-  }
-  // Com listas longas (Fluminense e Grêmio), goleiro nunca vai para a linha.
-  for (const id of ['fluminense', 'gremio']) {
-    for (let run = 0; run < 20; run++) {
-      play(id, run + 1, (s) => {
-        if (PIOR_SLOTS[s.round].pos !== 'GOL') assert.ok(s.offer.every((i) => s.pool[i].pos !== 'GOL'), `${id}: goleiro na linha`);
+test('Pior Time: ninguém improvisado (plano 62): goleiro só no gol e votação menor quando falta nome', () => {
+  for (const c of PIOR_CLUBS) {
+    for (let run = 0; run < 10; run++) {
+      play(c.id, run + 1, (s, cap) => {
+        const pos = PIOR_SLOTS[s.round].pos;
+        assert.ok(s.offer.every((i) => s.pool[i].pos === pos), `${c.id}: fora da posição em ${pos}`);
+        assert.equal(s.improvised.length, 0);
+        assert.doesNotMatch(cap, /improvisad/);
       });
     }
   }
-  // O Botafogo tem só 2 goleiros: a legenda avisa quem foi improvisado no gol.
+  // O Botafogo tem só 2 goleiros: a votação do gol sai com os 2.
   let caption = '';
+  let gol: string[] = [];
   play('botafogo', 5, (s, cap) => {
-    if (s.round === 0) caption = cap;
+    if (s.round === 0) {
+      caption = cap;
+      gol = s.offer.map((i) => s.pool[i].name);
+    }
   });
-  assert.match(caption, /Vote \*1\*, \*2\*, \*3\*, \*4\* ou \*5\*/);
-  assert.match(caption, /jogam improvisados no gol \(faltou goleiro na lista\)/);
+  assert.deepEqual(gol.sort(), ['Castillo', 'Diego Cavalieri']);
+  assert.match(caption, /Vote \*1\* ou \*2\*/);
 });
 
-test('Pior Time: o voto vai até o número de nomes da votação (4 ou 5), e as regras falam em 5', () => {
+test('Pior Time: o voto vai até o número de nomes da votação, e as regras falam em até 5 da posição', () => {
   const st = {
     status: 'PLAYING', closed: false, intermission: false, round: 0, offer: [0, 1, 2, 3],
     pool: ['Agenor', 'De Amores', 'Castillo', 'Renan'].map((name) => ({ name, pos: 'GOL', source: 'reel' })),
@@ -94,8 +95,8 @@ test('Pior Time: o voto vai até o número de nomes da votação (4 ou 5), e as 
   assert.equal(piorVote(st5, '6'), null);
   assert.equal(voteNumbers(4), '*1*, *2*, *3* ou *4*');
   assert.equal(voteNumbers(5), '*1*, *2*, *3*, *4* ou *5*');
-  assert.match(PIOR_RULES.join(' '), /com 5 nomes cada\. Vote no PIOR pelo número/);
-  assert.match(PIOR_RULES.join(' '), /até no gol/);
+  assert.match(PIOR_RULES.join(' '), /até 5 nomes cada, todos da posição\. Vote no PIOR pelo número/);
+  assert.match(PIOR_RULES.join(' '), /Ninguém joga improvisado/);
 });
 
 test('Pior Time: nomes que viraram meme, com fonte', () => {
