@@ -415,8 +415,9 @@ test('Bingo e Grade Rara: ajuda, regras, ajuda do admin e novidades', async () =
   assert.ok((await renderImage({ kind: 'help' })).length > 10_000);
   const { adminHelpText } = await import('../src/lib/game/adminHelp');
   assert.match(adminHelpText('https://x'), /pior time trocar vasco[\s\S]*pior time voltar/);
-  const news = NEWS[0];
-  assert.equal(news.id, '2026-12-11b');
+  // A entrada do Bingo e da Grade Rara virou 11c na rodada 32 (ganhou o item do Pior Time).
+  const news = NEWS.find((n) => n.items.some((i) => i.head === 'Bingo de Craques'))!;
+  assert.equal(news.id, '2026-12-11c');
   const all = news.items.map((i) => [i.head, ...i.lines].join(' ')).join(' ');
   assert.match(all, /Bingo de Craques[\s\S]*Grade Rara/);
   assert.doesNotMatch(all, /pior time trocar/); // a troca é só do admin

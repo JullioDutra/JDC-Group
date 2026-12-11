@@ -32,7 +32,7 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
-    id: '2026-12-11b',
+    id: '2026-12-11c',
     date: '11/12',
     pose: 'comemorando',
     line: 'Dois jogos de grade para o grupo todo ao mesmo tempo. Pelos meus cálculos, ninguém vai dormir cedo.',
@@ -56,6 +56,14 @@ export const NEWS: News[] = [
           'Ninguém mais lembrou dele? Vale 4',
           'No fim, a Grade do Grupo com os donos',
           'abrir grade rara · grade rara completa',
+        ],
+      },
+      {
+        head: 'Pior Time do Século',
+        lines: [
+          '95 nomes novos: 402 no total, todos com fonte',
+          'Mais opções nas votações dos 12 clubes',
+          'Menos repetição de um dia para o outro',
         ],
       },
     ],

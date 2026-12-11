@@ -4177,3 +4177,99 @@ Esta seção é só o plano. Nada entra no bot antes do ok do dono.
 | Corpo Mole | Final narrada lance a lance, capitão em rodízio, capricha/amarela no privado, VAR no intervalo, pênaltis, replay | Aguarda o ok do dono |
 | Balanceamento | 10.000 partidas simuladas, corpo mole ganha 40–50% | Aguarda o ok do dono |
 | Conteúdo | 30 adversários fictícios, 25+ frases por situação, 3 imagens | Aguarda o ok do dono |
+
+## 58. Pior Time do Século: mais nomes por clube (11/12)
+
+**Pedido do dono (11/12):** "adicione mais jogadores no pior time do seculo".
+
+### 58.1 Inventário (antes desta rodada)
+
+308 nomes. Por clube e posição (GOL / LD / LE / ZAG / MEI / ATA):
+
+| Clube | Total | GOL | LD | LE | ZAG | MEI | ATA |
+|---|---|---|---|---|---|---|---|
+| Fluminense | 50 | 6 | 4 | 6 | 8 | 12 | 14 |
+| Flamengo | 44 | 4 | 1 | 2 | 5 | 15 | 17 |
+| Grêmio | 39 | 4 | 4 | 4 | 6 | 9 | 12 |
+| Vasco | 26 | 3 | 4 | 1 | 5 | 9 | 4 |
+| Atlético-MG | 22 | 3 | 1 | 2 | 3 | 7 | 6 |
+| Corinthians | 21 | 5 | 2 | 2 | 2 | 6 | 4 |
+| Palmeiras | 21 | 1 | 1 | 1 | 3 | 10 | 5 |
+| Internacional | 20 | 3 | 1 | 1 | 3 | 6 | 6 |
+| Botafogo | 18 | 1 | 3 | 1 | 4 | 5 | 4 |
+| São Paulo | 18 | 3 | 1 | 1 | 3 | 3 | 7 |
+| Santos | 15 | 1 | 1 | 1 | 1 | 6 | 5 |
+| Cruzeiro | 14 | 1 | 2 | 1 | 2 | 4 | 4 |
+
+As listas da série "pior escalação do século XXI" já tinham sido usadas por inteiro. Com uma posição de um nome só, esse nome entra sem votação.
+
+### 58.2 Metas
+
+- Pelo menos 80 nomes novos, priorizando os clubes mais magros (Santos, Cruzeiro, Botafogo, São Paulo, Palmeiras, Inter, Corinthians, Vasco).
+- Posições com um nome só ganham concorrentes onde houver fonte.
+- Cada nome com fonte e nota curta sobre o futebol dele no clube, com as mesmas regras do 55.4.
+- Teste novo: nenhum nome repetido no mesmo clube, toda fonte cadastrada e mínimo de nomes por clube.
+
+### 58.3 Fontes (lidas em 11/12/2026)
+
+Todas do 90min. Achei as listas pelo índice de matérias do próprio site (`sitemap.xml`, permitido no robots.txt), lendo uma página por vez:
+
+- **Piores do Brasileirão 2024:** Corinthians, Vasco, São Paulo, Flamengo, Grêmio, Fluminense e Palmeiras.
+- **Destaques e decepções de 2025:** Santos, Palmeiras, Grêmio, Corinthians e Vasco, além das maiores decepções do 1º turno.
+- **Como foram os reforços de 2023:** Botafogo, Corinthians, Flamengo, Santos, São Paulo e Vasco.
+- **Contratações que "era melhor nem ter feito":** Inter, Vasco e São Paulo.
+- **Outras listas:**
+  - jogadores que saíram pela porta dos fundos (Botafogo, Galo, Inter);
+  - laterais e meias que fracassaram no Grêmio, e os piores camisas 10 do Grêmio;
+  - camisas 10 do Palmeiras;
+  - Flamengo 2020;
+  - reforços badalados que não deram certo;
+  - craques estrangeiros que decepcionaram;
+  - ídolos que voltaram e decepcionaram;
+  - atacantes famosos de 2024;
+  - Jamal Lewis no São Paulo;
+  - Galván no Santos.
+- Os endereços ficam em `PIOR_SOURCES`.
+
+### 58.4 Fica de fora
+
+- As regras do 55.4 continuam valendo: nada antes de 2001, nada de 2026, ídolos fora e notas só sobre futebol.
+- **Ídolos e campeões citados nas listas de "piores do ano":**
+  - Flamengo: Gabigol, Fabrício Bruno, Ayrton Lucas e Léo Pereira.
+  - Corinthians: Fagner.
+  - Fluminense: Felipe Melo, John Kennedy e Samuel Xavier.
+  - Palmeiras: Rony, Veiga, Murilo, Luiz Adriano e Lucas Barrios (este foi campeão em 2016).
+  - São Paulo: Lugano, Lucas Moura e Oscar.
+  - Vasco: Payet e Coutinho.
+- **Crias da base com um ano ruim:**
+  - São Paulo: Patryck e Nestor.
+  - Grêmio: Gustavo Martins.
+  - Flamengo: Matheus Gonçalves.
+  - Vasco: Paulinho e Alex Teixeira.
+- **Fonte só fala de fora de campo ou de crime:** Pedrinho (São Paulo), Miller Bolaños (Grêmio), Fabrício (Inter).
+- **Fonte não deixa claro que foi ruim, ou não dá o ano:**
+  - Michael (Flamengo), que brilhou no ano seguinte.
+  - Forlán (Inter), com 22 gols.
+  - Cristian (Palmeiras), sem ano.
+  - Gabriel Silva e Alceu (Palmeiras), que só usaram a camisa 10.
+- **Listas do Lance! de 2023 (Santos, Inter, Palmeiras):** a busca não mostrou os nomes, e o site não abre daqui.
+- **Cruzeiro 2023 (Nikão, Henrique Dourado, Arthur Gomes, Rafael Elias, Helibelton Palacios):** só apareceram em resumos de busca do Lance! e da Trivela, que não abrem daqui. Ficam para quando houver uma página que dê para ler.
+
+### 58.5 Planejado x entregue
+
+| Planejado | Entregue |
+|---|---|
+| Pelo menos 80 nomes novos | **95 nomes novos**: de 308 para **402** (um nome saiu, ver abaixo) |
+| Clubes mais magros primeiro | Santos +7, Botafogo +7, São Paulo +11, Palmeiras +6, Inter +6, Corinthians +9 e Vasco +16. O Cruzeiro ganhou só 2 (Dudu e Gilberto), porque o 90min não tem outra lista de fracassos do clube e as listas do Lance! e da Trivela não abrem daqui |
+| Concorrentes onde só tinha um nome | De 18 posições com nome único para 11 (a LD do Cruzeiro voltou a ter um nome só com a saída do William) |
+| Fonte e nota em cada nome | 39 fontes novas, todas do 90min, com notas sobre o futebol no clube |
+| Teste novo | `tests/rodada58.test.ts`: total, mínimo por clube, nome repetido (também com acento diferente), fontes cadastradas e usadas, nomes novos, correção do Cruzeiro e novidades |
+
+Por clube (antes → depois): Fluminense 50 → 56, Flamengo 44 → 49, Grêmio 39 → 56, Vasco 26 → 42, Corinthians 21 → 30, São Paulo 18 → 29, Palmeiras 21 → 27, Inter 20 → 26, Botafogo 18 → 25, Atlético-MG 22 → 25, Santos 15 → 22, Cruzeiro 14 → 15.
+
+**Ainda com um nome só** (esse nome entra sem votação): Flamengo LD; Vasco LE; Botafogo GOL e LE; Palmeiras GOL; Santos GOL e LE; Cruzeiro GOL, LD e LE; Inter LD.
+
+**Correção:** o lateral William saiu do Cruzeiro. A nota dele ("R$ 16 milhões e gols perdidos") veio de um resumo de busca que misturou os nomes. Quem a Trivela apontou foi o atacante Gilberto, e o William foi convocado para a Seleção em 2024 jogando pelo Cruzeiro (90min, 30/08/2024). Gilberto entrou com fonte do 90min: 151 dias sem gol e afastado do elenco em outubro de 2023.
+
+**Novidades:** a entrada de 11/12 do Bingo e da Grade Rara ganhou o item do Pior Time e passou a se chamar `2026-12-11c`. Assim, quem ainda não viu o Bingo e a Grade Rara vê os três itens de uma vez. Quem já tinha visto recebe a imagem de novo, agora com o item novo.
+
