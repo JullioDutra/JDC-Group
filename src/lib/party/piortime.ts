@@ -199,11 +199,6 @@ export function startPiorTime(state: PiorTimeParty, deps: PartyDeps): Outgoing[]
   return [intro, ...openPiorRound(state, deps)];
 }
 
-/** Vagas do mesmo tipo que ainda vêm depois da rodada `round`. */
-function laterSlots(round: number, pos: PiorPos): number {
-  return PIOR_SLOTS.slice(round + 1).filter((s) => s.pos === pos).length;
-}
-
 /** Nomes em cada votação (quando a lista do clube deixa). */
 export const PIOR_OPTIONS = 4;
 
@@ -219,6 +214,7 @@ const IMPROVISE_FROM: Record<PiorPos, PiorPos[]> = {
 
 /**
  * Candidatos da rodada, sempre 4 quando a lista deixa:
+ * 0. os nomes fixos da vaga, se o clube tiver roteiro (o vídeo do Fluminense);
  * 1. nomes inéditos da posição (guardando 2 para cada vaga igual que ainda vem);
  * 2. quem escapou numa votação da mesma posição ("de volta");
  * 3. improvisados de outra posição: primeiro inéditos de onde sobra nome
@@ -229,12 +225,19 @@ export function planOffer(state: PiorTimeParty, round: number, rng: () => number
   const N = PIOR_OPTIONS;
   const pos = PIOR_SLOTS[round].pos;
   const picked = new Set(state.picks.map((p) => p.cand));
-  const fresh = (p: PiorPos) => state.pool.map((c, i) => ({ c, i })).filter(({ c, i }) => c.pos === p && !state.shown.includes(i)).map(({ i }) => i);
+  // Roteiro do clube: os nomes fixos de cada vaga (os que o admin não tirou da lista).
+  const script = getPiorClub(state.clubId)?.script ?? {};
+  const scripted = (r: number) =>
+    (script[PIOR_SLOTS[r].id] ?? []).map((n) => state.pool.findIndex((c) => normalize(c.name) === normalize(n))).filter((i) => i >= 0);
+  const reserved = new Set(PIOR_SLOTS.flatMap((_, r) => (r >= round ? scripted(r) : [])));
+  const fresh = (p: PiorPos) => state.pool.map((c, i) => ({ c, i })).filter(({ c, i }) => c.pos === p && !state.shown.includes(i) && !reserved.has(i)).map(({ i }) => i);
   const escaped = (p: PiorPos) => state.shown.filter((i) => state.pool[i].pos === p && !picked.has(i));
+  const offer = scripted(round).filter((i) => !picked.has(i) && !state.shown.includes(i)).slice(0, N);
+  // Guarda 2 inéditos para cada vaga igual que ainda vem (menos, se ela tem roteiro).
+  const keep = PIOR_SLOTS.reduce((a, s, r) => a + (r > round && s.pos === pos ? Math.min(2, Math.max(0, N - scripted(r).length)) : 0), 0);
   const own = shuffle(fresh(pos), rng);
-  const keep = 2 * laterSlots(round, pos);
-  const take = Math.min(N, Math.max(own.length - keep, Math.min(2, own.length)));
-  const offer = own.slice(0, take);
+  const take = Math.min(N - offer.length, Math.max(own.length - keep, Math.min(2, own.length)));
+  offer.push(...own.slice(0, Math.max(0, take)));
   const back: number[] = [];
   for (const i of shuffle(escaped(pos), rng)) {
     if (offer.length >= N) break;

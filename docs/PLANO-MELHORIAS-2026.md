@@ -4348,3 +4348,29 @@ Por clube (antes → depois): Fluminense 50 → 56, Flamengo 44 → 49, Grêmio 
 | Novidades | A entrada de 11/12 passou a `2026-12-11d`, com o item do Pior Time atualizado |
 
 **Quanto ainda depende de improviso** (média por partida simulada, contando as 11 votações): Fluminense e Grêmio 0; Vasco 3; Flamengo 5; Corinthians e São Paulo 7 a 8; Palmeiras, Atlético-MG, Botafogo e Inter 10 a 11; Santos 14; Cruzeiro 23 (lista de 16 nomes). No gol: Botafogo e Santos 3 improvisados, Palmeiras e Cruzeiro 2, São Paulo, Atlético-MG e Inter 1.
+
+### 59.6 Fluminense com as votações do vídeo (pedido de 11/12)
+
+**Pedido do dono:** "o do fluminense pode usar os jogadores que mandei nos print por favor / isso não precisa colocar nas novidades".
+
+- **Como estava:** os 33 nomes dos 11 prints do reel "Pior Fluminense do século XXI" já estavam na lista do Flu, mas misturados com outros 23. O sorteio quase nunca juntava os grupos do vídeo.
+- **Como ficou:** o Fluminense tem um roteiro (`script` no clube). Cada votação traz os 3 nomes do print daquela posição, na ordem do vídeo, e o bot completa a 4ª vaga com outro nome da mesma posição que não está em nenhum grupo do vídeo.
+
+| Vaga | Os 3 do vídeo |
+|---|---|
+| Goleiro | Rodolfo, Agenor, De Amores |
+| Zagueiro 1 | Fabrício, Renato Chaves, Guilherme Mattis |
+| Zagueiro 2 | André Luis, Milton do Ó, Léo Santos |
+| Lateral-direito | Eduardo Ratinho, Rissut, Ruy Cabeção |
+| Lateral-esquerdo | Cris Silva, Orinho, Danilo Barcelos |
+| Volante | Hudson, Gabriel Pires, Wellington |
+| Meio-campo 1 | Otávio, Airton, Bruno Silva |
+| Meio-campo 2 | Danilinho, Chiquinho, Victor Hugo |
+| Atacante 1 | Júnior Dutra, Kayke, Felippe Cardoso |
+| Atacante 2 | Marcelinho das Arábias, Everaldo, Soteldo |
+| Atacante 3 | Ciel, Bryan Cabezas, Lucão do Break |
+
+- Se o admin tirar um desses nomes da lista (*pior time tirar*), ele sai da votação e o bot completa com outro da posição.
+- Os outros 11 clubes continuam com o sorteio normal.
+- **Fora das novidades**, a pedido do dono.
+- **Teste:** `tests/rodada59.test.ts` confere o roteiro (33 nomes, sem repetição, todos na lista e na posição certa), os 3 do vídeo em cada votação e o 4º nome.

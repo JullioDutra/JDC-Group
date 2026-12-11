@@ -36,6 +36,11 @@ export interface PiorClub {
   aliases: string[];
   colors: [string, string];
   candidates: PiorCandidate[];
+  /**
+   * Votações com nomes fixos, por vaga (id de PIOR_SLOTS), na ordem em que
+   * aparecem. O bot completa até 4 com outro nome da mesma posição.
+   */
+  script?: Record<string, string[]>;
 }
 
 export const PIOR_SOURCES: Record<string, { label: string; url: string }> = {
@@ -142,6 +147,20 @@ export const PIOR_CLUBS: PiorClub[] = [
     fans: 'tricolores',
     aliases: ['fluminense', 'flu', 'tricolor carioca', 'fluzao'],
     colors: ['#8A1538', '#00704A'],
+    // As votações do reel que o dono mandou (prints de 11/12), na mesma ordem do vídeo.
+    script: {
+      GOL: ['Rodolfo', 'Agenor', 'De Amores'],
+      ZAG1: ['Fabrício', 'Renato Chaves', 'Guilherme Mattis'],
+      ZAG2: ['André Luis', 'Milton do Ó', 'Léo Santos'],
+      LD: ['Eduardo Ratinho', 'Rissut', 'Ruy Cabeção'],
+      LE: ['Cris Silva', 'Orinho', 'Danilo Barcelos'],
+      VOL: ['Hudson', 'Gabriel Pires', 'Wellington'],
+      MEI1: ['Otávio', 'Airton', 'Bruno Silva'],
+      MEI2: ['Danilinho', 'Chiquinho', 'Victor Hugo'],
+      ATA1: ['Júnior Dutra', 'Kayke', 'Felippe Cardoso'],
+      ATA2: ['Marcelinho das Arábias', 'Everaldo', 'Soteldo'],
+      ATA3: ['Ciel', 'Bryan Cabezas', 'Lucão do Break'],
+    },
     candidates: rows([
       ['Agenor', 'GOL', '2019', 'Custou pontos valiosos no Brasileirão', 'xi-fluminense'],
       ['Rodolfo', 'GOL', '', 'Candidato no reel do pior Flu', 'reel'],

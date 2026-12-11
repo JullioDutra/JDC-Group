@@ -6,16 +6,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PiorTimeParty } from '../src/lib/game/types';
 import { PIOR_CLUBS, PIOR_SOURCES, getPiorClub } from '../src/lib/party/content/piortime';
-import { PIOR_OPTIONS, PIOR_RULES, PIOR_SLOTS, buildPool, closePiorRound, newPiorTime, openPiorRound, piorVote, startPiorTime } from '../src/lib/party/piortime';
+import { PIOR_OPTIONS, PIOR_RULES, PIOR_SLOTS, type PiorAdjust, buildPool, closePiorRound, newPiorTime, openPiorRound, piorVote, startPiorTime } from '../src/lib/party/piortime';
 
 const club = (id: string) => PIOR_CLUBS.find((c) => c.id === id)!;
 const find = (id: string, name: string) => club(id).candidates.find((c) => c.name === name);
 
-function play(clubId: string, seed0: number, onRound: (st: PiorTimeParty, caption: string) => void): PiorTimeParty {
+function play(clubId: string, seed0: number, onRound: (st: PiorTimeParty, caption: string) => void, adjust?: PiorAdjust): PiorTimeParty {
   let seed = seed0;
   const rng = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   const c = getPiorClub(clubId)!;
-  const st = { kind: 'party', status: 'LOBBY', host: { jid: 'a', name: 'A' }, players: [], createdAt: 0, updatedAt: 0, deadline: null, timerToken: null, seq: 0, warned: [], ...newPiorTime(c, '2026-12-11', buildPool(c), [], []) } as unknown as PiorTimeParty;
+  const st = { kind: 'party', status: 'LOBBY', host: { jid: 'a', name: 'A' }, players: [], createdAt: 0, updatedAt: 0, deadline: null, timerToken: null, seq: 0, warned: [], ...newPiorTime(c, '2026-12-11', buildPool(c, adjust), [], []) } as unknown as PiorTimeParty;
   const deps = { now: new Date(0), rng } as never;
   let out = startPiorTime(st, deps);
   for (let i = 0; i < 20 && st.status === 'PLAYING'; i++) {
@@ -114,4 +114,42 @@ test('Pior Time: nomes que viraram meme, com fonte', () => {
   }
   const total = PIOR_CLUBS.reduce((a, c) => a + c.candidates.length, 0);
   assert.ok(total >= 410, `total ${total}`);
+});
+
+test('Pior Time: o Fluminense segue as votações do vídeo, com um 4º nome da lista', () => {
+  const flu = club('fluminense');
+  const script = flu.script!;
+  assert.deepEqual(Object.keys(script), PIOR_SLOTS.map((s) => s.id), 'uma votação do vídeo por vaga');
+  const all = Object.values(script).flat();
+  assert.equal(all.length, 33);
+  assert.equal(new Set(all).size, 33, 'nome repetido no roteiro');
+  for (const n of all) assert.ok(find('fluminense', n), `roteiro: ${n} não está na lista`);
+  for (const [slot, names] of Object.entries(script)) {
+    const pos = PIOR_SLOTS.find((s) => s.id === slot)!.pos;
+    for (const n of names) assert.equal(find('fluminense', n)!.pos, pos, `${n} em ${slot}`);
+  }
+  assert.deepEqual(script.GOL, ['Rodolfo', 'Agenor', 'De Amores']);
+  assert.deepEqual(script.ATA3, ['Ciel', 'Bryan Cabezas', 'Lucão do Break']);
+  for (let run = 0; run < 30; run++) {
+    play('fluminense', run * 5 + 2, (s) => {
+      const slot = PIOR_SLOTS[s.round];
+      const names = s.offer.map((i) => s.pool[i].name);
+      assert.deepEqual(names.slice(0, 3), script[slot.id], `${slot.id}: os 3 do vídeo, na ordem`);
+      const extra = s.pool[s.offer[3]];
+      assert.equal(extra.pos, slot.pos, `${slot.id}: 4º nome da mesma posição`);
+      assert.ok(!all.includes(extra.name), `${slot.id}: 4º nome não é de outra votação do vídeo`);
+      assert.equal(s.improvised.length, 0);
+      assert.equal(s.back.length, 0);
+    });
+  }
+  // Nome que o admin tirou da lista sai da votação, e o bot completa com outro.
+  play('fluminense', 9, (s) => {
+    if (s.round !== 0) return;
+    const names = s.offer.map((i) => s.pool[i].name);
+    assert.equal(names.length, 4);
+    assert.ok(!names.includes('Agenor'));
+    assert.deepEqual(names.slice(0, 2), ['Rodolfo', 'De Amores']);
+  }, { extras: [], removed: [{ club: 'fluminense', name: 'Agenor' }] });
+  // Outros clubes não têm roteiro.
+  assert.ok(PIOR_CLUBS.filter((c) => c.script).every((c) => c.id === 'fluminense'));
 });
