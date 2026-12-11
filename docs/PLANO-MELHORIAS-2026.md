@@ -3862,3 +3862,58 @@ Lote `content/rodada26.ts`, mais magros primeiro. Metas: Conexões +12, Top 10 +
 | Outro jogo aberto | Aponta o caminho | Igual |
 | Novidades | Entrada nova | A entrada de 10/12 da Prancheta virou a 2026-12-10e, com o item "Me explique, Sexta" (só a entrada mais nova sai sozinha no grupo) |
 | Testes | Novos | `tests/rodada54.test.ts` (5) |
+
+## 55. Pior Time do Século: um clube por dia, o grupo vota (11/12)
+
+**Pedido do dono (11/12)**, com 11 prints de um vídeo "Pior Fluminense do século XXI": "de uma vez por dia ter o pior time do século e o pessoal faz a votação. (...) tem que sair pro administrador antes qual que é o time que vai ser o do dia, porque aí eu marcar os jogadores que vão fazendo sentido pra participar disso. Tipo, o Fluminense tem que participar uma pessoa do Fluminense."
+
+### 55.1 Inventário
+
+- Nenhum jogo do bot tem votação aberta a todo o grupo por posição, nem lista de "piores" por clube. O mais parecido é o Top 100 (1 por dia, quem palpita entra) e o Draft (o grupo vota).
+- O vídeo mostra o formato: 3 nomes por posição, a banca escolhe o pior, num 4-3-3, e fecha com "faltou quem...".
+- Marcações (@) já chegam ao bot (`mentions`), mas o bot ainda não marcava ninguém nas mensagens dele.
+
+### 55.2 Metas
+
+- **12 clubes do G12**, um por dia, em rodízio fixo (rivais longe um do outro). Hoje, 11/12, é o Fluminense. Cerca de 300 nomes, cada um com fonte e uma nota curta sobre o futebol dele no clube.
+- **Prévia do admin:** na 1ª mensagem de um grupo ativo do dia, o clube do dia vai no privado dos admins (uma vez por dia). *pior time agenda* mostra os próximos 7 dias.
+- **O admin abre:** *abrir pior time @fulano @ciclano*. Os marcados são os torcedores do clube (o bot marca eles na abertura e o voto deles vale 2). *abrir pior time vasco* abre outro clube (também no mesmo dia).
+- **Um por dia:** sem clube no comando, o grupo só monta o do dia uma vez.
+- **Sem sala:** quem vota já entra. 11 votações (GOL, ZAG, ZAG, LD, LE, VOL, MEI, MEI, ATA, ATA, ATA), 40 s cada, até 3 nomes. Vale o último voto, e vale o número ou o nome. *próxima* do admin fecha a posição.
+- **Apuração:** voto de torcedor vale 2; empate vai para quem teve mais torcedores; se continuar, sorteio. Sem voto, o bot sorteia.
+- **Lista curta não trava:** a posição guarda nomes para as próximas vagas; quem escapou volta ("de volta"); se faltar, entra alguém improvisado de outra posição. No gol não tem improviso (o único goleiro entra direto).
+- **Imagens:** a votação (fichas 1, 2 e 3, cores do clube, quem já está no time) e o time final num campo 4-3-3.
+- **Faltou quem?** No dia do jogo, *faltou Fulano* vira sugestão (📝). O admin vê com *pior time sugestões* e mexe na lista com *pior time incluir vasco zagueiro Fulano* e *pior time tirar vasco Fulano*.
+- **Não vale ponto no ranking:** é resenha.
+
+### 55.3 Fontes (lidas em 11/12/2026)
+
+- O vídeo que o dono mandou (Fluminense, as 11 votações).
+- Série do 90min "Ruim? A pior escalação do <clube> no século XXI", um texto por clube: [Flamengo](https://www.90min.com/pt-br/posts/pior-flamengo-seculo-xxi), [Fluminense](https://www.90min.com/pt-br/posts/pior-fluminense-seculo-xxi), [Botafogo](https://www.90min.com/pt-br/posts/pior-botafogo-seculo-xxi), [Vasco](https://www.90min.com/pt-br/posts/pior-vasco-seculo-xxi), [Corinthians](https://www.90min.com/pt-br/posts/pior-corinthians-seculo-xxi), [Palmeiras](https://www.90min.com/pt-br/posts/pior-palmeiras-seculo-xxi), [Santos](https://www.90min.com/pt-br/posts/pior-santos-seculo-xxi), [São Paulo](https://www.90min.com/pt-br/posts/pior-sao-paulo-seculo-xxi), [Atlético-MG](https://www.90min.com/pt-br/posts/pior-galo-seculo-xxi), [Cruzeiro](https://www.90min.com/pt-br/posts/pior-cruzeiro-seculo-xxi), [Grêmio](https://www.90min.com/pt-br/posts/pior-gremio-seculo-xxi), [Internacional](https://www.90min.com/pt-br/posts/pior-inter-seculo-xxi).
+- Listas do 90min de piores contratações e de goleiros "para esquecer" (Flamengo, Fluminense, Corinthians, Palmeiras, São Paulo, Atlético-MG, Grêmio, Inter, Vasco, era Sampaoli no Santos).
+- [Lance! (Vasco 2023)](https://www.lance.com.br/vasco/top-3-veja-as-piores-contratacoes-do-vasco-em-2023.html), [Lance! (Botafogo 2023)](https://www.lance.com.br/botafogo/top-3-veja-as-piores-contratacoes-do-botafogo-em-2023.html), [Lance! (criticados no Botafogo)](https://www.lance.com.br/botafogo/pimpao-nao-primeiro-veja-outros-criticados-pela-torcida.html), [Lance! (gol do São Paulo pós-Ceni)](https://www.lance.com.br/galeria-premium/volpi-sofre-para-firmar-tricolor-veja-raio-era-pos-rogerio-ceni.html), [Goal (Honda e Kalou)](https://www.goal.com/br/not%C3%ADcias/honda-e-kalou-no-botafogo-da-esperanca-a-decepcao/bomwaqif7wr71by9t5nwaph8m), [Trivela (Cruzeiro 2023)](https://trivela.com.br/brasil/melhores-contratacoes-maiores-decepcoes-cruzeiro-2023/), [NetVasco (reforços de 2025)](https://www.netvasco.com.br/n/376122/veja-ranking-dos-reforcos-do-vasco-em-2025), [The Playoffs (Cruzeiro 2025)](https://theplayoffs.news/noticias/cruzeiro/gabigol-pior-contratacao-de-2025/).
+- Todas as URLs ficam em `PIOR_SOURCES` (`src/lib/party/content/piortime.ts`), e cada nome aponta para a sua.
+
+### 55.4 Fica de fora
+
+- Passagens antes de 2001 (o recorte é o século XXI).
+- Nomes ligados a crimes, e notas sobre corpo, vida pessoal ou polícia: a nota fala só do futebol no clube (testado).
+- Ídolos que só entrariam por "custo x benefício", e nomes em que a fonte não deixa claro o fracasso.
+- Nada de 2026: o ano ainda não fechou para dizer quem foi o pior.
+- Clubes fora do G12 (dá para entrar depois, com a mesma estrutura).
+
+### 55.5 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Clubes | G12, um por dia | 12 clubes, rodízio de 12 dias (11/12 = Fluminense), 308 nomes com fonte |
+| Prévia do admin | Clube do dia no privado antes do jogo | Na 1ª mensagem de grupo ativo do dia, uma vez por dia; *pior time agenda* (7 dias) |
+| Torcedores | O admin marca quem participa | Marcados com @ na abertura: o bot marca eles e o voto vale 2 |
+| Votação | 3 nomes por posição, 4-3-3 | 11 posições, 40 s, número ou nome, último voto vale, *próxima* do admin |
+| Lista curta | Não travar | Reserva por vaga, "de volta" e improvisado (sem improviso no gol); testado em 25 sorteios por clube |
+| Imagens | Votação e time final | `piorRound` e `piorFinal`, com as cores do clube; plano B em texto |
+| Faltou quem? | Sugestões do grupo | *faltou Fulano* (📝) no dia; *pior time sugestões*, *incluir*, *tirar*, *lista* |
+| Ranking | Sem pontos | Sem pontos |
+| Ajuda, página, novidades | Entradas novas | *ajuda*, *ajuda adm*, página e novidades 2026-12-11 |
+| Testes | Novos | `tests/rodada55.test.ts` (15) |
+| Marcação no envio | Bot marcando gente | `mentions` no texto; a Evolution recebe `mentioned` (a Z-API ignora). Não testado no WhatsApp de verdade |

@@ -32,6 +32,33 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-11',
+    date: '11/12',
+    pose: 'microfone',
+    line: 'Resenha nova: o grupo escala o pior time do século. Pelos meus cálculos, vai ter discussão.',
+    items: [
+      {
+        head: 'Pior Time do Século',
+        lines: [
+          'Um clube por dia: o pior dele no século XXI',
+          '11 votações, uma por posição do 4-3-3',
+          'Vote 1, 2 ou 3 no PIOR de cada posição',
+          'Torcedor marcado pelo admin: voto vale 2',
+          'No fim, o time no campo e a resenha',
+        ],
+      },
+      {
+        head: 'Como entra',
+        lines: [
+          'Quem abre é o admin, uma vez por dia',
+          'Quem votar já está jogando: sem entrar',
+          'Faltou alguém? Mande faltou + o nome',
+          'Não vale ponto no ranking: é só zoeira',
+        ],
+      },
+    ],
+  },
+  {
     // Substitui a 2026-12-10d (mesmo conteúdo + "me explique sexta"): só a mais nova sai sozinha no grupo.
     id: '2026-12-10e',
     date: '10/12',

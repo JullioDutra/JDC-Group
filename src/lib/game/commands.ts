@@ -42,6 +42,7 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir abecedário', 'de A a Z, um por vez; errou, está fora'],
   ['abrir prancheta', 'estratégia: escale 10 em 3 faixas'],
   ['top 100', 'lista de 100; não repete até acabar'],
+  ['pior time do século', 'o admin abre 1 por dia; todos votam no pior'],
 ];
 
 export const DUEL_COMMANDS: Array<[command: string, what: string]> = [

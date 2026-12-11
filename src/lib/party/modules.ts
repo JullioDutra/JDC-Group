@@ -7,6 +7,8 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
+import type { PiorTimeParty } from '../game/types';
+import { PIOR_RULES, closePiorRound, finishPior, openPiorRound, piorAnswer, piorBoard, startPiorTime } from './piortime';
 import type { AnagramaParty, BatataParty, CampeonatoParty, CaoParty, PranchetaParty, CorridaParty, MariaParty, AbecedarioParty, ProibidaParty, TelefoneParty, CravadaParty, DuplasParty, GuerraParty, ImpostorParty, LeilaoParty, MaletaParty, RostoParty, Top100Party } from '../game/types';
 import { GUERRA_RULES, finishGuerra, guerraAnswer, guerraTimeout, newGuerra, openGuerraRound, skipGuerra, startGuerra } from './guerra';
 import { DUPLAS_RULES, duplasAnswer, duplasTimeout, finishDuplas, newDuplas, openDuplasRound, skipDuplas, startDuplas } from './duplas';
@@ -30,7 +32,7 @@ import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagr
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty | PranchetaParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty | PranchetaParty | PiorTimeParty;
 
 export interface PartyModule {
   rules: string[];
@@ -328,7 +330,21 @@ const abecedario: PartyModule = {
   seenItems: (s) => ((s as AbecedarioParty).theme ? [(s as AbecedarioParty).theme!] : []),
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario, prancheta };
+/** Pior Time do Século (plano 55): criado pelo motor (o admin abre e marca os torcedores), sem sala. */
+const piortime: PartyModule = {
+  rules: PIOR_RULES,
+  create: () => ({}),
+  start: async (s, d) => startPiorTime(s as PiorTimeParty, d),
+  answer: (s, p, m, d, save) => piorAnswer(s as PiorTimeParty, p, m, d, save),
+  timeout: (s, d) => closePiorRound(s as PiorTimeParty, d, '⏱️ Tempo!'),
+  skip: (s, d) => closePiorRound(s as PiorTimeParty, d, 'Votação encerrada pelo anfitrião.'),
+  resume: (s, d) => openPiorRound(s as PiorTimeParty, d),
+  finish: (s, reason) => finishPior(s as PiorTimeParty, reason),
+  board: (s) => piorBoard(s as PiorTimeParty),
+  seenItems: (s) => [(s as PiorTimeParty).clubId],
+};
+
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario, prancheta, piortime };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

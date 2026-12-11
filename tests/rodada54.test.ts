@@ -94,7 +94,7 @@ test('Me explique, Sexta: o conteúdo bate com as regras do jogo', async () => {
   assert.ok(isExplain(pranchetaExplain()));
   // As regras da Prancheta e a ajuda apontam para o comando; as novidades também.
   assert.match(PRANCHETA_RULES.join('\n'), /me explique sexta/);
-  assert.ok(NEWS[0].items.some((i) => i.head === 'Me explique, Sexta'));
+  assert.ok(NEWS.find((n) => n.id === '2026-12-10e')?.items.some((i) => i.head === 'Me explique, Sexta'));
 });
 
 test('Me explique, Sexta: no grupo, com intervalo de 2 minutos; no privado, sempre', async () => {

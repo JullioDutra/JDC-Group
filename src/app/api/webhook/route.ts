@@ -5,7 +5,7 @@ import { defaultQuestionMaker } from '@/lib/ai/interrogatorio';
 import { secretMatches } from '@/lib/auth';
 import { handleMessage } from '@/lib/game/engine';
 import { dispatch } from '@/lib/dispatch';
-import { ownerCheck } from '@/lib/owners';
+import { adminNumbers, ownerCheck } from '@/lib/owners';
 import { getStore } from '@/lib/store';
 import { publicOrigin } from '@/lib/scheduler';
 import { getProvider } from '@/lib/whatsapp';
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
 
   try {
     const started = Date.now();
-    const outgoing = await handleMessage(message, { store, lookup: createLookup(store), canManageGroup: ownerCheck(), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck(), askQuestions: defaultQuestionMaker(), brasileirao: () => loadBrasileirao(), announce: true, listGroups: async () => (await provider.listGroups?.()) ?? [], botIds: async () => (await provider.botIds?.(message.groupJid)) ?? [] });
+    const outgoing = await handleMessage(message, { store, lookup: createLookup(store), canManageGroup: ownerCheck(), judge: defaultJudge(), checkWords: defaultWordCheck(), checkFact: defaultFactCheck(), askQuestions: defaultQuestionMaker(), brasileirao: () => loadBrasileirao(), announce: true, admins: adminNumbers(), listGroups: async () => (await provider.listGroups?.()) ?? [], botIds: async () => (await provider.botIds?.(message.groupJid)) ?? [] });
     const handled = Date.now();
     await dispatch(provider, message.groupJid, outgoing, publicOrigin(request));
     // Uma linha por mensagem (sem texto nem telefone): onde veio, quantas saídas e o tempo do jogo e do envio.

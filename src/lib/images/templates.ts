@@ -9,6 +9,7 @@ import { votoAnuncio, votoCategoria, votoResumo } from './votacao';
 import { maletaBoard, maletaTeams } from './maleta';
 import { eleicaoBoard } from './eleicao';
 import { sextaExplica, sextaFala, sextaNovidades, sextaPoses } from './sexta';
+import { piorFinal, piorRound } from './piortime';
 import { SEXTA_POSES } from '../game/sexta';
 import { TURN_SECONDS, isBlind, totals, turnSeconds } from '../game/engine';
 import { MODES, getMode } from '../game/modes';
@@ -433,5 +434,9 @@ export function buildImage(spec: ImageSpec): ReactElement {
       return sextaPoses(SEXTA_POSES.map((p) => ({ pose: p.pose, word: p.word })));
     case 'sextaExplica':
       return sextaExplica(spec.explain);
+    case 'piorRound':
+      return piorRound(spec.state);
+    case 'piorFinal':
+      return piorFinal(spec.state);
   }
 }

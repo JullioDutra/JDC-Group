@@ -11,7 +11,8 @@ export interface WhatsAppProvider {
   parseWebhook(body: unknown): IncomingMessage | null;
   /** Diagnóstico: por que uma mensagem de grupo foi ignorada (null = não era mensagem de grupo de outra pessoa). */
   ignoredReason?(body: unknown): string | null;
-  sendText(groupJid: string, text: string): Promise<void>;
+  /** mentions: ids marcados (o texto traz o @número); o WhatsApp avisa cada um. */
+  sendText(groupJid: string, text: string, mentions?: string[]): Promise<void>;
   sendImage(groupJid: string, png: Buffer, caption?: string): Promise<void>;
   /** Reage a uma mensagem recebida (ex.: ✅). */
   sendReaction(groupJid: string, messageId: string, senderJid: string, emoji: string): Promise<void>;

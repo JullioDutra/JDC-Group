@@ -1,3 +1,5 @@
+import { getPiorClub } from '../party/content/piortime';
+import { PIOR_SLOTS, piorLineup } from '../party/piortime';
 import { getMode, MODES } from '../game/modes';
 import { getTeam } from '../game/teams';
 import { firstName, formatNumber } from '../game/text';
@@ -205,6 +207,12 @@ export function imageAsText(spec: ImageSpec): string | null {
       return [`🤖 *Sexta-Feira:* ${spec.text}`, ...(spec.rows ?? []).map((r) => [`*${r.head}*`, ...r.lines].join('\n'))].join('\n\n');
     case 'sextaPoses':
       return `Poses da Sexta-Feira: ${SEXTA_POSES_HELP}.`;
+    case 'piorRound': {
+      const st = spec.state;
+      return [`🗑️ *Pior ${getPiorClub(st.clubId)?.name ?? ''} do século · ${PIOR_SLOTS[st.round]?.label ?? ''}*`, ...st.offer.map((i, k) => `${k + 1}. ${st.pool[i].name}${st.pool[i].years ? ` (${st.pool[i].years})` : ''}${st.pool[i].note ? `: ${st.pool[i].note}` : ''}`)].join('\n');
+    }
+    case 'piorFinal':
+      return [`🗑️ *O pior ${getPiorClub(spec.state.clubId)?.name ?? ''} do século XXI*`, ...piorLineup(spec.state)].join('\n');
     case 'sextaExplica':
       return [`🤖 *Sexta explica: ${spec.explain.title}*`, spec.explain.text, ...spec.explain.steps.map((st, i) => `${i + 1}. *${st.head}*: ${st.line}`), ...spec.explain.tips.map((t) => `• *${t.head}*: ${t.line}`)].join('\n');
     default:

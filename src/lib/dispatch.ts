@@ -25,7 +25,7 @@ export async function dispatch(
     try {
       // Texto vazio vira bolha vazia no WhatsApp: nunca manda.
       if (out.type === 'text') {
-        if (out.text.trim()) await provider.sendText(groupJid, out.text);
+        if (out.text.trim()) await (out.mentions?.length ? provider.sendText(groupJid, out.text, out.mentions) : provider.sendText(groupJid, out.text));
       }
       else if (out.type === 'image') await sendImage(provider, groupJid, out, pause);
       else if (out.type === 'react') {
@@ -45,7 +45,9 @@ export async function dispatch(
           } else await provider.sendText(out.to, out.text);
         } catch (error) {
           console.error('privado falhou', error);
-          await provider.sendText(groupJid, out.failNote ?? `📭 Não consegui te mandar a carta no privado, *${out.name}*. Mande *oi* para o bot no privado.`);
+          // failNote vazio: falha calada (prévia do Pior Time, que é só do admin).
+          const note = out.failNote ?? `📭 Não consegui te mandar a carta no privado, *${out.name}*. Mande *oi* para o bot no privado.`;
+          if (note.trim()) await provider.sendText(groupJid, note);
         }
       } else if (out.type === 'schedule') {
         await scheduleTick(origin, out.groupJid ?? groupJid, out.token, out.delaySeconds).catch((e) => console.error('schedule failed', e));

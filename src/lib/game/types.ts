@@ -194,7 +194,8 @@ export type PartyGame =
   | 'prancheta'
   | 'proibida'
   | 'maria'
-  | 'abecedario';
+  | 'abecedario'
+  | 'piortime';
 
 export interface PartyPlayer {
   jid: string;
@@ -968,6 +969,55 @@ export interface AbecedarioParty extends PartyBase {
  * Maria vai com as Outras (rodada 26): uma pergunta aberta, resposta no
  * privado; quem acompanha a maioria pontua.
  */
+/** Pior Time do Século (rodada 30, plano 55): um candidato do clube por posição. */
+export interface PiorCandidateRef {
+  name: string;
+  pos: 'GOL' | 'LD' | 'LE' | 'ZAG' | 'MEI' | 'ATA';
+  years?: string;
+  note?: string;
+  source: string;
+}
+
+/** Uma vaga do 4-3-3 já decidida. */
+export interface PiorPick {
+  slot: string;
+  label: string;
+  cand: number;
+  votes: number;
+  /** Entrou sem votação (era o único candidato). */
+  direct?: boolean;
+  /** Jogou fora da posição (o clube não tinha nomes que bastassem). */
+  improvised?: boolean;
+  /** Ganhou no empate pelo sorteio. */
+  drawn?: boolean;
+}
+
+export interface PiorTimeParty extends PartyBase {
+  game: 'piortime';
+  clubId: string;
+  /** Dia da partida (AAAA-MM-DD, horário de Brasília). */
+  day: string;
+  round: number;
+  /** Candidatos desta partida (lista do clube + o que o admin incluiu − o que tirou). */
+  pool: PiorCandidateRef[];
+  /** Índices (em pool) dos candidatos da rodada atual. */
+  offer: number[];
+  /** Os da oferta que jogam fora da posição. */
+  improvised: number[];
+  /** Quem já apareceu numa rodada. */
+  shown: number[];
+  /** Os da oferta que já tinham escapado numa rodada anterior ("de volta"). */
+  back: number[];
+  picks: PiorPick[];
+  /** Voto de cada pessoa na rodada atual: índice na oferta. */
+  votes: Record<string, number>;
+  /** Dígitos dos torcedores convocados pelo admin (voto vale 2). */
+  fans: string[];
+  /** Nomes dos convocados, para mostrar. */
+  fanNames: string[];
+  closed: boolean;
+}
+
 export interface MariaParty extends PartyBase {
   game: 'maria';
   round: number;
@@ -1081,7 +1131,8 @@ export type PartyState =
   | CaoParty
   | PranchetaParty
   | ProibidaParty
-  | MariaParty;
+  | MariaParty
+  | PiorTimeParty;
 
 export type SessionState = MatchState | PartyState;
 
@@ -1136,7 +1187,7 @@ export interface IncomingMessage {
 
 /** O que o motor quer mandar de volta para o grupo. */
 export type Outgoing =
-  | { type: 'text'; text: string }
+  | { type: 'text'; text: string; /** Ids marcados com @ (o texto traz o @número de cada um). */ mentions?: string[] }
   | { type: 'image'; image: ImageSpec; caption?: string }
   /** Reação (ex.: ✅) na mensagem de um jogador: confirma sem poluir o grupo. */
   | { type: 'react'; messageId: string; senderJid: string; emoji: string; participant?: string }
@@ -1212,6 +1263,9 @@ export type ImageSpec =
   /** Folha com todas as poses da Sexta-Feira (para o admin). */
   | { kind: 'sextaPoses' }
   | { kind: 'sextaExplica'; explain: ExplainSpec }
+  /** Pior Time do Século: a votação de uma vaga, e o time final (campinho). */
+  | { kind: 'piorRound'; state: PiorTimeParty }
+  | { kind: 'piorFinal'; state: PiorTimeParty }
   | { kind: 'pranchetaBoard'; phase: 'rodada' | 'revelacao' | 'final'; state: PranchetaParty }
   | { kind: 'textBoard'; game: PartyGame; title: string; subtitle: string; rows: Array<{ head: string; lines: string[]; color?: string; highlight?: boolean }>; /** Etiqueta do canto (padrão: nome do jogo). */ pill?: string }
   /** Cravada: a pergunta da rodada (lista + posição pedida). */

@@ -175,9 +175,11 @@ export const evolution: WhatsAppProvider = {
     return message;
   },
 
-  async sendText(groupJid, text) {
+  async sendText(groupJid, text, mentions) {
     const { url, instance, headers } = evolutionConfig();
-    await postJson(`${url}/message/sendText/${encodeURIComponent(instance)}`, headers, { number: groupJid, text });
+    // Marcações (Pior Time: os torcedores convocados): a Evolution pede só os números.
+    const mentioned = (mentions ?? []).map((j) => j.split('@')[0].split(':')[0]).filter((d) => /^\d{8,}$/.test(d));
+    await postJson(`${url}/message/sendText/${encodeURIComponent(instance)}`, headers, { number: groupJid, text, ...(mentioned.length ? { mentioned } : {}) });
   },
 
   async sendImage(groupJid, png, caption) {

@@ -7,6 +7,7 @@ import {
   IntrusoParty,
   QuizParty,
   RodadaParty,
+  PiorTimeParty,
   MatchPlayer,
   Outgoing,
   POSITION_LABEL,
@@ -63,6 +64,11 @@ import { IMPOSTOR_INTERROGATORIO_RULES, IMPOSTOR_PERGUNTA_RULES, IMPOSTOR_TWO_MI
 import { IMPOSTOR_GERAL, findImpostorTheme, impostorThemeLabel } from './content/impostor';
 import { isImpostorOnly } from '../game/groupMode';
 import { matchTop100, newTop100, pickTop100 } from './top100';
+import { dayKey } from './content/top100';
+import { findPiorClub, newPiorTime, piorClubOfDay, piorVote, asAdjust, buildPool, PIOR_ADJUST_KEY, startPiorTime } from './piortime';
+import { PIOR_DAY_KEY } from './piortime-admin';
+import { blockedNames, targetsOf } from '../game/blocks';
+import { PIOR_CLUBS } from './content/piortime';
 import { getTop100 } from './content/top100';
 import { ANAGRAMS, findAnagramTheme } from './content/anagramas';
 import { cravadaChoice, cravadaThemesImage } from './content/cravada';
@@ -138,6 +144,9 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   const lei = norm.match(/^(abrir|jogar) (o )?leilao( de craques)?(?: (.+))?$/);
   if (lei) return { game: 'leilao', rest: lei[4] ?? '' };
   if (/^((abrir|jogar) )?(o )?top ?100( do dia)?$/.test(norm) || norm === 'desafio do dia') return { game: 'top100', rest: '' };
+  // Pior Time do Século (plano 55): "abrir pior time (clube) @torcedores", "pior time do século". Quem abre é o admin.
+  const pior = norm.match(/^(?:(?:abrir|jogar|montar) (?:o )?pior (?:time|escalacao)|pior time do seculo)(?: do seculo)?(?: xxi)?(?: (.+))?$/);
+  if (pior) return { game: 'piortime', rest: pior[1] ?? '' };
   const imp = norm.match(/^(abrir|jogar) (o )?impostor( do futebol)?(?: (?:de |do |da |dos |das )?(.+))?$/);
   // "abrir impostor do futebol" sem outro tema = tema futebol.
   if (imp) return { game: 'impostor', rest: imp[4] ?? (imp[3] ? 'futebol' : '') };
@@ -339,6 +348,15 @@ export async function createParty(
     const choice = cravadaChoice(start.rest);
     if (!choice) return [cravadaThemesImage(`Não achei o tema "${start.rest.trim()}".`)];
     state = { ...base('cravada', host, nowMs), ...newCravada(choice.category, choice.theme, choice.listIds) } as PartyState;
+  } else if (start.game === 'piortime') {
+    // Sem sala: o admin abre e a votação começa na hora (quem votar entra).
+    const prep = await preparePiorTime(msg, deps);
+    if ('error' in prep) return [text(prep.error)];
+    const pior = { ...base('piortime', host, nowMs), ...prep.fields } as PiorTimeParty;
+    const out = startPiorTime(pior, deps);
+    if (!(await deps.store.createMatch(msg.groupJid, pior))) return [];
+    await deps.store.setImportState(PIOR_DAY_KEY(msg.groupJid), { day: pior.day, clubId: pior.clubId }).catch(() => undefined);
+    return out;
   } else if (MODULES[start.game]) {
     state = { ...base(start.game, host, nowMs), ...MODULES[start.game]!.create() } as PartyState;
   } else if (start.game === 'alfabeto') {
@@ -726,6 +744,13 @@ export async function handlePartyMessage(
     return moduleOf(state).answer(state, joined, msg, deps, save);
   }
 
+  // Pior Time do Século: quem vota com a votação aberta já entra.
+  if (state.status === 'PLAYING' && !player && state.game === 'piortime' && piorVote(state, msg.text) !== null && state.players.length < cfg.maxPlayers) {
+    const joined = newPlayer({ jid: msg.senderJid, name: msg.senderName });
+    state.players.push(joined);
+    return moduleOf(state).answer(state, joined, msg, deps, save);
+  }
+
   // Abecedário: "vale" do anfitrião ou do admin desfaz a última eliminação por resposta recusada.
   if (state.game === 'abecedario' && state.status === 'PLAYING' && isHost && VALE_COMMAND.test(norm)) {
     const undone = abecedarioAppeal(state, deps);
@@ -899,6 +924,7 @@ async function closeOnTimeout(state: PartyState, deps: PartyDeps): Promise<Outgo
 function canJoinLate(state: PartyState): boolean {
   const limit = PARTY_CONFIG[state.game].joinUntil;
   if (state.game === 'melhortime' || state.game === 'abecedario') return false;
+  if (state.game === 'piortime') return true; // votação aberta a todos
   if (state.game === 'top10') return state.found.filter(Boolean).length < limit;
   return state.round < limit; // round é 0-based: rodadas 1 e 2
 }
@@ -937,6 +963,7 @@ function rulesText(state: PartyState): string {
           : state.game === 'impostor' && isInterrogation(state)
             ? IMPOSTOR_INTERROGATORIO_RULES
             : moduleOf(state).rules;
+    if (state.game === 'piortime') return [`*${cfg.name}*`, ...own].join('\n');
     return ONE_X_ONE.includes(state.game)
       ? [`*${cfg.name}* (1 x 1)`, ...own].join('\n')
       : [`*${state.game === 'guerra' ? guerraTitle(state) : cfg.name}*`, ...own, common[0], common[1]].join('\n');
@@ -1378,3 +1405,32 @@ export async function recordPartyIfFinished(match: Session, store: Store): Promi
 
 export { PARTY_CONFIG, TOP10_CATEGORIES };
 export type { PartyDeps };
+
+/**
+ * Pior Time do Século: confere quem abre (só o admin), o clube (o do dia ou o
+ * que o admin escreveu), a trava de 1 por dia e os torcedores marcados.
+ */
+async function preparePiorTime(msg: IncomingMessage, deps: PartyDeps): Promise<{ error: string } | { fields: ReturnType<typeof newPiorTime> }> {
+  const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
+  if (!ids.some((id) => deps.isAdmin(id))) return { error: 'O *Pior Time do Século* é aberto pelo admin, uma vez por dia. Fica de olho!' };
+  // O que sobra do comando, sem as marcações (@número) e os números digitados.
+  const rest = normalize(msg.text.replace(/@\S+/g, ' ').replace(/\d[\d\s-]{7,}\d/g, ' '))
+    .replace(/^(?:(?:abrir|jogar|montar) (?:o )?pior (?:time|escalacao)|pior time do seculo)(?: do seculo)?(?: xxi)?/, '')
+    .replace(/^ ?(do|da|de) /, ' ')
+    .trim();
+  const named = rest ? findPiorClub(rest) : undefined;
+  if (rest && !named) return { error: `Não conheço o clube "${rest}". Clubes: ${PIOR_CLUBS.map((c) => c.name).join(', ')}.` };
+  const day = dayKey(deps.now);
+  if (!named) {
+    const played = (await deps.store.getImportState(PIOR_DAY_KEY(msg.groupJid)).catch(() => null)) as { day?: string; clubId?: string } | null;
+    if (played?.day === day) {
+      const name = PIOR_CLUBS.find((c) => c.id === played.clubId)?.name ?? 'clube do dia';
+      return { error: `Hoje o grupo já montou o pior *${name}*. Para outro clube: *abrir pior time* + clube (ex.: *abrir pior time vasco*).` };
+    }
+  }
+  const club = named ?? piorClubOfDay(day);
+  const pool = buildPool(club, asAdjust(await deps.store.getImportState(PIOR_ADJUST_KEY).catch(() => null)));
+  const fans = targetsOf(msg);
+  const fanNames = fans.length ? await blockedNames(deps.store, msg.groupJid, fans) : [];
+  return { fields: newPiorTime(club, day, pool, fans, fanNames) };
+}

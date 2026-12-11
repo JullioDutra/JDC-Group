@@ -35,6 +35,7 @@ import { LIGAS_COMMAND, ligasOutgoing } from './ligas';
 import { SNAPSHOT_2026 } from '../sim/snapshot-2026';
 import { siteUrl } from '../sim/data';
 import { ADMIN_HELP, adminHelpText } from './adminHelp';
+import { handlePiorAdmin, handlePiorSuggestion, piorDailyPreview } from '../party/piortime-admin';
 import { allBotIds, handleSextaAdmin, hasMarks, mentionsBot, sextaMentionReply, stripBotMention } from './sexta';
 import { explainReply, parseExplain } from './explica';
 import { duelRows, sextaAfterResults } from './sexta-reacoes';
@@ -88,6 +89,8 @@ export interface EngineDeps {
   brasileirao?: () => Promise<SimData>;
   /** Grupos do número do jogo (o "grupos"/"falar" do admin no privado). */
   listGroups?: () => Promise<Array<{ jid: string; name: string; size?: number }>>;
+  /** Números dos admins: a prévia do Pior Time do dia vai no privado deles. Sem o campo, nada sai. */
+  admins?: string[];
 }
 
 
@@ -353,12 +356,29 @@ export async function handleMessage(msg: IncomingMessage, deps: EngineDeps): Pro
     try {
       let out = called && !input.text ? [] : await handleOnce(input, deps);
       if (called && !out.length) out = await sextaAnswer(msg, deps);
-      return deps.announce ? await withNews(msg, deps, out) : out;
+      const shown = deps.announce ? await withNews(msg, deps, out) : out;
+      // A prévia vai no privado do admin: não conta como resposta no grupo (não puxa as novidades).
+      return [...shown, ...(await piorPreview(msg, deps))];
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
     }
   }
   return [];
+}
+
+/**
+ * Pior Time do Século: a prévia do clube do dia vai no privado dos admins, uma
+ * vez por dia, na primeira mensagem de um grupo ativo (que não seja só de Impostor).
+ */
+async function piorPreview(msg: IncomingMessage, deps: EngineDeps): Promise<Outgoing[]> {
+  if (msg.private || !deps.admins?.length || !msg.groupJid.endsWith('@g.us')) return [];
+  try {
+    const now = (deps.now ?? (() => new Date()))();
+    return await piorDailyPreview(deps.store, now, deps.admins, async () => (await deps.store.isGroupActive(msg.groupJid)) && !(await isImpostorOnly(deps.store, msg.groupJid)));
+  } catch (error) {
+    console.error('prévia do pior time falhou', error);
+    return [];
+  }
 }
 
 /** Resposta da Sexta-Feira a quem marcou o bot (o admin é o "chefe"). */
@@ -485,6 +505,13 @@ async function handlePrivate(msg: IncomingMessage, deps: EngineDeps): Promise<Ou
     const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
     const sexta = await handleSextaAdmin({ ...msg, private: true }, admin, { store: deps.store, botIds: deps.botIds, listGroups: deps.listGroups });
     if (sexta !== null) return sexta;
+  }
+  // Pior Time do Século: "pior time agenda | lista | sugestões | incluir | tirar" no privado do admin.
+  if (/^pior time /.test(norm)) {
+    const ids = [msg.senderJid, ...(msg.senderAliases ?? [])];
+    const admin = deps.canManageGroup ? ids.some((id) => deps.canManageGroup!(id)) : false;
+    const pior = await handlePiorAdmin({ ...msg, private: true }, deps.store, admin, (deps.now ?? (() => new Date()))());
+    if (pior !== null) return pior;
   }
   // "me explique sexta" no privado: a Sexta explica a Prancheta (sem limite de tempo).
   const explainAsk = parseExplain(norm);
@@ -770,6 +797,9 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
       if (!open || !isParty(open.state)) return [text(['🕵️ *Regras do Impostor*', ...IMPOSTOR_RULES.map((r) => `• ${r}`)].join('\n'))];
     }
   }
+  // Pior Time do Século (plano 55): comandos do admin; a resposta vai no privado.
+  const piorAdmin = /^pior time /.test(norm) ? await handlePiorAdmin(msg, store, Boolean(deps.canManageGroup && manager), now) : null;
+  if (piorAdmin !== null) return piorAdmin;
   if (ADMIN_HELP.test(norm)) {
     if (!manager) return [text('A *ajuda adm* é só do admin do bot.')];
     return [
@@ -907,6 +937,11 @@ async function handleOnce(msg: IncomingMessage, deps: EngineDeps): Promise<Outgo
       const rows = await recordPartyIfFinished(session, store);
       return rows.length ? [...out, ...(await sextaAfterResults(store, msg.groupJid, rows, rng))] : out;
     }
+  }
+  // "faltou Fulano" no dia do Pior Time: sugestão para o admin (reage com 📝).
+  if (/^faltou /.test(norm)) {
+    const faltou = await handlePiorSuggestion(msg, store, now);
+    if (faltou) return faltou;
   }
   const partyStart = parsePartyStart(norm);
   if (partyStart) {

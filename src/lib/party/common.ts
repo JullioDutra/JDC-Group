@@ -81,6 +81,8 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   maria: { name: 'Maria vai com as Outras', maxPlayers: 12, minPlayers: 3, joinUntil: 0, seconds: 45, rounds: 6 },
   // Abecedário (plano 52): de A a Z, um por vez; 25 s na 1ª volta (cai a cada volta), até 6 voltas.
   abecedario: { name: 'Abecedário', maxPlayers: 12, minPlayers: 2, joinUntil: 0, seconds: 25, rounds: 6 },
+  // Pior Time do Século (plano 55): o admin abre, sem sala; 40 s por posição, 11 posições; quem vota entra.
+  piortime: { name: 'Pior Time do Século', maxPlayers: 300, minPlayers: 1, joinUntil: 0, seconds: 40, rounds: 11 },
 };
 
 /** Jogos 1 x 1: quem aceitar entra e a partida começa sozinha. */
