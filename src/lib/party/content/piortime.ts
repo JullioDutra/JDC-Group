@@ -138,6 +138,14 @@ export const PIOR_SOURCES: Record<string, { label: string; url: string }> = {
   'santos-bryan': { label: 'Lance!: Bryan Ruiz encostado no Santos', url: 'https://www.lance.com.br/santos/encostado-sem-auxilio-sampaoli-situacao-bryan-ruiz.html' },
   'cru-anderson': { label: 'Itatiaia: Anderson admite falha contra o Atlético', url: 'https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/futebol-mineiro/cruzeiro/anderson-admite-falha-contra-o-atletico-e-manda-recado-a-torcida-do-cruzeiro/' },
   'inter-abel': { label: 'Goal: Inter rescinde com Abel Hernández', url: 'https://www.goal.com/br/not%C3%ADcias/inter-rescinde-com-abel-hernandez-flu-e-provavel-destino/1pq56vqnead0ez3z56noy2q2g' },
+  // Plano 61: 5 nomes em todo clube, com mais defensores.
+  'bola-lata-2020': { label: 'NetVasco: Bola de Lata 2020, o time das piores notas', url: 'https://www.netvasco.com.br/n/265504/carlinhos-e-marcos-junior-aparecem-na-selecao-dos-piores-do-brasileiro-pela-bola-de-prata' },
+  'santos-2023l': { label: 'Lance!: as piores contratações do Santos em 2023', url: 'https://www.lance.com.br/santos/top-3-veja-as-piores-contratacoes-do-santos-em-2023.html' },
+  'cru-2021': { label: 'Superesportes: Alan Ruschel, decepção do Cruzeiro em 2021', url: 'https://www.em.com.br/app/noticia/superesportes/2021/05/13/interna_superesportes,1266151/amp.html' },
+  'fla-esquerda': { label: 'Gazeta Esportiva: lateral esquerda preocupa o Flamengo', url: 'https://www.gazetaesportiva.com/?p=871142' },
+  'cor-esquerda': { label: 'Gazeta Esportiva: laterais esquerdos que decepcionaram no Corinthians', url: 'https://www.gazetaesportiva.com/times/corinthians/relembre-5-laterais-esquerdos-que-decepcionaram-com-a-camisa-do-corinthians/' },
+  'pal-esquerda': { label: 'Goal: a lateral esquerda sofrida do Palmeiras na década', url: 'https://www.goal.com/br/not%C3%ADcias/com-estreia-de-vina-palmeiras-quer-resolver-posicao-sofrida/1qe1z01p406u71apu4gn9ncsfm' },
+  'inter-esquerda': { label: 'Trivela: a maldição da lateral esquerda do Inter', url: 'https://trivela.com.br/brasil/internacional-bernabei-lateral-esquerda-maldicao/' },
 };
 
 type Row = [name: string, pos: PiorPos, years: string, note: string, source: string];
@@ -152,8 +160,6 @@ export const PIOR_CLUBS: PiorClub[] = [
     fans: 'tricolores',
     aliases: ['fluminense', 'flu', 'tricolor carioca', 'fluzao'],
     colors: ['#8A1538', '#00704A'],
-    // 5 nomes por votação: os 3 do vídeo e mais 2 da lista (pedido do dono, 11/12).
-    options: 5,
     // As votações do reel que o dono mandou (prints de 11/12), na mesma ordem do vídeo.
     script: {
       GOL: ['Rodolfo', 'Agenor', 'De Amores'],
@@ -296,6 +302,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Pedro Rocha', 'ATA', '2020', 'Mais tempo no departamento médico que em campo', 'fla-2020'],
       ['Luiz Araújo', 'ATA', '2023', '1º reforço da era Sampaoli; não engrenou', 'fla-2023'],
       ['Deivid', 'ATA', '2012', 'Perdeu gol feito contra o Vasco e virou piada', 'fla-deivid'],
+      ['Thallyson', 'LE', '2015', 'Reserva que nunca ganhou a confiança da torcida', 'fla-esquerda'],
     ]),
   },
   {
@@ -350,6 +357,8 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Mauricio Pinilla', 'ATA', '2008', 'Chegou badalado e foi parado por lesões', 'vasco-nem'],
       ['Ribamar', 'ATA', '2020', 'O questionado que virou meme em 2020', 'vasco-ribamar'],
       ['Sidão', 'GOL', '2019', 'Falhou e levou o Craque do Jogo na zoeira', 'vasco-sidao'],
+      ['Carlinhos', 'ATA', '2020', 'No time das piores notas do Brasileirão 2020', 'bola-lata-2020'],
+      ['Marcos Júnior', 'ATA', '2020', 'No time das piores notas do Brasileirão 2020', 'bola-lata-2020'],
     ]),
   },
   {
@@ -385,6 +394,10 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Matías Segovia', 'ATA', '2023', 'Começou bem e fechou 2023 sem gol', 'bota-2023r'],
       ['Valentín Adamo', 'ATA', '2023', 'Custou R$ 1,5 milhão e nem entrou em campo', 'bota-2023r'],
       ['Diego Costa', 'ATA', '2023-2024', 'Lesões e descontentamento no fim do Brasileirão', 'bota-2023r'],
+      ['Diego Cavalieri', 'GOL', '2020', 'No time das piores notas do Brasileirão 2020', 'bola-lata-2020'],
+      ['Kelvin', 'LD', '2020', 'No time das piores notas do Brasileirão 2020', 'bola-lata-2020'],
+      ['Victor Luís', 'LE', '2020', 'Uma das maiores decepções do ano da queda', 'bota-2020'],
+      ['Gegê', 'MEI', '', 'Um dos mais vaiados pela torcida na década', 'bota-vaiados'],
     ]),
   },
   {
@@ -425,6 +438,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Pedro Raul', 'ATA', '2024', '19 jogos no Brasileirão 2024 e nenhum gol', 'cor-2024'],
       ['Pedro Henrique', 'ATA', '2024', 'Um dos piores reforços de 2024: 1 gol em 11 jogos', 'cor-2024'],
       ['Chrystian Barletta', 'ATA', '2023', 'Chegou com esperança e logo ficou encostado', 'cor-2023'],
+      ['Wellington Saci', 'LE', '2008', 'Grande aposta de 2008 que não se firmou', 'cor-esquerda'],
     ]),
   },
   {
@@ -464,6 +478,8 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Facundo Torres', 'ATA', '2025', '12 milhões de dólares e 10 gols em 65 jogos', 'pal-2025'],
       ['Bruno', 'GOL', '2013', 'Falhou e o Palmeiras caiu na Libertadores', 'pal-bruno'],
       ['Mouche', 'ATA', '2014', 'Pedido de Gareca, pouco jogou no Verdão', 'pal-mouche'],
+      ['Fernandinho', 'LE', '', 'Aposta da década que não vingou na esquerda', 'pal-esquerda'],
+      ['Fabrício', 'LE', '', 'Outra aposta frustrada na lateral esquerda', 'pal-esquerda'],
     ]),
   },
   {
@@ -497,6 +513,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Bruno Mezenga', 'ATA', '2023', 'Sem nível para time de ponta, diz a fonte', 'santos-2023'],
       ['Tiquinho Soares', 'ATA', '2025', 'Salário alto e só 7 gols no ano', 'santos-2025'],
       ['Bryan Ruiz', 'MEI', '2018-2020', 'Encostado, quase não jogou', 'santos-bryan'],
+      ['Vladimir', 'GOL', '2023', 'Torcida na bronca: falhou nos vexames de 2023', 'santos-2023l'],
     ]),
   },
   {
@@ -597,6 +614,7 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Dudu', 'ATA', '2025', 'Chegou como estrela e não se firmou', 'turno-2025'],
       ['Gilberto', 'ATA', '2023', '151 dias sem gol e afastado do elenco', 'cru-gilberto'],
       ['Anderson', 'GOL', '2023-2024', 'Admitiu falha no clássico contra o Atlético', 'cru-anderson'],
+      ['Alan Ruschel', 'LE', '2021', 'Maior decepção do Cruzeiro no começo de 2021', 'cru-2021'],
     ]),
   },
   {
@@ -700,6 +718,8 @@ export const PIOR_CLUBS: PiorClub[] = [
       ['Jonatan Álvez', 'ATA', '2018', 'Destaque na Libertadores e quase nada no Inter', 'inter-nem'],
       ['Lucas Alario', 'ATA', '2024', 'Não se adaptou ao Brasil e rescindiu', 'atacantes-2024'],
       ['Abel Hernández', 'ATA', '2020-2021', 'Poucos gols e contrato rescindido', 'inter-abel'],
+      ['Fabrício', 'LE', '', 'Teve atrito com a torcida na lateral esquerda', 'inter-esquerda'],
+      ['Dalbert', 'LE', '', 'Outro da esquerda que não agradou o Beira-Rio', 'inter-esquerda'],
     ]),
   },
 ];

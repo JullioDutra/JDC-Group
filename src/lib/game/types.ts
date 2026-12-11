@@ -1074,6 +1074,8 @@ export interface PiorTimeParty extends PartyBase {
   improvised: number[];
   /** Quem já apareceu numa rodada. */
   shown: number[];
+  /** Em quantas votações cada um já apareceu (índice em pool → vezes). */
+  seen?: Record<string, number>;
   /** Os da oferta que já tinham escapado numa rodada anterior ("de volta"). */
   back: number[];
   picks: PiorPick[];

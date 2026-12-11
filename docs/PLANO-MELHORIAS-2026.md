@@ -4414,3 +4414,89 @@ Por clube (antes → depois): Fluminense 50 → 56, Flamengo 44 → 49, Grêmio 
 | Voto e textos | Voto de *1* a *5*; abertura e legenda mostram os números do clube; regras: "4 nomes cada (5 no Fluminense)" |
 | Imagem | 5 fichas menores quando a votação tem 5 nomes |
 | Testes | `tests/rodada59.test.ts` (5 no Flu, nomes novos, sem improviso); `rodada55` e `rodada58` ajustados |
+
+## 61. Pior Time do Século: 5 nomes em todo clube (11/12)
+
+**Pedido do dono (11/12):** "faz o mesmo com todos os clubes", logo depois de o Fluminense ganhar a 5ª opção e nomes de 2010 a 2020 (seção 60).
+
+### 61.1 Inventário (antes da rodada)
+
+| Clube | Nomes | GOL | LD | LE | ZAG | MEI | ATA |
+|---|---|---|---|---|---|---|---|
+| Fluminense | 66 | 7 | 5 | 8 | 10 | 15 | 21 |
+| Flamengo | 50 | 4 | 1 | 2 | 6 | 17 | 20 |
+| Vasco | 44 | 4 | 4 | 1 | 10 | 17 | 8 |
+| Botafogo | 25 | 1 | 3 | 1 | 5 | 8 | 7 |
+| Corinthians | 30 | 5 | 2 | 4 | 3 | 9 | 7 |
+| Palmeiras | 29 | 2 | 2 | 2 | 3 | 12 | 8 |
+| Santos | 23 | 1 | 2 | 1 | 2 | 10 | 7 |
+| São Paulo | 29 | 3 | 3 | 2 | 4 | 8 | 9 |
+| Atlético-MG | 25 | 3 | 2 | 2 | 4 | 8 | 6 |
+| Cruzeiro | 16 | 2 | 1 | 1 | 2 | 4 | 6 |
+| Grêmio | 56 | 5 | 7 | 6 | 7 | 17 | 14 |
+| Inter | 27 | 3 | 1 | 2 | 3 | 7 | 11 |
+
+- Total: 420 nomes. Só o Fluminense tinha 5 nomes por votação; os outros 11 tinham 4.
+- O que mais falta é **goleiro e lateral**: 9 clubes têm 1 ou 2 laterais-esquerdos e 4 clubes têm 1 ou 2 goleiros. Uma votação de 5 nomes no gol, nesses clubes, sai com 3 ou 4 improvisados.
+
+### 61.2 Metas
+
+- **5 nomes em toda votação, em todo clube.** Fluminense continua com o roteiro do vídeo (3 do vídeo + 2 da lista).
+- **Mais nomes com fonte**, de preferência de 2010 a 2020 e nas posições mais curtas (GOL, LD, LE, ZAG).
+- **Sem o mesmo nome em quase toda votação.** Com 5 vagas, o clube de lista curta repete os "de volta" sem parar (no Cruzeiro, o mesmo nome aparecia em 8 das 11 votações).
+
+### 61.3 Fontes
+
+- [NetVasco: Bola de Lata 2020, o time das piores notas do Brasileirão](https://www.netvasco.com.br/n/265504/carlinhos-e-marcos-junior-aparecem-na-selecao-dos-piores-do-brasileiro-pela-bola-de-prata): Carlinhos e Marcos Júnior (Vasco), Diego Cavalieri e Kelvin (Botafogo).
+- [Lance!: as piores contratações do Santos em 2023](https://www.lance.com.br/santos/top-3-veja-as-piores-contratacoes-do-santos-em-2023.html): Vladimir.
+- [Superesportes: Alan Ruschel, decepção do Cruzeiro em 2021](https://www.em.com.br/app/noticia/superesportes/2021/05/13/interna_superesportes,1266151/amp.html).
+- [Gazeta Esportiva: lateral esquerda preocupa o Flamengo](https://www.gazetaesportiva.com/?p=871142): Thallyson.
+- [Gazeta Esportiva: laterais esquerdos que decepcionaram no Corinthians](https://www.gazetaesportiva.com/times/corinthians/relembre-5-laterais-esquerdos-que-decepcionaram-com-a-camisa-do-corinthians/): Wellington Saci.
+- [Goal: a lateral esquerda sofrida do Palmeiras na década](https://www.goal.com/br/not%C3%ADcias/com-estreia-de-vina-palmeiras-quer-resolver-posicao-sofrida/1qe1z01p406u71apu4gn9ncsfm): Fernandinho e Fabrício.
+- [Trivela: a maldição da lateral esquerda do Inter](https://trivela.com.br/brasil/internacional-bernabei-lateral-esquerda-maldicao/): Fabrício e Dalbert.
+- Fontes que o jogo já usava: o ano da queda do Botafogo em 2020 (Victor Luís) e os mais vaiados do Botafogo na década (Gegê).
+- NetVasco, Lance!, Goal e Trivela não abrem daqui; as notas seguem o título e o resumo da busca. O 90min (que abre) não tem mais listas por clube que o jogo ainda não use: todas as do índice já são fontes.
+
+### 61.4 Regra nova: ninguém em mais de 3 votações
+
+- Quem já apareceu em **3 votações** da partida não volta como "de volta" nem como improvisado.
+- Se, com essa trava, a votação ficar com **menos de 3 nomes**, a trava cai só para ela: entram primeiro os "de volta" da mesma posição, depois os de outras posições (o goleiro por último). Por isso as últimas votações do Cruzeiro, do Santos e do Atlético-MG podem ter 3 ou 4 nomes em vez de 5.
+- Quem é da posição sempre vem antes de quem joga improvisado.
+- Partida aberta antes da atualização segue sem erro: quem já apareceu conta como 1 aparição.
+
+### 61.5 Fica de fora
+
+- **Campeão ou protagonista de título relevante:** Egídio e Marcelo Oliveira (Palmeiras 2016), Lucas Barrios, João Lucas (veio em 2019, ano da Libertadores do Flamengo).
+- **A fonte não diz que foi ruim ou diz o contrário:** Orejuela (destaque no Cruzeiro), Danilo Fernandes (a exceção no Inter de 2016), Madson, Eugenio Mena, Emiliano Velázquez, Anderson Pico, João Paulo (Palmeiras), Patrick (Santos), Gil e Lucas Oliveira.
+- **Só "não teve o contrato renovado":** os nomes do Palmeiras de 2012 nessa situação.
+- **Novidades:** nada, a pedido do dono (como em 59.6 e 60.4). A entrada `2026-12-11d` fica com o texto da versão dela.
+
+### 61.6 Simulação (300 partidas por clube)
+
+| Clube | Votações com 5 | Mínimo | Improvisados por partida | Improvisados no gol | Máx. de votações do mesmo nome |
+|---|---|---|---|---|---|
+| Fluminense | 100% | 5 | 0 | 0 | 1 |
+| Flamengo | 100% | 5 | 8,5 | 1 | 3 |
+| Vasco | 100% | 5 | 6,0 | 1 | 3 |
+| Botafogo | 100% | 5 | 14,9 | 3 | 3 |
+| Corinthians | 100% | 5 | 13,9 | 0 | 3 |
+| Palmeiras | 100% | 5 | 15,0 | 3 | 3 |
+| Santos | 98% | 3 | 24,2 | 3 | 3 |
+| São Paulo | 100% | 5 | 16,3 | 2 | 3 |
+| Atlético-MG | 100% (3 é raro) | 3 | 21,3 | 2 | 3 |
+| Cruzeiro | 66% | 3 | 34,6 | 3 | 6 (só quando a votação cairia abaixo de 3) |
+| Grêmio | 100% | 5 | 0 | 0 | 2 |
+| Inter | 100% | 5 | 17,8 | 2 | 3 |
+
+Nenhuma partida travou: todas terminaram com 11 escolhidos diferentes.
+
+### 61.7 Planejado x entregue
+
+| Planejado | Entregue |
+|---|---|
+| 5 nomes em todo clube | **5 nomes por votação em todos os 12 clubes** (`PIOR_OPTIONS = 5`). Em 9 clubes, 100% das votações têm 5; Santos, Atlético-MG e Cruzeiro caem para 3 ou 4 no fim da partida |
+| Mais nomes, de 2010 a 2020, nas posições curtas | **14 nomes**: 2 goleiros, 1 lateral-direito, 8 laterais-esquerdos, 1 meia e 2 atacantes. Total de 420 para **434** |
+| Menos repetição | Trava de **3 votações por nome**, com piso de 3 nomes por votação |
+| Textos | Regras: "com 5 nomes cada"; página: "todos votam de 1 a 5 no PIOR" |
+| Testes | `tests/rodada61.test.ts` (5 nomes, trava, piso, partida antiga, nomes novos); `rodada55` e `rodada59` ajustados |
+| Ficou faltando | Goleiros e laterais com fonte em Cruzeiro, Santos, Atlético-MG, Botafogo, Palmeiras e Inter. Caminho: prints ou listas do dono, como no Fluminense |
