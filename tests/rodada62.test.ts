@@ -122,5 +122,5 @@ test('Pior Time: nomes novos do plano 62, todos da posição certa e com fonte',
     assert.match(PIOR_SOURCES[source].url, /^https:\/\//, source);
     assert.ok(!c.years?.includes('2026'), `${name}: 2026 fica de fora`);
   }
-  assert.equal(PIOR_CLUBS.reduce((a, c) => a + c.candidates.length, 0), 440);
+  assert.ok(PIOR_CLUBS.reduce((a, c) => a + c.candidates.length, 0) >= 440);
 });

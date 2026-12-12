@@ -67,7 +67,7 @@ test('Pior Time: ninguém improvisado (plano 62): goleiro só no gol e votação
       });
     }
   }
-  // O Botafogo tem só 2 goleiros: a votação do gol sai com os 2.
+  // O Botafogo tem 4 goleiros (plano 63): a votação do gol sai com os 4.
   let caption = '';
   let gol: string[] = [];
   play('botafogo', 5, (s, cap) => {
@@ -76,8 +76,8 @@ test('Pior Time: ninguém improvisado (plano 62): goleiro só no gol e votação
       gol = s.offer.map((i) => s.pool[i].name);
     }
   });
-  assert.deepEqual(gol.sort(), ['Castillo', 'Diego Cavalieri']);
-  assert.match(caption, /Vote \*1\* ou \*2\*/);
+  assert.deepEqual(gol.sort(), ['Castillo', 'Diego Cavalieri', 'Diego Loureiro', 'Neto']);
+  assert.match(caption, /Vote \*1\*, \*2\*, \*3\* ou \*4\*/);
 });
 
 test('Pior Time: o voto vai até o número de nomes da votação, e as regras falam em até 5 da posição', () => {
@@ -118,7 +118,7 @@ test('Pior Time: nomes que viraram meme, com fonte', () => {
   // Campeões ficam de fora (regra do plano 58).
   assert.equal(find('palmeiras', 'Vagner'), undefined);
   assert.equal(find('sao-paulo', 'Denis'), undefined);
-  assert.equal(find('botafogo', 'Neto'), undefined);
+  // Neto (Botafogo) entrou no plano 63: chegou em 2025, não era do elenco campeão de 2024.
   for (const key of ['vasco-ribamar', 'vasco-sidao', 'fla-deivid', 'pal-bruno', 'pal-mouche', 'santos-bryan', 'cru-anderson', 'inter-abel']) {
     assert.match(PIOR_SOURCES[key]?.url ?? '', /^https:\/\//, key);
   }

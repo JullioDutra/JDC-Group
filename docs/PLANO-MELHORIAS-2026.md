@@ -4563,3 +4563,53 @@ Total: 93 nomes. A busca nome a nome rende cerca de um nome a cada duas buscas, 
 | Código | Saíram o improviso, a trava de 3 votações e o piso de 3 nomes (a trava ficou desnecessária: um nome só volta na mesma posição, que tem no máximo 3 vagas). Quem escapou volta primeiro se apareceu menos |
 | Testes | `tests/rodada62.test.ts` (sem improvisado em todo clube, votação com todos os nomes que sobram, entrada direta, partida antiga, nomes novos); `rodada55`, `rodada59` e `rodada61` ajustados |
 | Ficou faltando | Os 93 nomes do quadro 62.5 |
+
+## 63. Pior Time do Século: Botafogo recheado, com o goleiro Neto (12/12)
+
+**Pedido do dono (12/12):** "No Botafogo adicone mais jogadores, o goleiro Neto e deixe todas aa posições bem recheadas".
+
+### 63.1 Inventário
+
+- O Botafogo tinha 29 nomes: 2 goleiros, 4 laterais-direitos, 2 laterais-esquerdos, 5 zagueiros, 9 meias e 7 atacantes. Só 64% das votações saíam com 5 nomes (seção 62.5).
+- O Neto tinha ficado de fora no plano 59 como "campeão de 2024". **Esse motivo estava errado:** ele chegou ao Botafogo em agosto de 2025, vindo do Bournemouth, e rescindiu em 26/06/2026, depois de 22 jogos. O goleiro campeão de 2024 era o John.
+- O Bastos estava na lista (nota de 2023, "só 4 jogos"), mas foi titular do Botafogo campeão da Libertadores e do Brasileiro de 2024. Pela regra 58.4 (nada de campeão relevante), ele sai.
+
+### 63.2 Metas
+
+- **Neto no gol**, a pedido do dono. A passagem já acabou (rescisão em junho de 2026), então entra pela regra de 2026: com fonte e encerrado.
+- **Toda posição com pelo menos 5 nomes**, e as do meio para frente bem acima disso.
+- Mesmas regras de sempre: fonte https, posição autêntica, nada antes de 2001, nada de ídolo ou campeão relevante, nota só de futebol com até 60 letras.
+- **Novidades:** nada, a pedido do dono (como em 59.6 a 62.4).
+
+### 63.3 Fontes
+
+- [Goal: Neto coleciona falhas e gols fáceis no Botafogo](https://www.goal.com/br/listas/muitas-falhas-neto-coleciona-pessimos-momentos-gols-faceis-botafogo/blt861908bdb34f51a1): 10 gols sofridos em 8 jogos, 7 deles em falhas. A rescisão foi confirmada pelo [Lance!](https://www.lance.com.br/botafogo/botafogo-rescinde-com-o-goleiro-neto-veja-bastidores.html) e pelo [Um Dois Esportes](https://www.umdoisesportes.com.br/athletico/goleiro-revelado-athletico-neto-rescinde-botafogo/).
+- [90min: torcida detona Diego Loureiro por erro decisivo contra o Atlético-GO](https://www.90min.com/pt-br/posts/torcida-do-botafogo-detona-diego-loureiro-por-erro-decisivo-contra-o-atletico-go-falha-grotesca) (2022; ele saiu emprestado logo depois e deixou o clube em 2024).
+- [90min: 5 contratações do Botafogo que era melhor nem ter feito](https://www.90min.com/pt-br/posts/5-contratacoes-do-botafogo-que-era-melhor-nem-ter-feito): Dudu Cearense, Arévalo Ríos, Carlos Alberto e Montillo.
+- [90min: Botafogo acumulou erros de mercado em 2020](https://www.90min.com/pt-br/posts/botafogo-acumulou-erros-de-mercado-ao-longo-de-2020-cinco-atletas-ja-sairam-do-clube) (citando o UOL): Barrandeguy, Gustavo Cascardo, Danilo Barcelos, Ruan Renato, Luiz Otávio, Rentería e Iván Angulo. As posições vêm da lista de reforços de 2020 do [90min](https://www.90min.com/pt-br/posts/botafogo-bate-recorde-da-decada-em-numero-de-contratacoes-para-apenas-uma-temporada), que põe Ruan Renato entre os zagueiros e Luiz Otávio e Rentería entre os volantes.
+- [90min: torcida perde a paciência com Benevenuto](https://www.90min.com/pt-br/posts/torcida-do-botafogo-perde-a-paciencia-e-detona-benevenuto-por-atuacao-no-classico-veja-reacoes) ("questionado desde meados da temporada passada", falha no clássico de 2021).
+- [Lance!: laterais do Botafogo sofrem na estreia do Brasileirão](https://www.lance.com.br/botafogo/laterais-do-botafogo-enfrentam-dificuldades-na-estreia-do-brasileiro-e-ligam-alerta-para-o-setor.html) (Saravia e Jonathan Silva, Corinthians x Botafogo de 2022).
+- [Lance!: Gilson encara a cobrança como motivação](https://www.lance.com.br/botafogo/entrevista-gilson-lateral.html) (alvo de críticas ao virar titular em 2019).
+- [Lance!: torcedores pedem a saída de Philipe Sampaio](https://www.lance.com.br/fora-de-campo/torcedores-do-botafogo-pedem-saida-de-jogador-apos-empate-nao-tem-nivel-tecnico.html) (em 2024 ele já estava emprestado, fora do elenco campeão).
+- [Lance!: reforços badalados que saíram como decepções](https://www.lance.com.br/galeria-premium/fiascos.html) (Rodrigo Aguirre: 1 gol em 25 jogos e 2 expulsões em 2018).
+- [Lance!: jejum e poucas opções no ataque](https://www.lance.com.br/botafogo/jejum-poucas-opcoes-vive-urgencia-por-novo-centroavante.html) (Kieza, 2019).
+- O 90min abre daqui e foi lido na íntegra. Lance!, Goal e Um Dois Esportes não abrem; as notas desses nomes seguem o título e o resumo da busca.
+
+### 63.4 Fica de fora
+
+- **Campeão relevante:** Bastos (sai da lista), Gatito, John, Marçal, Barboza e Hugo (era a 4ª opção da lateral esquerda em 2024).
+- **Passagem que não acabou:** Léo Linck (emprestado ao Estrela Amadora, com contrato até 2028) e Raul.
+- **A fonte elogia mais do que critica:** Lucas Perri (falhou contra o Cuiabá em 2023, mas foi um dos melhores do campeonato), Kanu, Rafael Forster e Max (reserva em 2002, destaque no acesso de 2003).
+- **Sem crítica na fonte:** Douglas Borges, Saulo, Guilherme Santos, Thiaguinho e Gabriel Cortez (os dois últimos só aparecem como reforços que saíram cedo).
+- **Fonte não confirmada:** Kevin (lateral de 2020; a crítica aparece num texto da Goal que não consegui identificar).
+- **Não precisou:** Cesinha, que está na lista dos erros de mercado de 2020, mas o 90min o põe no meio-campo, que já tinha 15 nomes.
+
+### 63.5 Planejado x entregue
+
+| Planejado | Entregue |
+|---|---|
+| Neto no gol | **Entrou**: GOL, 2025-2026, "Dez gols sofridos em oito jogos, sete em falhas". O motivo errado do plano 59 foi corrigido no teste |
+| Todas as posições recheadas | Botafogo de 29 para **48 nomes**: GOL 4, LD 7, LE 5, ZAG 7, MEI 15, ATA 10. Em 40 partidas simuladas, todas as votações saem com 5 nomes da posição, menos a do gol, que sai com os 4 goleiros. Era 64% de votações com 5; agora é **91%** |
+| 5 goleiros | **Não deu**: ficaram 4 (Castillo, Diego Cavalieri, Neto, Diego Loureiro). Os outros goleiros do século são ídolos, campeões, ainda do clube ou sem fonte que diga que foram mal |
+| Regras de sempre | 20 nomes novos, todos com fonte https e nota de até 60 letras. Bastos sai (campeão de 2024). Total de 440 para **459** |
+| Novidades | Nada, como pedido |
