@@ -4613,3 +4613,221 @@ Total: 93 nomes. A busca nome a nome rende cerca de um nome a cada duas buscas, 
 | 5 goleiros | **Não deu**: ficaram 4 (Castillo, Diego Cavalieri, Neto, Diego Loureiro). Os outros goleiros do século são ídolos, campeões, ainda do clube ou sem fonte que diga que foram mal |
 | Regras de sempre | 20 nomes novos, todos com fonte https e nota de até 60 letras. Bastos sai (campeão de 2024). Total de 440 para **459** |
 | Novidades | Nada, como pedido |
+
+## 64. Relançamento: a volta do hype (22/12, planejamento em formato novo)
+
+**Pedido do dono (22/12):** "O jogo deu uma caída no hype, previsamos de propostas para fazer ele voltar a ser empolgante e trazer o pessoal a jogar novamente. Então faça várias pesquisas na Internet, um modelo de plano novo, e traga novidades que façam o jogo estourar novamente".
+
+Esta seção é só o plano. Nada entra no bot antes do ok do dono.
+
+**O formato novo:** as rodadas anteriores partiam do conteúdo ("quantos itens faltam em cada jogo"). Esta parte de gente ("por que alguém abriria o grupo hoje"). Cada proposta é uma **ficha** com cinco linhas fixas: em uma frase, como funciona, por que deve funcionar, risco e quando desistir. No lugar de lançar tudo junto, há um calendário com datas e um dia marcado para medir.
+
+### 64.1 Diagnóstico
+
+O que os números do projeto mostram (22/12):
+
+| Fato | Número |
+|---|---|
+| Jogos no bot | 43 (42 de sala + o Duelo 1x1), sem contar as variações |
+| Jogos novos entre 06/12 e 11/12 | 15 em 6 dias |
+| Avisos de novidades entre 25/11 e 11/12 | 23 em 17 dias |
+| Jogos que começam sozinhos | Nenhum. Alguém sempre precisa abrir a sala |
+| Motivo para voltar amanhã | Só o Top 100 do Dia e o Pior Time (este, só o admin abre) |
+| O que a pessoa guarda | Só a posição no ranking |
+
+Minha leitura (é **hipótese**, porque daqui não vejo o banco do bot; a consulta do 64.2 confirma ou derruba):
+
+1. **Falta motivo, não falta jogo.** Com 43 opções, ninguém decide qual abrir. Com sala vazia, ninguém entra.
+2. **A novidade virou rotina.** Com 15 jogos em 6 dias, nenhum teve tempo de virar assunto.
+3. **Não existe história entre uma partida e outra.** A partida acaba e some. Nada fica em aberto para o dia seguinte.
+4. **Quem está atrás no ranking não tem como alcançar.** A temporada só zera quando o admin manda.
+
+### 64.2 Raio-x: a medida antes de começar
+
+Consulta só de leitura, para colar no SQL Editor do Neon (testada num Postgres com o esquema do bot). Ela mostra, por semana, partidas terminadas e canceladas, pessoas diferentes e dias com jogo. Não traz nome nem telefone de ninguém, só o nome do grupo.
+
+```sql
+SELECT g.name AS grupo,
+       to_char(date_trunc('week', m.created_at AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM-DD') AS semana,
+       count(DISTINCT m.id) FILTER (WHERE m.status = 'FINISHED')  AS terminadas,
+       count(DISTINCT m.id) FILTER (WHERE m.status = 'CANCELLED') AS canceladas,
+       count(DISTINCT p->>'jid') FILTER (WHERE m.status = 'FINISHED') AS pessoas,
+       count(DISTINCT (m.created_at AT TIME ZONE 'America/Sao_Paulo')::date) FILTER (WHERE m.status = 'FINISHED') AS dias_com_jogo
+FROM matches m
+LEFT JOIN wa_groups g ON g.jid = m.group_jid
+LEFT JOIN LATERAL jsonb_array_elements(m.state->'players') p ON jsonb_typeof(p) = 'object'
+GROUP BY 1, 2
+ORDER BY 1, 2;
+```
+
+No pacote 1, isso vira o comando *raio-x* (só o admin, no privado).
+
+**Como ler:** muitas canceladas = sala abre e não enche (problema de horário). Poucas pessoas com muitas partidas = ficou só a turma fiel (problema de motivo). Tudo caindo junto = cansaço de novidade.
+
+### 64.3 O que a pesquisa mostrou
+
+| Achado | O que muda aqui |
+|---|---|
+| **Um desafio por dia, igual para todos.** O Wordle cresceu com um enigma por dia e um resultado em emoji sem spoiler, que as famílias mandavam nos grupos | Treino do Dia |
+| **Hora marcada funciona, mas depende de confiança.** O HQ Trivia criou o hábito do horário fixo e perdeu o público com travamento, jogo adiado e prêmio que encolhia | Noite do Jogo curta, sempre no mesmo horário, aberta pelo bot |
+| **Sequência traz de volta.** No Duolingo, separar a sequência da meta diária deu +3,3% de retorno em 14 dias. Quem tem sequência com um amigo faz a lição 22% mais (é correlação) | Corrente do grupo, com folga para faltar |
+| **Ranking absoluto desanima quem está embaixo.** Num estudo da Universidade de Hong Kong, os do topo ganharam ânimo e os de baixo sentiram pressão; o ranking relativo agradou a todos os níveis | Cinturão e campeonatos curtos |
+| **Opção demais trava.** Um texto da Game Developer põe o limite perto de 7; na discussão de jogos on-line, a saída mais usada é girar os modos | 5 jogos em cartaz por semana |
+| **Quem sumiu precisa de um motivo novo e de volta fácil.** Os guias de retorno (blogs de empresas) sugerem abrir com a novidade e ligar a volta a um evento | Retrospectiva como convite |
+| **Resumo pessoal é o conteúdo que mais se compartilha.** A Spotify informou mais de 300 milhões de pessoas no Wrapped de 2025 e mais de 630 milhões de compartilhamentos | Retrospectiva 2026 |
+| **Bot que reviveu grupo morto.** Um desenvolvedor contou no TabNews que o grupo voltou com jogos simples, figurinhas e um comando de zoeira com a própria pessoa | Conteúdo sobre a gente do grupo, não só sobre craques |
+| **Regra maluca vira assunto.** A Kings League usa cartas secretas, gol dobrado e pênalti do presidente, feitos para virar corte e meme | Cartas do vestiário |
+| **O Cartola acabou.** A Globo encerrou o jogo depois da temporada de 2026, sem edição em 2027. A liga de amigos ficou sem casa | Fecho Com |
+| **Número de WhatsApp é frágil.** Mensagem em massa no privado, sem a pessoa ter falado com o bot, é das maiores causas de bloqueio | Tudo no grupo; privado só como resposta |
+
+**Janela de janeiro:** Copinha de 02 a 25/01, BBB 27 estreando na segunda, 11/01, e Brasileirão começando em 27 e 28/01.
+
+### 64.4 As cinco propostas titulares
+
+#### A. Retrospectiva 2026 (30/12): a chamada de volta
+
+- **Em uma frase:** cada pessoa pede *minha retrospectiva* e recebe a imagem do seu ano no jogo.
+- **Como funciona:** a imagem traz partidas, vitórias, o jogo preferido, o **carrasco** (quem mais terminou na frente dela), o **freguês** (o contrário), a hora em que mais joga e um **título do ano** ("O Coruja", "Azarão de Ouro", "Rei do Quase"). O admin manda *retrospectiva* e sai a do grupo, só com destaques bons. O fim da imagem convida: "Seu 2027 começa em 04/01".
+- **Por que deve funcionar:** fala da pessoa, e quem recebe quer mostrar. Traz também quem parou de jogar, porque o ano dela está lá.
+- **Dados:** as partidas ficam todas guardadas no banco. Vale desde a primeira partida registrada, e a imagem diz a data. As vitórias vêm do ranking (temporada atual e encerradas). O carrasco e o freguês contam só o 1x1 e os jogos com placar por pessoa, porque nos outros o banco não guarda quem ficou na frente.
+- **Risco:** expor quem foi mal. A pessoal só sai para quem pede, e a do grupo não tem lista de piores.
+- **Quando desistir:** não se aplica, é de uma vez só.
+- **Tamanho:** pequeno.
+
+#### B. O Cinturão (30/12): sempre tem alguém para derrubar
+
+- **Em uma frase:** existe um só dono do cinturão do grupo, e quem ganhar dele num 1x1 leva.
+- **Como funciona:**
+  - O primeiro dono é o líder do ranking.
+  - Qualquer um manda *desafiar cinturão*. O bot sorteia 3 jogos de 1x1 (Duelo, Grade 3x3, Pênaltis...) e o desafiante escolhe 1.
+  - O dono tem 24 h para aceitar. Se fugir, perde por W.O.
+  - Empate mantém o dono. Uma defesa por dia, por ordem de chegada; quem perdeu espera 2 dias para desafiar de novo.
+  - *cinturão* mostra o dono, há quantos dias, as defesas e a fila. O recorde de dias fica na história.
+- **Por que deve funcionar:** o último do ranking pode virar campeão numa partida só. O modelo é o do campeão linear, que já existe no futebol: no Unofficial Football World Championships, o título passa para quem vence o dono, desde 1873.
+- **Risco:** um dono muito forte trava o cinturão. Depois de 5 defesas, o desafiante escolhe entre todos os jogos de 1x1.
+- **Quando desistir:** menos de 3 disputas por semana na segunda semana.
+- **Tamanho:** pequeno.
+
+#### C. Treino do Dia (04/01): um minuto, todo dia
+
+- **Em uma frase:** todo dia sai um desafio, o mesmo para todos, e cada um faz na hora que puder.
+- **Como funciona:**
+  - A pessoa manda *treino* no privado do bot, uma vez por dia, com 5 tentativas.
+  - O jogo muda por dia da semana e usa o que já existe: segunda Anagrama, terça Quem é?, quarta Chute Certo, quinta Carreira, sexta Que time é esse?, sábado Conexões, domingo Rosto Borrado.
+  - No fim, ela recebe o resultado em emoji, sem spoiler, pronto para colar no grupo.
+  - Às 21h30, o bot posta **uma** imagem com o placar do dia.
+  - **Corrente do grupo:** com 5 pessoas treinando no dia, a corrente cresce ("Dia 12"). Com menos, quebra. Cada pessoa também tem a sua sequência, com 1 *atestado* por semana para faltar sem perder.
+- **Por que deve funcionar:** é o primeiro jogo que não exige todo mundo on-line junto. Mostra 7 jogos parados por semana, sem conteúdo novo.
+- **Risco:** virar obrigação. Por isso o atestado, e nenhuma cobrança no privado.
+- **Quando desistir:** média abaixo de 5 pessoas por dia na segunda semana.
+- **Tamanho:** médio.
+
+#### D. A Concentração (11 a 31/01): o reality do grupo
+
+- **Em uma frase:** de 8 a 14 convocados entram na concentração, dois ciclos por semana cortam gente, e o grupo inteiro decide quem fica.
+- **Como funciona:** cada ciclo dura 3 dias, e cada dia pede uma mensagem.
+
+| Dia | O que acontece |
+|---|---|
+| Segunda e quinta, 21h | **Treino** ao vivo, uns 10 minutos, aberto a todos. O melhor convocado vira **Capitão**: está imune e põe 1 nome na **lista de corte** |
+| Terça e sexta | **Voto secreto** no privado: cada convocado vota em 1. O mais votado entra na lista |
+| Quarta e sábado, até 21h | **A torcida decide:** todos do grupo votam em quem **fica** (*fica Bia*). Às 21h sai a imagem do corte |
+| Domingo | Folga, com o resumo da semana |
+
+  - **Cartas do vestiário:** cada um recebe 1 carta secreta no começo e usa quando quiser: *atestado* (sai da lista uma vez), *dedo-duro* (o bot conta quem votou nele), *voto dobrado* e *braçadeira* (toma a indicação do Capitão).
+  - **Quem é cortado não sai do jogo:** entra na **comissão técnica**, e o voto dele passa a valer 2. No fim da 2ª semana, a **repescagem** traz 1 de volta.
+  - **A conta:** são 6 cortes em 3 semanas. Com 8 convocados e 1 repescado, sobram 3 na final. Cada convocado acima de 8 vira um corte duplo (com 14, os 6 são duplos).
+  - **Final em 31/01**, em 5 jogos escolhidos pelos cortados. O campeão leva a taça, o cinturão e um selo no ranking.
+- **Por que deve funcionar:** dá história de um dia para o outro, com aliança, traição e gancho. Estreia na mesma noite do BBB 27, com nome, regras e visual próprios, de futebol.
+- **Risco:** alguém se sentir perseguido. O voto da torcida é para **ficar**, o bot nunca mostra quantos votos cada um levou contra, e dá para pedir dispensa sem perder ponto. Quem falta 2 ciclos seguidos vai direto para a lista.
+- **Quando desistir:** menos de 8 convocados até 10/01. Nesse caso, vira torneio de um fim de semana.
+- **Tamanho:** grande.
+
+#### E. Fecho Com (27/01 a 01/12): a casa nova da liga de amigos
+
+- **Em uma frase:** a cada rodada do Brasileirão, você fecha com **um** clube, e no turno não pode repetir.
+- **Como funciona:**
+  - *fecho com vasco*, no privado, até o primeiro jogo da rodada. O bot revela todos juntos numa imagem.
+  - Vitória do clube vale 3 e empate vale 1. Vitória por 3 gols ou mais dá +1. Se só você fechou com ele e ele ganhou, +1.
+  - **A graça:** o turno tem 19 rodadas e são 20 clubes. Você usa quase todos uma vez, então gastar o favorito cedo tem preço. No fim, vai ter que fechar com o lanterna, e talvez com o rival.
+  - Uma **dobra** por turno: a rodada vale 2x.
+  - São dois campeões, um por turno, mais o geral. Quem chega tarde disputa o segundo turno do zero.
+- **Por que deve funcionar:** uma mensagem por semana, o ano todo, ligada ao jogo de verdade que o grupo já vai assistir. É da família do "survivor" dos bolões americanos, mas sem eliminar ninguém.
+- **Dados:** só os placares. A football-data.org lista o Brasileirão entre as competições grátis, com placar atrasado, segundo guias de terceiros; o plano e os termos precisam ser conferidos no site antes de construir. O plano B é o admin digitar os placares.
+- **Risco:** jogo adiado. O palpite fica guardado e pontua quando o jogo acontecer.
+- **Quando desistir:** menos de 8 palpites por rodada nas 4 primeiras rodadas.
+- **Tamanho:** médio.
+
+### 64.5 O que muda na casa
+
+- **5 em cartaz:** a cada segunda, 5 jogos ficam em destaque no *ajuda*, escolhidos por voto do grupo entre 8. Os outros 38 continuam abrindo pelo comando. *surpresa* abre um dos 5, conforme quantos estão on-line.
+- **Noite do Jogo:** segunda e quinta, 21h. O bot abre a sala sozinho, 3 jogos em uns 30 minutos, com um campeão da noite. A partir de 11/01, é também o treino da Concentração. Vale criar um **evento do WhatsApp** no grupo: desde janeiro de 2026 ele aceita lembrete, e não gasta mensagem do bot.
+- **Ranking da semana:** zera no domingo. O da temporada continua.
+- **Pausa nos jogos novos até 31/01:** nada de jogo ou lista nova fora deste plano.
+- **Limite de mensagens:** no máximo 2 mensagens espontâneas do bot por dia no grupo. No privado, só resposta. O *avisar todos* fica para uma vez, na abertura da Concentração.
+
+### 64.6 Banco de reservas (decisão depois de 31/01)
+
+- **Álbum do Grupo:** figurinhas da **própria galera**, com número, posição e nota tirados das partidas, e edições brilhantes para feitos ("9 dias com o cinturão"). Um pacote por dia, mais um por vitória; repetida só serve para trocar com alguém. Foto só de quem mandar a sua. É a proposta com mais chance de durar, e também a que mais precisa de grupo ativo: sem gente para trocar, não anda.
+- **Corpo Mole** (seção 57): já está desenhado. É um bom jogo para abrir fevereiro.
+- **Desafio dos Times** (seção 44.6): continua esperando as decisões.
+
+### 64.7 Calendário
+
+| Quando | O que acontece |
+|---|---|
+| 22 a 29/12 | Ok do dono, raio-x e construção do pacote 1 |
+| Quarta, 30/12 | **Retrospectiva 2026** e **Cinturão** no ar |
+| Segunda, 04/01 | **Treino do Dia**, 5 em cartaz e primeira Noite do Jogo. Abre a convocação |
+| Domingo, 10/01 | Fecha a convocação |
+| Segunda, 11/01 | Começa **A Concentração** (estreia do BBB 27) |
+| Quarta, 27/01 | 1ª rodada do Brasileirão: começa o **Fecho Com** |
+| Domingo, 31/01 | Final da Concentração e balanço: o que fica, o que sai e quem entra do banco |
+
+**Pacotes de construção:** pacote 1 = Retrospectiva, Cinturão e *raio-x*. Pacote 2 = Treino do Dia, 5 em cartaz e Noite do Jogo. Pacote 3 = A Concentração. Pacote 4 = Fecho Com. Cada um vai ao ar sozinho; se um atrasar, os outros seguem.
+
+### 64.8 Metas
+
+| Medida | Meta em 31/01 |
+|---|---|
+| Pessoas diferentes por semana | Igual ou maior que a melhor semana do raio-x |
+| Dias com jogo por semana | 6 de 7 |
+| Quem voltou (jogou antes, parou 2 semanas ou mais e jogou de novo) | Metade dos que pararam |
+| Partidas canceladas | Menos de 1 em cada 5 |
+
+### 64.9 Recomendação
+
+Começar pelo **pacote 1**. A Retrospectiva só faz sentido até a virada do ano, chama quem saiu e termina com um convite. O Cinturão dá a quem voltou algo para fazer no mesmo minuto. Os dois usam dados que já existem. A Concentração é a maior aposta para estourar, mas precisa de gente de volta antes de abrir.
+
+### 64.10 Fica de fora
+
+- **Dinheiro, prêmio pago ou aposta:** o Fecho Com é só ponto.
+- **Fantasy completo como o Cartola** (escalar 11 e pontuar por lance): precisa de estatística por jogador, que não vem no plano grátis.
+- **Nome, marca ou visual do BBB, do Cartola ou da Kings League.**
+- **Mensagem diária no privado:** risco de bloqueio do número.
+- **Castigo que envergonha** quem perde.
+- **Foto de perfil sem a pessoa mandar.**
+- **Enquete nativa do WhatsApp para votar:** o bot não lê voto de enquete hoje. O voto segue por texto.
+- **A Sexta dentro dos jogos:** pela regra do dono, ela só aparece nas novidades, quando marcam o bot e no comando do admin.
+
+### 64.11 Fontes (22/12/2026)
+
+As páginas não abrem daqui (a rede bloqueia), então os achados vêm do título e do resumo da busca.
+
+- **Hábito e hora marcada:** [NPR: Wordle](https://www.npr.org/2022/01/12/1071840091), [CNBC: a psicologia do Wordle](https://www.cnbc.com/2022/02/15/bite-sized-fun-the-psychology-behind-your-sudden-wordle-obsession.html), [Smithsonian: por que o Wordle viralizou](https://www.smithsonianmag.com/smart-news/heres-why-the-word-game-wordle-went-viral-180979439/), [TechCrunch: fim do HQ Trivia](https://techcrunch.com/2020/02/14/hq-trivia-shuts-down), [Slidebean: o que houve com o HQ Trivia](https://slidebean.com/story/what-happened-to-hq-trivia-business-model).
+- **Sequência e ranking:** [Duolingo: a sequência](https://blog.duolingo.com/improving-the-streak), [Duolingo: sequência com amigo](https://blog.duolingo.com/product-lessons-friend-streak/), [Universidade de Hong Kong: ranking absoluto e relativo](https://hub.hku.hk/bitstream/10722/368255/1/content.pdf).
+- **Escolha demais:** [Game Developer](https://www.gamedeveloper.com/design/spoiled-for-choice-the-psychology-of-choice-overload-in-games-and-how-to-avoid-it), [Kotaku: modos abandonados do GTA Online](https://kotaku.com/gta-online-is-full-of-abandoned-modes-1822637245).
+- **Trazer de volta:** [Helpshift](https://www.helpshift.com/?p=46370), [GameRefinery](https://gamerefinery.com/four-ways-how-mobile-games-re-engage-lapsed-players), [TabNews: o bot que reviveu um grupo](https://www.tabnews.com.br/dumaz/desenvolvi-um-bot-para-meu-grupo-morto-de-whatsapp-agora-ele-reviveu-e-eu-nao-dou-conta-de-tanta-mensagem).
+- **Retrospectiva:** [Universidade da Virgínia: Spotify Wrapped](https://news.virginia.edu/node/385601), [MPR: por que o Wrapped é irresistível](https://www.mprnews.org/story/2023/12/08/npr-love-sharing-your-favorite-music-with-friends-people-are-into-spotify-wrapped).
+- **Formatos:** [UFWC: regras do campeão linear](https://www.ufwc.co.uk/rules), [survivor pool](https://poolgenius.teamrankings.com/nfl-survivor-pool-picks/articles/how-nfl-survivor-pools-work-rules-formats-tips/), [Kings League (Fast Company Brasil)](https://fastcompanybrasil.com/games/kings-league-a-liga-de-milhoes-que-voce-talvez-ainda-nao-conheca/), [BBB 26: a dinâmica da semana (Omelete)](https://www.omelete.com.br/series-tv/bbb-26-dinamica-semana-8-paredao-monstro-anjo), [Pokémon TCG Pocket: coleção e troca (Naavik)](https://naavik.co/digest/pokemon-tcg-collects-some-new-tricks/).
+- **Janeiro de 2027:** [fim do Cartola (Metrópoles)](https://www.metropoles.com/entretenimento/televisao/globo-encerra-cartola-fc-e-demite-cerca-de-30-funcionarios), [fim do Cartola (BP Money)](https://bpmoney.com.br/negocios/empresas/globo-encerra-cartola-fc-2026/), [BBB 27: datas (Exame)](https://exame.com/pop/quando-comeca-o-bbb-27-veja-as-datas-da-selecao-e-da-estreia/), [tabela do Brasileirão 2027 (Gazeta Esportiva)](https://www.gazetaesportiva.com/campeonatos/brasileiro-serie-a/cbf-tabela-brasileirao-2027-jogos-datas-confrontos/), [Copinha 2027 (Gazeta Esportiva)](https://www.gazetaesportiva.com/campeonatos/copa-sao-paulo/fpf-divulga-tabela-detalhada-da-copinha-2027-veja-datas-horarios-e-onde-assistir/).
+- **WhatsApp e dados:** [lembrete de evento e etiquetas (MobileBit)](https://www.mobilebit.com.br/tecnologia/2026/01/08/whatsapp-recebe-etiquetas-para-grupos-lembretes-de-eventos-e-figurinhas-em-texto/), [como evitar bloqueio (Hora de Codar)](https://horadecodar.com.br/evitar-banimento-whatsapp-api/), [football-data.org: plano grátis (The Stats API)](https://www.thestatsapi.com/blog/football-data-org-free-tier-limits-2026).
+
+### 64.12 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Pacote 1 | Retrospectiva 2026, Cinturão e *raio-x* | Aguarda o ok do dono |
+| Pacote 2 | Treino do Dia, 5 em cartaz e Noite do Jogo | Aguarda o ok do dono |
+| Pacote 3 | A Concentração | Aguarda o ok do dono |
+| Pacote 4 | Fecho Com | Aguarda o ok do dono |
