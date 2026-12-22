@@ -24,7 +24,7 @@ export function adminHelpText(site: string): string {
     '• *noite do jogo* — abre a noite agora, sem esperar segunda ou quinta',
     '• *abrir concentração* (ou *abrir concentração 11/01*) · *encerrar concentração* — o reality de 3 semanas',
     '• *retrospectiva* — a do grupo (a pessoal é *minha retrospectiva*, para todos)',
-    '• No privado: *raio-x* — quais grupos esfriaram, quem sumiu e que jogos puxam gente',
+    '• No privado: *raio-x* — partidas, pessoas e dias com jogo por semana, em cada grupo',
     '• Fecho Com, no privado: *fecho admin* explica · *fecho rodada 1 28/01 19:00: Flamengo x Vasco, ...* · *fecho placar 1: Flamengo 2 x 1 Vasco*',
     '',
     '*Punição no ranking* (só com trapaça comprovada)',
