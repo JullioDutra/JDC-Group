@@ -1,3 +1,4 @@
+import { extractRule } from './regras';
 import { normalize } from './text';
 import type { MetricKey, PlayerProfile, RestrictionKind } from './types';
 import { LEAGUES, leagueFitsRegion, type ClubRegion, type LeagueId } from './teams';
@@ -223,6 +224,8 @@ export interface Twists {
   hard: boolean;
   /** Só clubes desta liga ("1 brasileirão", "3 premier"). */
   league?: LeagueId;
+  /** Regra extra ("3 rodado", "1 maluco"): id em regras.ts ou 'surpresa'. */
+  rule?: string;
 }
 
 /** Como o grupo pede cada liga (sem acento). As frases mais longas primeiro. */
@@ -290,9 +293,17 @@ export function parseModeChoice(
     else if (['dificil', 'hard', 'raiz', 'hardcore'].includes(w) && words.length > 1) twists.hard = true;
     else if (!['as', 'a', 'modo', 'tema'].includes(w)) rest.push(w);
   }
-  const full = rest.join(' ');
+  let full = rest.join(' ');
   if (!full) return undefined;
   const byName = (x: string) => MODES.find((m) => normalize(m.name) === x || m.id === x);
+  // Regra extra ("1 sem conterraneo", "aleatorio maluco"). O nome do tema vem antes ("rodados" é o tema 12).
+  if (!byName(full)) {
+    const found = extractRule(full);
+    if (found.rule && found.rest && found.rule !== 'teto') {
+      full = found.rest;
+      twists.rule = found.rule;
+    }
+  }
   // "brasileirao" sozinho (ou "rei do brasileirao") é o tema 14, não a liga.
   const { rest: choice, league } = byName(full) ? { rest: full, league: undefined } : extractLeague(full);
   if (!choice) return undefined;

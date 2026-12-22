@@ -1,3 +1,5 @@
+import { cmName } from '../party/corpomole';
+import { getRivalCm } from '../party/content/corpomole';
 import { getPiorClub } from '../party/content/piortime';
 import { PIOR_SLOTS, piorLineup } from '../party/piortime';
 import { getMode, MODES } from '../game/modes';
@@ -30,6 +32,18 @@ const pickText = (p: Pick | null | undefined) => (p ? `${p.name}${Number.isFinit
 
 export function imageAsText(spec: ImageSpec): string | null {
   switch (spec.kind) {
+    case 'retro':
+      return [
+        `🎬 Retrospectiva ${spec.year}: ${spec.name}`,
+        `*${spec.title}*: ${spec.why}`,
+        spec.stats.map((s) => `${s.value} ${s.label}`).join(' · '),
+        ...spec.lines.map((l) => `${l.label}: ${l.value} (${l.note})`),
+        spec.footer,
+      ].join('\n');
+    case 'cinturao':
+      return [`🥇 Cinturão: ${spec.mode === 'vago' ? 'sem dono' : `${spec.holder}, há ${spec.days} dia(s), ${spec.defenses} defesa(s)`}`, spec.headline ?? '', ...spec.lines].filter(Boolean).join('\n');
+    case 'cartaz':
+      return [`*${spec.title}*`, spec.subtitle ?? '', ...spec.rows.map((r) => `${r.mark ? `${r.mark} ` : ''}${r.head}${r.value ? `: ${r.value}` : ''}${r.note ? ` (${r.note})` : ''}`), spec.footer ?? ''].filter(Boolean).join('\n');
     case 'help':
       return helpText(GAME_NAME_FOR_TEXT);
     case 'modes':
@@ -143,6 +157,19 @@ export function imageAsText(spec: ImageSpec): string | null {
         .map((jids, t) => `*Dupla ${t + 1}*: ${jids.map((j) => firstName(st.players.find((p) => p.jid === j)?.name ?? '?')).join(' e ')} · ${scores[t]} rodada${scores[t] === 1 ? '' : 's'}`)
         .concat(spec.phase === 'rodada' || spec.phase === 'resultado' ? st.clues.map((c) => `D${c.team + 1}: ${c.text ?? '(sem dica)'}${c.guess ? ` → ${c.guess}` : ''}`) : [])
         .join('\n');
+    }
+    case 'corpomole': {
+      const s = spec.state;
+      const name = (j: string) => `${s.shirts[j]} ${cmName(s, j)}`;
+      return [
+        `*Corpo Mole* · Nós ${s.goals[0]} x ${s.goals[1]} ${getRivalCm(s.rival).name}`,
+        spec.note ?? '',
+        ...s.plays.filter((p) => p.goal !== null).map((p) => {
+          const soft = p.picked.filter((j) => p.choices[j] === 'amarela');
+          const end = p.kind === 'ataque' ? (p.goal ? 'gol nosso' : 'perdemos') : p.goal ? 'gol deles' : 'salvamos';
+          return `${p.minute}' ${p.name}: ${end} (${p.picked.map(name).join(', ')})${spec.view === 'replay' && soft.length ? ` 🧳 amarelou: ${soft.map(name).join(', ')}` : ''}`;
+        }),
+      ].filter(Boolean).join('\n');
     }
     case 'pranchetaBoard': {
       const st = spec.state;

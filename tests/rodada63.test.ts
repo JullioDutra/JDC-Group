@@ -96,5 +96,7 @@ test('Pior Time: nomes novos do Botafogo (plano 63), com fonte', () => {
 
 test('Pior Time: o total sobe para 459 e as novidades não mudam', () => {
   assert.equal(PIOR_CLUBS.reduce((a, c) => a + c.candidates.length, 0), 459);
-  assert.equal(NEWS[0].id, '2026-12-11d');
+  // Pedido do dono: mudança de nomes do Pior Time não vai para as novidades.
+  const newer = NEWS.slice(0, NEWS.findIndex((n) => n.id === '2026-12-11d'));
+  assert.ok(!newer.some((n) => n.items.some((i) => /Pior Time/.test([i.head, ...i.lines].join(' ')))));
 });

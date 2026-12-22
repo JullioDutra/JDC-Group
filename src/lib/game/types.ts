@@ -84,6 +84,8 @@ export interface Restriction {
   kind: RestrictionKind;
   /** id do clube/seleção em teams.ts */
   teamId?: string;
+  /** Regra extra da rodada (id em regras.ts): "só rodado", "sem conterrâneo"... */
+  rule?: string;
 }
 
 export interface Pick {
@@ -92,6 +94,8 @@ export interface Pick {
   value: number;
   /** Outras formas pelas quais o mesmo jogador foi pedido (ex.: o que foi digitado). */
   aliases?: string[];
+  /** País (id da seleção), para a regra "volta ao mundo". */
+  nation?: string;
 }
 
 export type Side = 0 | 1; // 0 = anfitrião, 1 = desafiante
@@ -115,6 +119,8 @@ export interface MatchOptions {
   hard?: boolean;
   /** Só clubes de uma liga ("1 brasileirão"): br, eng, esp, ita, ger, fra, arg. */
   league?: 'br' | 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'arg';
+  /** Regra extra (id em regras.ts) ou 'surpresa' (uma por rodada). */
+  rule?: string;
 }
 
 export interface MatchState {
@@ -197,7 +203,9 @@ export type PartyGame =
   | 'abecedario'
   | 'piortime'
   | 'bingo'
-  | 'rara';
+  | 'rara'
+  | 'corpomole'
+  | 'desafiotimes';
 
 export interface PartyPlayer {
   jid: string;
@@ -225,6 +233,8 @@ export interface PartyBase {
   warned: string[];
   /** Pausa entre rodadas: a resposta foi revelada e a próxima ainda não começou. */
   intermission?: boolean;
+  /** Temperos (plano 65): turbo, virada e placar secreto. */
+  spices?: Array<'turbo' | 'virada' | 'secreto'>;
 }
 
 export interface EscalacaoParty extends PartyBase {
@@ -323,6 +333,7 @@ export interface DraftPick {
   club: string;
   strength: number;
   aliases?: string[];
+  nation?: string;
 }
 
 /**
@@ -335,6 +346,13 @@ export interface MelhorTimeParty extends PartyBase {
   judge: 'ia' | 'votacao';
   /** "difícil": sorteia também clubes de nível 3. */
   hard?: boolean;
+  /** Tema (plano 65): regra fixa (id em regras.ts) ou 'surpresa' (uma por rodada, em `rules`). */
+  rule?: string;
+  rules?: string[];
+  /** De onde saem os times: todos os clubes, uma liga, seleções ou um clássico (cada um com o seu clube). */
+  source?: 'selecoes' | 'classico' | 'br' | 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'arg';
+  /** Clássico: o clube de cada lado (índice em players). */
+  rivals?: [string, string];
   phase: 'draft' | 'voting' | 'done';
   round: number; // -1 no lobby, 0..5
   clubs: string[];
@@ -437,11 +455,13 @@ export interface DraftParty extends PartyBase {
   round: number;
   totalRounds: number;
   /** Regra de cada rodada: posição + restrição (letra, clube ou seleção). */
-  rules: Array<{ pos: Position; kind: 'letter' | 'club' | 'nation' | 'none'; value: string; label: string }>;
+  rules: Array<{ pos: Position; kind: 'letter' | 'club' | 'nation' | 'none'; value: string; label: string; rule?: string }>;
+  /** Tema (plano 65): regra extra em todas as rodadas, ou 'surpresa'. */
+  rule?: string;
   /** Ordem de quem escolhe nesta rodada (serpente) e quem está na vez. */
   sequence: string[];
   pick: number;
-  picks: Record<string, Array<{ name: string; key: string } | null>>;
+  picks: Record<string, Array<{ name: string; key: string; nation?: string; strength?: number } | null>>;
   used: string[];
   /** Votos: quem votou → índice do time (em players). */
   votes: Record<string, number>;
@@ -1169,7 +1189,89 @@ export interface CampeonatoParty extends PartyBase {
   closed: boolean;
 }
 
+/** Um lance do Corpo Mole. */
+export interface CorpoMolePlay {
+  minute: number;
+  kind: 'ataque' | 'defesa';
+  name: string;
+  captain: string;
+  picked: string[];
+  /** Escolha de cada escalado no privado (quem não manda, capricha). */
+  choices: Record<string, 'capricha' | 'amarela'>;
+  /** Saiu gol (nosso no ataque, deles na defesa)? null = ainda não aconteceu. */
+  goal: boolean | null;
+}
+
+export type PenaltyCorner = 'esquerda' | 'meio' | 'direita' | 'isolar' | 'frango';
+
+/**
+ * Corpo Mole (planos 57 e 65): o grupo inteiro é um time na final; em segredo,
+ * 1 ou 2 pegaram a mala e querem perder sem ser descobertos.
+ */
+export interface CorpoMoleParty extends PartyBase {
+  game: 'corpomole';
+  phase: 'escala' | 'decide' | 'var' | 'penescala' | 'pencobra' | 'final';
+  /** Lance atual (0 a 5); 6 = pênaltis em diante. */
+  round: number;
+  totalRounds: number;
+  /** Número da camisa de cada um. */
+  shirts: Record<string, number>;
+  moles: string[];
+  rival: string;
+  /** Ordem da braçadeira. */
+  order: string[];
+  plays: CorpoMolePlay[];
+  /** [nós, eles] */
+  goals: [number, number];
+  expelled: string | null;
+  /** Voto do intervalo e o VAR final: quem votou → em quem ('segue' = ninguém). */
+  halfVotes: Record<string, string>;
+  finalVotes: Record<string, string>;
+  /** Pênaltis: cobradores, goleiro, cantos e o resultado. */
+  kickers?: string[];
+  keeper?: string;
+  corners?: Record<string, PenaltyCorner>;
+  shootout?: { us: number; them: number; lines: string[]; soft: string[] };
+  /** Resultado do jogo: true = o time ganhou. */
+  won: boolean | null;
+}
+
+export type TimeChallenge = 'elenco' | 'ponte' | 'gringo' | 'craque' | 'artilheiro' | 'escalacao';
+
+/** Um confronto do Desafio dos Times. b = null: passou direto. */
+export interface TimeTie {
+  a: string;
+  b: string | null;
+  winner: string | null;
+  /** Como passou ("completou em 21s", "Messi, a maior fama"). */
+  how: string;
+}
+
+/** Desafio dos Times (planos 44.6 e 65): mata-mata, cada um com um clube sorteado. */
+export interface DesafioTimesParty extends PartyBase {
+  game: 'desafiotimes';
+  /** Só clubes da Série A no sorteio (os 12 grandes e os médios). */
+  onlyBig: boolean;
+  clubs: Record<string, string>;
+  /** Fase atual (0 = primeira) e quantas são. */
+  round: number;
+  totalRounds: number;
+  ties: TimeTie[];
+  history: Array<{ challenge: TimeChallenge; ties: TimeTie[] }>;
+  challenge: TimeChallenge | null;
+  /** Ordem dos desafios da partida. */
+  deck: TimeChallenge[];
+  /** Morte súbita: quem ficou empatado cita qualquer jogador do seu clube. */
+  golden: boolean;
+  openedAt: number;
+  entries: Record<string, { names: Array<{ key: string; name: string; value: number; slot?: Position }> }>;
+  /** Jogadores que cada um já usou na partida. */
+  used: Record<string, string[]>;
+}
+
 export type PartyState =
+  | CorpoMoleParty
+  | DesafioTimesParty
   | EscalacaoParty
   | Top10Party
   | QuizParty
@@ -1346,6 +1448,14 @@ export type ImageSpec =
   /** Grade Rara: a grade com a casa da rodada, e a revelação das respostas. */
   | { kind: 'raraBoard'; state: RaraParty; final: boolean }
   | { kind: 'raraReveal'; cell: string; title: string; groups: Array<{ name: string; count: number; who: string[]; ok: boolean; tag: string; pts: number }>; missed: string | null; round: number; total: number }
+  /** Retrospectiva do ano: da pessoa ou do grupo (plano 65). */
+  | { kind: 'retro'; year: number; scope: 'pessoa' | 'grupo'; name: string; group: string; title: string; why: string; stats: Array<{ label: string; value: string }>; lines: Array<{ label: string; value: string; note: string }>; footer: string }
+  /** Cinturão do grupo: dono, dias, defesas e a disputa aberta. */
+  | { kind: 'cinturao'; mode: 'dono' | 'troca' | 'defesa' | 'vago'; holder: string; group: string; days: number; defenses: number; record: { name: string; days: number } | null; lines: string[]; headline?: string }
+  /** Cartaz genérico das novidades do plano 65 (noite, semana, treino, concentração, fecho). */
+  | { kind: 'cartaz'; tag: string; title: string; subtitle?: string; rows: Array<{ mark?: string; head: string; note?: string; value?: string; highlight?: boolean }>; footer?: string; accent?: 'lime' | 'blue' | 'orange' | 'gold' }
+  /** Corpo Mole: placar e lances; no replay, mostra quem amarelou. */
+  | { kind: 'corpomole'; view: 'placar' | 'var' | 'replay'; state: CorpoMoleParty; note?: string }
   | { kind: 'pranchetaBoard'; phase: 'rodada' | 'revelacao' | 'final'; state: PranchetaParty }
   | { kind: 'textBoard'; game: PartyGame; title: string; subtitle: string; rows: Array<{ head: string; lines: string[]; color?: string; highlight?: boolean }>; /** Etiqueta do canto (padrão: nome do jogo). */ pill?: string }
   /** Cravada: a pergunta da rodada (lista + posição pedida). */

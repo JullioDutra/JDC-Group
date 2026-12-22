@@ -4,6 +4,7 @@ import { firstName, looksLikePlayerName, normalize } from '../game/text';
 import type { AlfabetoParty, IncomingMessage, Outgoing, PartyPlayer, PlayerProfile, Position } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, activePlayers, freshPick, pendingResults, react, schedule, text, pauseBeforeNext } from './common';
 import { scoreImage } from './quiz';
+import { settleDouble } from './temperos';
 
 /**
  * Alfabeto ("um goleiro para cada letra", do Projeto Trivia): a cada rodada
@@ -144,6 +145,7 @@ export function closeAlfabetoRound(state: AlfabetoParty, deps: PartyDeps, reason
 }
 
 export function finishAlfabeto(state: AlfabetoParty, reason = ''): Outgoing[] {
+  settleDouble(state);
   state.status = 'FINISHED';
   state.deadline = null;
   state.timerToken = null;

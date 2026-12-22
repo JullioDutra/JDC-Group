@@ -4,6 +4,7 @@ import { PARTY_CONFIG, PartyDeps, Save, activePlayers, answerMatches, award, pen
 import { INTRUSO_SETS, getIntrusoSet, type IntrusoSet } from './content/intruso';
 import { INTRUSO_CLUBE_ROUNDS, INTRUSO_CLUBE_SAMPLE, buildClubSets } from './intruso-clube';
 import type { LeagueId } from '../game/teams';
+import { settleDouble } from './temperos';
 
 /**
  * Intruso (regra de 18/11/2026): o bot mostra 5 nomes (A a E); 4 têm algo em
@@ -175,6 +176,7 @@ export function intrusoTimeout(state: IntrusoParty, deps: PartyDeps): Outgoing[]
 }
 
 export function finishIntruso(state: IntrusoParty, reason = ''): Outgoing[] {
+  settleDouble(state);
   state.status = 'FINISHED';
   state.deadline = null;
   state.timerToken = null;

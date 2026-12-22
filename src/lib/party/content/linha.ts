@@ -4,6 +4,7 @@ import { TIMELINE_R14 } from './rodada14';
 import { TIMELINE_R16 } from './rodada16';
 import { TIMELINE_R24 } from './rodada24';
 import { TIMELINE_R26 } from './rodada26';
+import { TIMELINE_R65 } from './rodada65';
 
 /**
  * Linha do Tempo: eventos com ano. A cada rodada saem 4 eventos de anos
@@ -270,6 +271,7 @@ export const TIMELINE: TimelineEvent[] = [
   ...TIMELINE_R16,
   ...TIMELINE_R24,
   ...TIMELINE_R26,
+  ...TIMELINE_R65,
 ];
 
 export function getEvent(id: string): TimelineEvent | undefined {

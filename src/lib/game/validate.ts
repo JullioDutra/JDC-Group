@@ -2,13 +2,14 @@ import { GameMode, metricValue } from './modes';
 import { NATIONS, clubsIn, drawLeagueTeams, drawTeams, getTeam, isFromNation, playedForClub, type LeagueId, type Team } from './teams';
 import { MetricKey, PlayerProfile, POSITION_LABEL, Position, Restriction, SLOTS } from './types';
 import type { LookupContext } from '../players/types';
+import { drawRule, getRule, type Mate } from './regras';
 
 /**
  * Regras de escalação compartilhadas pelo 1 x 1 e pela Escalação em Grupo:
  * posição, clube/seleção sorteados e dado confiável no tema.
  */
 /** `kind`: o que deu errado; 'data' (falta o número do tema) não é culpa de quem jogou e não gasta tentativa. */
-export type Verdict = { ok: true; value: number } | { ok: false; reason: string; kind: 'position' | 'club' | 'country' | 'data' };
+export type Verdict = { ok: true; value: number } | { ok: false; reason: string; kind: 'position' | 'club' | 'country' | 'data' | 'rule' };
 
 /** Tentativas por vez: nome inexistente, repetido, posição ou clube/seleção errados gastam uma. */
 export const PICK_TRIES = 3;
@@ -45,6 +46,7 @@ export function checkPick(
   restriction: Restriction | undefined,
   mode: GameMode,
   now: Date,
+  mates: Mate[] = [],
 ): Verdict {
   if (!profile.positions.includes(slot)) {
     const actual = profile.positions.map((p) => POSITION_LABEL[p]).join('/');
@@ -56,6 +58,8 @@ export function checkPick(
   if (team && restriction?.kind === 'country' && !isFromNation(team, profile.nationality)) {
     return { ok: false, kind: 'country', reason: `*${profile.name}* não é da seleção *${team.name}*${profile.nationality ? ` (é de ${profile.nationality})` : ''}.` };
   }
+  const broken = ruleProblem(profile, slot, restriction, mates);
+  if (broken) return { ok: false, kind: 'rule', reason: broken };
   const value = metricValue(profile, mode.metric, now);
   if (value === null) {
     return { ok: false, kind: 'data', reason: `Não tenho um dado confiável de ${mode.tagline.split(' · ')[0].toLowerCase()} para *${profile.name}*.` };
@@ -68,7 +72,35 @@ export function checkPick(
  * `league` (extra "brasileirão", "premier"...): só clubes da liga, misturando
  * gigantes, médios e raiz (o "difícil" puxa mais para a raiz).
  */
-export function drawRestrictions(mode: GameMode, rng: () => number, hard = false, league?: LeagueId): Restriction[] {
+export function drawRestrictions(mode: GameMode, rng: () => number, hard = false, league?: LeagueId, rule?: string): Restriction[] {
+  const drawn = drawTeamsFor(mode, rng, hard, league);
+  return rule ? withRule(drawn, mode, rng, rule) : drawn;
+}
+
+/** Regra extra (plano 65): a mesma em todas as rodadas ou, na 'surpresa', uma por rodada. */
+function withRule(drawn: Restriction[], mode: GameMode, rng: () => number, rule: string): Restriction[] {
+  const used: string[] = [];
+  return drawn.map((r) => {
+    const club = r.kind === 'club' ? getTeam(r.teamId) : undefined;
+    const fixed = getRule(rule);
+    // "Sem conterrâneo" não existe em rodada de seleção: aí a rodada fica sem regra.
+    if (fixed) return fixed.needsClub && !club ? r : { ...r, rule: fixed.id };
+    const id = drawRule(rng, { club, metric: mode.metric, avoid: used });
+    used.push(id);
+    return { ...r, rule: id };
+  });
+}
+
+/** A escolha quebra a regra extra da rodada? Devolve o motivo, já em frase. */
+export function ruleProblem(profile: PlayerProfile, slot: Position, restriction: Restriction | undefined, mates: Mate[] = []): string | null {
+  const rule = getRule(restriction?.rule);
+  if (!rule) return null;
+  const club = restriction?.kind === 'club' ? getTeam(restriction.teamId) : undefined;
+  const why = rule.check({ profile, pos: slot, club, mates });
+  return why ? `Regra *${rule.name}*: *${profile.name}* ${why}.` : null;
+}
+
+function drawTeamsFor(mode: GameMode, rng: () => number, hard: boolean, league?: LeagueId): Restriction[] {
   // Nenhum tema do jogo usa "livre" (teste garante); 'none' fica só para os testes do motor.
   if (mode.restriction === 'none') return SLOTS.map(() => ({ kind: 'none' }));
   const kind = mode.restriction;
@@ -80,7 +112,9 @@ export function drawRestrictions(mode: GameMode, rng: () => number, hard = false
 export function restrictionLine(restriction: Restriction | undefined): string {
   const team = getTeam(restriction?.teamId);
   if (!team) return '';
-  return restriction?.kind === 'club' ? `Clube da rodada: *${team.name}*\n` : `Seleção da rodada: *${team.name}*\n`;
+  const rule = getRule(restriction?.rule);
+  const extra = rule ? `Regra: *${rule.short}*\n` : '';
+  return (restriction?.kind === 'club' ? `Clube da rodada: *${team.name}*\n` : `Seleção da rodada: *${team.name}*\n`) + extra;
 }
 
 /**

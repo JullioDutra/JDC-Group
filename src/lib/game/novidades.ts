@@ -32,6 +32,54 @@ export const NEWS_LINE = 'Atualização instalada. Pelos meus cálculos, vocês 
 export const NEWS_LINE_MAX = 48;
 export const NEWS: News[] = [
   {
+    id: '2026-12-22',
+    date: '22/12',
+    pose: 'comemorando',
+    line: 'A maior atualização até hoje. Pelos meus cálculos, alguém aqui vai fazer corpo mole e jurar que não.',
+    items: [
+      {
+        head: 'Jogo novo: Corpo Mole',
+        lines: [
+          'Vocês são um time só. Um está vendido',
+          'O capitão escala; cada um decide no privado',
+          'Perdeu? Votem em quem amarelou',
+          'De 4 a 10 pessoas: abrir corpo mole',
+        ],
+      },
+      {
+        head: 'Jogo novo: Desafio dos Times',
+        lines: [
+          'Copa de clubes: todos jogam ao mesmo tempo',
+          'Cada fase tem um desafio diferente',
+          'Time menor precisa de menos: dá zebra',
+          'De 4 a 16 pessoas: abrir desafio dos times',
+        ],
+      },
+      {
+        head: 'Melhor Time com tema',
+        lines: [
+          'iniciar melhor time sem conterrâneo',
+          'Ou: volta ao mundo, iniciais, fiel, teto...',
+          'Dá para juntar com liga e votação',
+          'A lista toda: temas melhor time',
+        ],
+      },
+      {
+        head: 'Regra extra nos outros jogos',
+        lines: [
+          'Duelo: 7 rodado, 1 maluco',
+          'Draft: abrir draft das antigas',
+          'Quiz e cia.: turbo, virada, placar secreto',
+          'Exemplo: abrir quem é turbo virada',
+        ],
+      },
+      {
+        head: 'Conteúdo novo',
+        lines: ['327 itens novos em 11 jogos', 'Quem É, Conexões, Quiz, Emoji, Caô e mais'],
+      },
+    ],
+  },
+  {
     id: '2026-12-11d',
     date: '11/12',
     pose: 'comemorando',

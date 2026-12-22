@@ -5,6 +5,7 @@ import type { DraftParty, IncomingMessage, Outgoing, PartyPlayer, PlayerProfile,
 import { POSITION_LABEL } from '../game/types';
 import { PARTY_CONFIG, PartyDeps, Save, award, freshPick, pendingResults, react, schedule, shuffle, text, warnOnce } from './common';
 import { safeName } from '../images/glyphs';
+import { drawRule, getRule, nationKey } from '../game/regras';
 
 /**
  * Draft da Resenha (do "Draft 5x5" do Projeto Trivia): até 8 pessoas, ordem em
@@ -14,8 +15,8 @@ import { safeName } from '../images/glyphs';
 export const DRAFT_POSITIONS: Position[] = ['GOL', 'DEF', 'MEI', 'ATA', 'ATA'];
 export const DRAFT_VOTE_SECONDS = 90;
 
-export function newDraft(): Pick<DraftParty, 'game' | 'phase' | 'round' | 'totalRounds' | 'rules' | 'sequence' | 'pick' | 'picks' | 'used' | 'votes'> {
-  return { game: 'draft', phase: 'draft', round: -1, totalRounds: PARTY_CONFIG.draft.rounds!, rules: [], sequence: [], pick: 0, picks: {}, used: [], votes: {} };
+export function newDraft(rule?: string): Pick<DraftParty, 'rule' | 'game' | 'phase' | 'round' | 'totalRounds' | 'rules' | 'sequence' | 'pick' | 'picks' | 'used' | 'votes'> {
+  return { ...(rule ? { rule } : {}), game: 'draft', phase: 'draft', round: -1, totalRounds: PARTY_CONFIG.draft.rounds!, rules: [], sequence: [], pick: 0, picks: {}, used: [], votes: {} };
 }
 
 export const DRAFT_RULES = [
@@ -24,13 +25,13 @@ export const DRAFT_RULES = [
   'No fim, todo o grupo vota no melhor time (ninguém vota no próprio).',
 ];
 
-function drawRules(rng: () => number, seen?: string[]): DraftParty['rules'] {
+function drawRules(rng: () => number, seen?: string[], extra?: string): DraftParty['rules'] {
   // Toda rodada tem um time (clube ou seleção): não existe rodada "livre" nem só de letra.
   const kinds = shuffle<DraftParty['rules'][number]['kind']>(['club', 'nation', 'club', 'nation', 'club'], rng);
   // Clubes e seleções que o grupo ainda não teve no Draft primeiro.
   const clubs = freshPick(CLUBS.filter((t) => t.tier <= 1), (t) => `club:${t.id}`, 3, rng, seen);
   const nations = freshPick(NATIONS.filter((t) => t.tier <= 1), (t) => `nation:${t.id}`, 2, rng, seen);
-  return DRAFT_POSITIONS.map((pos, i) => {
+  const rounds: DraftParty['rules'] = DRAFT_POSITIONS.map((pos, i) => {
     const kind = kinds[i];
     const posLabel = POSITION_LABEL[pos];
     if (kind === 'club') {
@@ -40,6 +41,16 @@ function drawRules(rng: () => number, seen?: string[]): DraftParty['rules'] {
     const n = nations.shift()!;
     return { pos, kind, value: n.id, label: `${posLabel} da seleção ${n.name}` };
   });
+  if (!extra) return rounds;
+  const used: string[] = [];
+  return rounds.map((r) => {
+    const club = r.kind === 'club' ? getTeam(r.value) : undefined;
+    const id = getRule(extra) ? extra : drawRule(rng, { club, avoid: used });
+    const rule = getRule(id)!;
+    if (rule.needsClub && !club) return r; // "sem conterrâneo" não existe na rodada de seleção
+    used.push(id);
+    return { ...r, rule: id };
+  });
 }
 
 const snake = (state: DraftParty, round: number) => {
@@ -48,7 +59,7 @@ const snake = (state: DraftParty, round: number) => {
 };
 
 export function startDraft(state: DraftParty, deps: PartyDeps): Outgoing[] {
-  state.rules = drawRules(deps.rng, deps.seen);
+  state.rules = drawRules(deps.rng, deps.seen, state.rule);
   state.status = 'PLAYING';
   state.phase = 'draft';
   state.round = 0;
@@ -62,7 +73,8 @@ export function startDraft(state: DraftParty, deps: PartyDeps): Outgoing[] {
 function turnPrompt(state: DraftParty, deps: PartyDeps, header: boolean): Outgoing[] {
   const p = state.players.find((x) => x.jid === state.sequence[state.pick])!;
   const rule = state.rules[state.round];
-  const head = header ? `*Rodada ${state.round + 1}/${state.totalRounds}* · ${rule.label}\n` : '';
+  const extra = getRule(rule.rule);
+  const head = header ? `*Rodada ${state.round + 1}/${state.totalRounds}* · ${rule.label}\n${extra ? `📌 Regra: *${extra.short}*\n` : ''}` : '';
   return [
     text(`${head}Vez de *${firstName(p.name)}*. ${PARTY_CONFIG.draft.seconds}s.`),
     schedule(state, PARTY_CONFIG.draft.seconds, deps.now.getTime(), 'dr'),
@@ -101,8 +113,14 @@ export async function draftAnswer(state: DraftParty, player: PartyPlayer, msg: I
   if (state.used.includes(key) || state.used.includes(typedKey)) return [text(`❌ *${who}*: ${profile.name} já foi escolhido. Manda outro.`)];
   const problem = ruleProblem(state.rules[state.round], profile, typed);
   if (problem) return [text(`❌ *${who}*: ${profile.name} ${problem}. Manda outro.`)];
+  const round = state.rules[state.round];
+  const extra = getRule(round.rule);
+  const mates = (state.picks[player.jid] ?? []).flatMap((p) => (p ? [p] : []));
+  const broken = extra?.check({ profile, pos: round.pos, club: round.kind === 'club' ? getTeam(round.value) : undefined, mates });
+  if (extra && broken) return [text(`❌ *${who}*: ${profile.name} ${broken}. Regra: *${extra.short}*. Manda outro.`)];
 
-  state.picks[player.jid][state.round] = { name: profile.name, key };
+  const nation = nationKey(profile.nationality);
+  state.picks[player.jid][state.round] = { name: profile.name, key, ...(nation ? { nation } : {}), strength: profile.peakValueEurM ?? 0 };
   state.used.push(key);
   if (typedKey !== key) state.used.push(typedKey);
   player.missed = 0;

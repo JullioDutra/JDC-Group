@@ -21,10 +21,12 @@ import {
   Top10Party,
 } from '../game/types';
 import { PICK_TRIES, checkPick, drawRestrictions, playContext, restrictionLine } from '../game/validate';
+import { extractRule, getRule, nationKey } from '../game/regras';
 import type { Store } from '../store/types';
 import {
   LEADING_ARTICLE,
   PARTY_CONFIG,
+  PAUSE_SECONDS,
   PartyDeps,
   activePlayers,
   editDistance,
@@ -42,6 +44,8 @@ import { INTRUSO_SETS } from './content/intruso';
 import { WHOIS } from './content/whois';
 import type { ContentCategory } from '../game/types';
 import { TOP10_CATEGORIES, TOP10_LISTS, getTop10List, top10Theme } from './top10-lists';
+import { RIVALS, melhorTimeTheme, parseMelhorTimeOptions, ruleLabel } from './temas';
+import { SPICE_TEXT, SPICY_GAMES, type Spice, applySpices, splitSpices, watchSpices } from './temperos';
 import { melhorTimeAnswer, melhorTimeTimeout, melhorTimeVote, newMelhorTime, startMelhorTime } from './melhortime';
 import { ALFABETO_RULES, alfabetoAnswer, closeAlfabetoRound, finishAlfabeto, newAlfabeto, openAlfabetoRound, startAlfabeto } from './alfabeto';
 import { CHUTE_RULES, chuteAnswer, closeChuteRound, finishChute, newChute, openChuteRound, startChute } from './chute';
@@ -84,6 +88,8 @@ import { PACK_LABEL, maletaPackOf } from './content/maletas';
 import { newMaleta } from './maleta';
 import { newBingo } from './bingo';
 import { newRara } from './rara';
+import { newCorpoMole } from './corpomole';
+import { newDesafioTimes } from './desafiotimes';
 import { ONE_X_ONE, freshFirst, freshPick } from './common';
 
 const LOBBY_TTL_MS = 15 * 60_000;
@@ -98,7 +104,17 @@ const IDLE_TTL_MS = 20 * 60_000;
 // ---------- Início ----------
 
 /** "abrir sala", "jogo em grupo", "escalação em grupo" (+ tema) · "top 10" (+ categoria). */
-export function parsePartyStart(norm: string): { game: PartyGame; rest: string } | null {
+export function parsePartyStart(norm: string): { game: PartyGame; rest: string; spices?: Spice[] } | null {
+  // Temperos no fim ("abrir quem é turbo virada"): só nos jogos de pergunta.
+  const { rest, spices } = splitSpices(norm);
+  if (spices.length) {
+    const spicy = parsePartyCommand(rest);
+    if (spicy && SPICY_GAMES.includes(spicy.game)) return { ...spicy, spices };
+  }
+  return parsePartyCommand(norm);
+}
+
+function parsePartyCommand(norm: string): { game: PartyGame; rest: string } | null {
   // Só abre sala se o que vier depois for vazio ou uma opção válida: assim
   // "top 10 melhores do mundo" ou "abrir sala de aula" na conversa não abrem nada.
   const top = norm.match(/^(abrir )?top ?10( (.*))?$/);
@@ -131,7 +147,11 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   if (cx) return { game: 'conexoes', rest: cx[5] ?? '' };
   const st = norm.match(/^(abrir|jogar) (o )?(stop|adedonha|adedanha)( (futebol|geral|conhecimentos gerais))?$/);
   if (st) return { game: 'stop', rest: st[5] ?? '' };
-  if (/^(abrir|jogar) (o )?draft( da resenha)?$/.test(norm)) return { game: 'draft', rest: '' };
+  const dr = norm.match(/^(abrir|jogar) (o )?draft( da resenha)?(?: (.+))?$/);
+  if (dr) {
+    const found = extractRule(dr[4] ?? '');
+    return found.rest ? null : { game: 'draft', rest: found.rule ?? '' };
+  }
   const lt = norm.match(new RegExp(`^(abrir|jogar) (a )?linha do tempo( ${cats})?$`));
   if (lt) return { game: 'linha', rest: lt[4] ?? '' };
   const ff = norm.match(new RegExp(`^(abrir|jogar) (o )?fato ou fake( ${cats})?$`));
@@ -190,12 +210,17 @@ export function parsePartyStart(norm: string): { game: PartyGame; rest: string }
   const rara = norm.match(/^(abrir|jogar) (a )?grade rara( completa)?$/);
   if (rara) return { game: 'rara', rest: rara[3] ? 'completa' : '' };
   if (/^(abrir|jogar|desafio) (a )?(grade|grade 3x3|grade 3 x 3|jogo da velha)$/.test(norm)) return { game: 'grade', rest: '' };
+  // Corpo Mole (planos 57 e 65): a final cooperativa com sabotador.
+  if (/^(abrir|jogar) (o )?corpo mole$/.test(norm)) return { game: 'corpomole', rest: '' };
+  // Desafio dos Times (planos 44.6 e 65): "abrir desafio dos times", "... série a".
+  const dt = norm.match(/^(abrir|jogar) (o )?desafio (dos|de) times( (so )?(da )?serie a)?$/);
+  if (dt) return { game: 'desafiotimes', rest: dt[4] ? 'serie-a' : '' };
   // Bingo de Craques (plano 56): "abrir bingo", "abrir bingo brasil", "abrir bingo gringa".
   const bingo = norm.match(/^(abrir|jogar) (o )?bingo( de craques)?(?: (brasil|brasileiro|brasileirao|gringa|gringo|europa))?$/);
   if (bingo) return { game: 'bingo', rest: bingo[4] ? (bingo[4].startsWith('bras') ? 'brasil' : 'gringa') : '' };
   if (/^(abrir|jogar|desafio) (os )?(penaltis|penalti|disputa de penaltis)$/.test(norm)) return { game: 'penaltis', rest: '' };
-  const mt = norm.match(/^(iniciar|abrir|jogar|desafio) (o )?melhor time((?: (?:ia|votacao|grupo|dificil))*)$/);
-  if (mt) return { game: 'melhortime', rest: mt[3].trim() };
+  const mt = norm.match(/^(iniciar|abrir|jogar|desafio) (o )?melhor time(?: (.+))?$/);
+  if (mt) return parseMelhorTimeOptions(mt[3] ?? '') ? { game: 'melhortime', rest: mt[3] ?? '' } : null;
   const esc = norm.match(/^(abrir sala|jogo em grupo|escalacao em grupo)( (.*))?$/);
   if (esc) {
     const rest = esc[3] ?? '';
@@ -226,7 +251,7 @@ function base(game: PartyGame, host: MatchPlayer, now: number): PartyBase {
 
 export async function createParty(
   msg: IncomingMessage,
-  start: { game: PartyGame; rest: string },
+  start: { game: PartyGame; rest: string; spices?: Spice[] },
   deps: PartyDeps,
 ): Promise<Outgoing[]> {
   const nowMs = deps.now.getTime();
@@ -244,6 +269,7 @@ export async function createParty(
         turnSeconds: choice?.twists.fast ? 40 : PARTY_CONFIG.escalacao.seconds,
         hard: choice?.twists.hard ?? false,
         ...(choice?.twists.league ? { league: choice.twists.league } : {}),
+        ...(choice?.twists.rule ? { rule: choice.twists.rule } : {}),
       },
       restrictions: [],
       round: -1,
@@ -251,10 +277,10 @@ export async function createParty(
       used: [],
     };
   } else if (start.game === 'melhortime') {
-    const words = start.rest.split(' ');
+    const o = parseMelhorTimeOptions(start.rest) ?? {};
     state = {
       ...base('melhortime', host, nowMs),
-      ...newMelhorTime(words.includes('votacao') || words.includes('grupo') ? 'votacao' : 'ia', words.includes('dificil')),
+      ...newMelhorTime(o.judge ?? 'ia', o.hard ?? false, { ...(o.rule ? { rule: o.rule } : {}), ...(o.source ? { source: o.source } : {}) }),
     };
   } else if (start.game === 'top100') {
     // Sem limite por dia (rodada 28): lista que o grupo ainda não jogou; jogou todas, recomeça pela mais antiga.
@@ -358,6 +384,10 @@ export async function createParty(
     state = { ...base('cravada', host, nowMs), ...newCravada(choice.category, choice.theme, choice.listIds) } as PartyState;
   } else if (start.game === 'bingo') {
     state = { ...base('bingo', host, nowMs), ...newBingo(start.rest === 'brasil' ? 'brasil' : start.rest === 'gringa' ? 'gringa' : null) } as PartyState;
+  } else if (start.game === 'desafiotimes') {
+    state = { ...base('desafiotimes', host, nowMs), ...newDesafioTimes(start.rest === 'serie-a') } as PartyState;
+  } else if (start.game === 'corpomole') {
+    state = { ...base('corpomole', host, nowMs), ...newCorpoMole() } as PartyState;
   } else if (start.game === 'rara') {
     state = { ...base('rara', host, nowMs), ...newRara(start.rest === 'completa') } as PartyState;
   } else if (start.game === 'piortime') {
@@ -381,7 +411,7 @@ export async function createParty(
     // "abrir stop futebol": só categorias de futebol; "abrir stop geral": só as outras.
     state = { ...base('stop', host, nowMs), ...newStop(start.rest === 'futebol' ? 'futebol' : start.rest ? 'geral' : null) };
   } else if (start.game === 'draft') {
-    state = { ...base('draft', host, nowMs), ...newDraft() };
+    state = { ...base('draft', host, nowMs), ...newDraft(start.rest || undefined) };
   } else if (start.game === 'linha') {
     state = { ...base('linha', host, nowMs), ...newRodada('linha', contentCategory(start.rest, TIMELINE, 16)) };
   } else if (start.game === 'fato') {
@@ -410,10 +440,12 @@ export async function createParty(
       lastJid: null,
     };
   }
+  if (start.spices?.length) state.spices = start.spices;
   const created = await deps.store.createMatch(msg.groupJid, state);
   if (!created) return [];
+  const spiced = start.spices?.length ? `\n${start.spices.map((s) => SPICE_TEXT[s]).join('\n')}` : '';
   const note = start.game === 'escalacao' && start.rest ? ignoredLeagueNote(parseModeChoice(start.rest, () => 0) ?? { mode: MODES[0] }) : '';
-  return [{ type: 'image', image: { kind: 'partyLobby', state }, caption: `${note}${lobbyCaption(state)}` }];
+  return [{ type: 'image', image: { kind: 'partyLobby', state }, caption: `${note}${lobbyCaption(state)}${spiced}` }];
 }
 
 function lobbyCaption(state: PartyState): string {
@@ -425,6 +457,9 @@ function lobbyCaption(state: PartyState): string {
       state.judge === 'ia'
         ? 'Juiz: a IA. Para a votação do grupo decidir, o anfitrião manda *votação* antes.'
         : 'Juiz: votação de quem não jogar. Para a IA decidir, o anfitrião manda *ia* antes.',
+      melhorTimeTheme(state)
+        ? `📌 Tema: *${melhorTimeTheme(state)}*.${getRule(state.rule) ? ` ${getRule(state.rule)!.text}` : ''}`
+        : 'Quer com regra? O anfitrião manda o tema antes: *sem conterrâneo*, *volta ao mundo*, *clássico*, *surpresa*... (*temas melhor time*).',
     ].join('\n');
   }
   if (ONE_X_ONE.includes(state.game)) {
@@ -437,7 +472,7 @@ function lobbyCaption(state: PartyState): string {
     const mode = getMode(state.modeId);
     lines.push(
       mode
-        ? `Tema: *${mode.name}*${state.options.league ? ` (só ${leagueLabel(state.options.league)})` : ''}. ${state.host.name}, mande *começar* quando todos entrarem.`
+        ? `Tema: *${mode.name}*${state.options.league ? ` (só ${leagueLabel(state.options.league)})` : ''}${state.options.rule ? ` · 📌 ${ruleLabel(state.options.rule)}` : ''}. ${state.host.name}, mande *começar* quando todos entrarem.`
         : `${state.host.name}, escolha o tema (número de 1 a ${MODES.length} ou *aleatório*; com liga: *1 brasileirão*, *3 premier*...) e mande *começar*.`,
     );
   } else if (state.game === 'top10') {
@@ -590,8 +625,9 @@ export async function handlePartyMessage(
   const player = state.players.find((p) => p.jid === msg.senderJid);
   const isHost = state.host.jid === msg.senderJid || deps.isAdmin(msg.senderJid);
 
+  watchSpices(state);
   const save = async (raw: Outgoing[]): Promise<Outgoing[]> => {
-    const out = skipPauseIfDisabled(state, deps, raw);
+    const out = applySpices(state, skipPauseIfDisabled(state, deps, raw), [cfg.seconds, PAUSE_SECONDS]);
     state.updatedAt = nowMs;
     if (!(await deps.store.saveMatch(match))) throw new ConflictError();
     return out;
@@ -619,6 +655,7 @@ export async function handlePartyMessage(
 
   if (norm === 'placar' || norm === 'tabela' || norm === 'lista') {
     if (state.status !== 'PLAYING') return [];
+    if (state.spices?.includes('secreto')) return [text('🙈 Placar secreto: a pontuação só aparece no fim.')];
     return [boardImage(state, false)];
   }
 
@@ -675,6 +712,7 @@ export async function handlePartyMessage(
           turnSeconds: choice.twists.fast ? 40 : cfg.seconds,
           hard: choice.twists.hard,
           ...(choice.twists.league ? { league: choice.twists.league } : {}),
+          ...(choice.twists.rule ? { rule: choice.twists.rule } : {}),
         };
         const note = ignoredLeagueNote(choice);
         return save(note ? [react(msg, '✅'), text(note.trim())] : [react(msg, '✅')]);
@@ -695,6 +733,14 @@ export async function handlePartyMessage(
     } else if (state.game === 'melhortime' && ['ia', 'votacao', 'votacao do grupo', 'grupo'].includes(norm)) {
       state.judge = norm === 'ia' ? 'ia' : 'votacao';
       return save([react(msg, '✅')]);
+    } else if (state.game === 'melhortime' && (norm === 'normal' || Object.keys(parseMelhorTimeOptions(norm) ?? {}).length)) {
+      // "sem conterrâneo", "clássico", "premier"... com a sala aberta: troca o tema.
+      const o = parseMelhorTimeOptions(norm === 'normal' ? '' : norm)!;
+      state.judge = o.judge ?? state.judge;
+      state.hard = o.hard ?? state.hard;
+      state.rule = o.rule;
+      state.source = o.source;
+      return save([react(msg, '✅'), text(`📌 Tema: *${melhorTimeTheme(state) || 'normal'}*.${getRule(state.rule) ? ` ${getRule(state.rule)!.text}` : ''}`)]);
     } else if (state.game === 'top10' && ['futebol', 'geral', 'politica', 'historia', 'anime', 'aleatorio', 'conhecimentos gerais'].includes(norm)) {
       const cat = parseCategory(norm);
       state.category = cat === 'aleatorio' ? null : cat;
@@ -837,7 +883,8 @@ export async function handlePartyTick(
     if (token !== state.timerToken) return []; // rodada já mudou
     if (state.deadline !== null && deps.now.getTime() < state.deadline - 1500) return [];
   }
-  const out = skipPauseIfDisabled(state, deps, await closeOnTimeout(state, deps));
+  watchSpices(state);
+  const out = applySpices(state, skipPauseIfDisabled(state, deps, await closeOnTimeout(state, deps)), [PARTY_CONFIG[state.game].seconds, PAUSE_SECONDS]);
   state.updatedAt = deps.now.getTime();
   if (!(await deps.store.saveMatch(match))) throw new ConflictError();
   return out;
@@ -995,6 +1042,7 @@ function rulesText(state: PartyState): string {
       `*${cfg.name}* (1 x 1)`,
       'A cada rodada sai um clube. Na sua vez, escolha um jogador que passou por ele e a posição: *atacante Fulano*.',
       'A ordem das posições é livre: GOL, 2 DEF, 2 MEI e 1 ATA. Ninguém repete jogador.',
+      ...(getRule(state.rule) ? [`📌 *${getRule(state.rule)!.name}*: ${getRule(state.rule)!.text}`] : state.rule === 'surpresa' ? ['📌 Cada rodada tem uma regra diferente.'] : []),
       state.judge === 'ia' ? 'No fim, a IA decide qual time ficou melhor.' : 'No fim, quem não jogou vota: *1* ou *2*.',
     ].join('\n');
   }
@@ -1040,7 +1088,7 @@ function startEscalacao(state: EscalacaoParty, deps: PartyDeps): Outgoing[] {
     state.modeId = mode.id;
     state.randomMode = true;
   }
-  state.restrictions = drawRestrictions(mode, deps.rng, state.options.hard, state.options.league);
+  state.restrictions = drawRestrictions(mode, deps.rng, state.options.hard, state.options.league, state.options.rule);
   state.status = 'PLAYING';
   state.round = 0;
   state.warned = [];
@@ -1051,6 +1099,7 @@ function startEscalacao(state: EscalacaoParty, deps: PartyDeps): Outgoing[] {
     state.options.turnSeconds !== PARTY_CONFIG.escalacao.seconds ? 'relâmpago' : '',
     state.options.hard ? 'difícil' : '',
     state.options.league ? `só ${leagueLabel(state.options.league)}` : '',
+    ruleLabel(state.options.rule),
   ]
     .filter(Boolean)
     .join(', ');
@@ -1120,14 +1169,16 @@ async function escalacaoAnswer(
     const owner = state.players.find((p) => state.picks[p.jid]?.some((x) => x && (x.key === key || x.aliases?.includes(typed))));
     return wrong(`${profile.name} já foi escalado${owner ? ` por ${firstName(owner.name)}` : ''}.`);
   }
-  const verdict = checkPick(profile, SLOTS[state.round], state.restrictions[state.round], mode, deps.now);
+  const mates = picks.flatMap((p) => (p ? [{ name: p.name, nation: p.nation }] : []));
+  const verdict = checkPick(profile, SLOTS[state.round], state.restrictions[state.round], mode, deps.now, mates);
   if (!verdict.ok) {
     // Falta do número do tema não é culpa de quem jogou: não gasta tentativa.
     if (verdict.kind === 'data') return [text(`❌ *${who}*: ${verdict.reason} Manda outro.`)];
     return wrong(verdict.reason);
   }
 
-  picks[state.round] = { name: profile.name, key, value: verdict.value, ...(typed !== key ? { aliases: [typed] } : {}) };
+  const nation = nationKey(profile.nationality);
+  picks[state.round] = { name: profile.name, key, value: verdict.value, ...(typed !== key ? { aliases: [typed] } : {}), ...(nation ? { nation } : {}) };
   state.used.push(key);
   if (typed !== key) state.used.push(typed);
   player.missed = 0;
@@ -1398,7 +1449,9 @@ function seenItems(state: PartyState): string[] {
   if (state.game === 'alfabeto') return state.rounds.flatMap((r) => [`${r.kind}:${r.value}`, `letra:${r.letter}`]);
   if (state.game === 'stop') return state.letters.map((l) => `letra:${l}`);
   if (state.game === 'draft') return state.rules.map((r) => `${r.kind}:${r.value}`);
-  if (state.game === 'melhortime') return state.clubs.map((c) => `club:${c}`);
+  if (state.game === 'melhortime') {
+    return state.rivals ? [`rival:${RIVALS.find((r) => r.includes(state.rivals![0]) && r.includes(state.rivals![1]))!.join('-')}`] : state.clubs.map((c) => `club:${c}`);
+  }
   return 'order' in state && Array.isArray(state.order) ? state.order : [];
 }
 

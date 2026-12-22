@@ -1,3 +1,5 @@
+import { PROIBIDA_R65 } from './rodada65';
+
 /**
  * Palavra Proibida (rodada 26): a palavra que o explicador recebe no privado
  * e as 4 palavras que ele não pode escrever. Sem futebol: bichos, comida,
@@ -264,5 +266,8 @@ export const PROIBIDA_CARDS: ProibidaCard[] = [
   w('Dieta', 'emagrecer comer peso regime'),
   w('Churrasqueira', 'carvão grelha carne fogo'),
 ];
+
+// Rodada 65: a grande atualização.
+PROIBIDA_CARDS.push(...PROIBIDA_R65);
 
 export const getProibidaCard = (id: string) => PROIBIDA_CARDS.find((c) => c.id === id);

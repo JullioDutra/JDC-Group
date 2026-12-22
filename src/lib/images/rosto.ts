@@ -31,7 +31,7 @@ export function faceQuiz(spec: Extract<ImageSpec, { kind: 'faceQuiz' }>): ReactE
     box(
       { justifyContent: 'space-between', alignItems: 'center' },
       brand(0.8),
-      box({ gap: 12 }, pill('ROSTO BORRADO', C.lime, C.ink, 24), pill(`FOTO ${spec.round}/${spec.total}`, C.panel, C.white, 24)),
+      box({ gap: 12 }, pill('ROSTO BORRADO', C.lime, C.ink, 24), pill(spec.total ? `FOTO ${spec.round}/${spec.total}` : 'TREINO DO DIA', C.panel, C.white, 24)),
     ),
     box(
       { marginTop: 18, height: PHOTO_MAX_H + 12, justifyContent: 'center', alignItems: 'center' },
@@ -44,7 +44,7 @@ export function faceQuiz(spec: Extract<ImageSpec, { kind: 'faceQuiz' }>): ReactE
         : box(
             { alignItems: 'center', gap: 18 },
             txt(stageInfo.label, { fontFamily: DISPLAY, fontSize: 52, lineHeight: 1.05 }),
-            pill(`VALE ${stageInfo.points}`, C.lime, C.ink, 30),
+            ...(spec.total ? [pill(`VALE ${stageInfo.points}`, C.lime, C.ink, 30)] : []),
           ),
     ),
     box(

@@ -2,6 +2,7 @@ import type { PlayerLookup } from '../ai';
 import { normalize } from '../game/text';
 import type { IncomingMessage, MatchPlayer, Outgoing, PartyGame, PartyPlayer, PartyState } from '../game/types';
 import type { Store } from '../store/types';
+import { settleDouble, turboSeconds } from './temperos';
 
 /** Peças compartilhadas por todos os jogos do Modo em Grupo. */
 
@@ -85,6 +86,10 @@ export const PARTY_CONFIG: Record<PartyGame, PartyConfig> = {
   piortime: { name: 'Pior Time do Século', maxPlayers: 300, minPlayers: 1, joinUntil: 0, seconds: 40, rounds: 11 },
   bingo: { name: 'Bingo de Craques', maxPlayers: 15, minPlayers: 2, joinUntil: 0, seconds: 25, rounds: 20 },
   rara: { name: 'Grade Rara', maxPlayers: 20, minPlayers: 3, joinUntil: 1, seconds: 45, rounds: 5 },
+  // Corpo Mole (planos 57 e 65): 30 s para o capitão escalar, 25 s no privado, 6 lances + VAR + pênaltis.
+  // Desafio dos Times (planos 44.6 e 65): mata-mata de 4 a 16, uma fase por vez.
+  desafiotimes: { name: 'Desafio dos Times', maxPlayers: 16, minPlayers: 4, joinUntil: 0, seconds: 60 },
+  corpomole: { name: 'Corpo Mole', maxPlayers: 10, minPlayers: 4, joinUntil: 0, seconds: 30, rounds: 6 },
 };
 
 /** Jogos 1 x 1: quem aceitar entra e a partida começa sozinha. */
@@ -154,6 +159,7 @@ export function freshPick<T>(items: T[], key: (item: T) => string, count: number
 }
 
 export function scoreImage(state: PartyState, final: boolean): Outgoing {
+  settleDouble(state);
   const round = 'round' in state ? state.round : 0;
   const title = final ? 'Resultado final' : `Placar após a rodada ${round + 1}`;
   return { type: 'image', image: { kind: 'partyScore', state: structuredClone(state), title, final } };
@@ -161,6 +167,7 @@ export function scoreImage(state: PartyState, final: boolean): Outgoing {
 
 /** Fim de jogo por pontos: placar final, manchete e resultados para o ranking. */
 export function finishByScore(state: PartyState, reason: string, again: string, unit = 'pontos'): Outgoing[] {
+  settleDouble(state);
   state.status = 'FINISHED';
   state.deadline = null;
   state.timerToken = null;
@@ -230,6 +237,7 @@ export function warnOnce(state: PartyState, jid: string, message: string, save: 
 
 /** Abre um prazo: devolve o agendamento (QStash) e guarda o token da rodada. */
 export function schedule(state: PartyState, seconds: number, nowMs: number, groupKey: string): Outgoing {
+  if (state.spices?.includes('turbo')) seconds = turboSeconds(seconds);
   state.seq += 1;
   state.timerToken = `${groupKey}:${state.seq}`;
   state.deadline = nowMs + seconds * 1000;

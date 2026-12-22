@@ -7,7 +7,7 @@ import { nameKeys } from '../players/keys';
 import type { ManualClub, ManualData, ManualEntry, ManualPosition, PlayerRecord, StatKey } from '../players/types';
 import { normalize } from '../game/text';
 import type { Position } from '../game/types';
-import type { Store, MatchStats, RostoUpload, Season } from './types';
+import type { Store, MatchStats, RostoUpload, Season, FinishedMatch, UsageWeek } from './types';
 
 /** Fichas em cache valem 30 dias; "não achei" vale só 10 minutos (pode ter sido falha passageira). */
 const CACHE_TTL_DAYS = 30;
@@ -414,6 +414,38 @@ export class NeonStore implements Store {
       FROM matches WHERE group_jid = ${groupJid} AND status = 'FINISHED' AND created_at >= ${sinceIso}
       GROUP BY 1`;
     return Object.fromEntries(rows.map((r) => [r.jogo as string, r.n as number]));
+  }
+
+  async listFinished(groupJid: string, sinceIso: string, untilIso: string): Promise<FinishedMatch[]> {
+    const rows = await this.sql`
+      SELECT COALESCE(state->>'game', '1x1') AS jogo, created_at, state->'winner' AS winner,
+             (SELECT jsonb_agg(jsonb_build_object('jid', p->>'jid', 'name', p->>'name', 'score', p->'score') ORDER BY ord)
+                FROM jsonb_array_elements(state->'players') WITH ORDINALITY AS t(p, ord) WHERE jsonb_typeof(p) = 'object') AS players
+      FROM matches
+      WHERE group_jid = ${groupJid} AND status = 'FINISHED' AND created_at >= ${sinceIso} AND created_at < ${untilIso}
+      ORDER BY created_at`;
+    return rows.map((r) => ({
+      game: r.jogo as string,
+      at: new Date(r.created_at as string).toISOString(),
+      players: ((r.players as FinishedMatch['players'] | null) ?? []).map((p) => ({ jid: p.jid, name: p.name, score: typeof p.score === 'number' ? p.score : null })),
+      winner: (r.winner as FinishedMatch['winner']) ?? null,
+    }));
+  }
+
+  async usageByWeek(sinceIso: string): Promise<UsageWeek[]> {
+    const rows = await this.sql`
+      SELECT COALESCE(g.name, m.group_jid) AS grupo,
+             to_char(date_trunc('week', m.created_at AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM-DD') AS semana,
+             count(DISTINCT m.id) FILTER (WHERE m.status = 'FINISHED')::int AS terminadas,
+             count(DISTINCT m.id) FILTER (WHERE m.status = 'CANCELLED')::int AS canceladas,
+             count(DISTINCT p->>'jid') FILTER (WHERE m.status = 'FINISHED')::int AS pessoas,
+             count(DISTINCT (m.created_at AT TIME ZONE 'America/Sao_Paulo')::date) FILTER (WHERE m.status = 'FINISHED')::int AS dias
+      FROM matches m
+      LEFT JOIN wa_groups g ON g.jid = m.group_jid
+      LEFT JOIN LATERAL jsonb_array_elements(m.state->'players') p ON jsonb_typeof(p) = 'object'
+      WHERE m.created_at >= ${sinceIso}
+      GROUP BY 1, 2 ORDER BY 1, 2`;
+    return rows.map((r) => ({ group: r.grupo as string, week: r.semana as string, finished: r.terminadas as number, cancelled: r.canceladas as number, people: r.pessoas as number, days: r.dias as number }));
   }
 
   async countPlayers(): Promise<number> {

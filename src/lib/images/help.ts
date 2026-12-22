@@ -62,7 +62,7 @@ export function helpMenu(): ReactElement {
       { flexDirection: 'column', gap: 6, marginTop: 'auto', paddingTop: 14 },
       txt(CATEGORIES_LINE, { fontSize: 21, color: C.muted, fontWeight: 600, lineHeight: 1.2 }),
       txt(NAMES_LINE, { fontSize: 21, color: C.lime, fontWeight: 700, lineHeight: 1.2 }),
-      txt('Também: REGRAS · MODOS · LIGAS · NOVIDADES · RANKING · RANKING B · FICHA <JOGADOR> · SIMULADOR', { fontSize: 21, color: C.white, fontWeight: 700 }),
+      txt('Também: REGRAS · MODOS · REGRAS EXTRAS · LIGAS · NOVIDADES · RANKING · RANKING B · FICHA <JOGADOR>', { fontSize: 21, color: C.white, fontWeight: 700 }),
     ),
   );
 }

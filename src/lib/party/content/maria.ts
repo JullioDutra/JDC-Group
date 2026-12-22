@@ -1,3 +1,5 @@
+import { MARIA_R65 } from './rodada65';
+
 /**
  * Maria vai com as Outras (rodada 26): perguntas abertas, sem futebol, em que
  * o grupo tende a pensar parecido ("uma fruta vermelha"). Não há resposta
@@ -168,5 +170,8 @@ export const MARIA_PROMPTS: MariaPrompt[] = [
   m('sobrenome', 'Um sobrenome brasileiro comum'),
   m('tarefa', 'Uma tarefa de casa chata'),
 ];
+
+// Rodada 65: a grande atualização.
+MARIA_PROMPTS.push(...MARIA_R65);
 
 export const getMariaPrompt = (id: string) => MARIA_PROMPTS.find((p) => p.id === id);

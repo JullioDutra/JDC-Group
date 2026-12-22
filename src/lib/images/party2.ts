@@ -100,7 +100,7 @@ export function conexoesBoard(state: ConexoesParty, reveal: boolean): ReactEleme
     box(
       { justifyContent: 'space-between', alignItems: 'center' },
       brand(0.75),
-      pill(reveal ? 'REVELAÇÃO' : `RODADA ${state.round + 1} DE ${state.totalRounds}`, reveal ? C.lime : C.panel, reveal ? C.ink : C.lime, 24),
+      pill(reveal ? 'REVELAÇÃO' : state.totalRounds ? `RODADA ${state.round + 1} DE ${state.totalRounds}` : 'TREINO DO DIA', reveal ? C.lime : C.panel, reveal ? C.ink : C.lime, 24),
     ),
     txt('CONEXÕES', { fontFamily: DISPLAY, fontSize: 88, lineHeight: 1.1, marginTop: 14 }),
     txt(reveal ? 'Os 4 grupos' : 'Ache 4 grupos de 4 · mande os números', { fontSize: 30, color: C.muted, fontWeight: 500, marginBottom: 18 }),

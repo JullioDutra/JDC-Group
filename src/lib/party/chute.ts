@@ -3,6 +3,7 @@ import type { ChuteParty, ContentCategory, IncomingMessage, Outgoing, PartyPlaye
 import { PARTY_CONFIG, PartyDeps, Save, activePlayers, pendingResults, react, schedule, text, pauseBeforeNext, freshFirst } from './common';
 import { CHUTE_QUESTIONS, getChute } from './content/chute';
 import { scoreImage } from './quiz';
+import { settleDouble } from './temperos';
 
 /**
  * Chute Certo ("Qual é a nota?", do Projeto Trivia, no estilo "O Preço Certo"):
@@ -104,6 +105,7 @@ export function closeChuteRound(state: ChuteParty, deps: PartyDeps, reason: stri
 }
 
 export function finishChute(state: ChuteParty, reason = ''): Outgoing[] {
+  settleDouble(state);
   state.status = 'FINISHED';
   state.deadline = null;
   state.timerToken = null;

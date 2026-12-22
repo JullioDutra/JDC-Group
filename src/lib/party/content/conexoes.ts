@@ -6,6 +6,7 @@ import { CONEXOES_R16 } from './rodada16';
 import { CONEXOES_R23 } from './rodada23';
 import { CONEXOES_R24 } from './rodada24';
 import { CONEXOES_R26 } from './rodada26';
+import { CONEXOES_R65 } from './rodada65';
 
 /**
  * Conexões: 16 nomes em 4 grupos de 4, do mais fácil ao mais difícil.
@@ -486,6 +487,7 @@ export const CONEXOES: ConexoesPuzzle[] = [
   ...CONEXOES_R23,
   ...CONEXOES_R24,
   ...CONEXOES_R26,
+  ...CONEXOES_R65,
 ];
 
 export function getConexoes(id: string): ConexoesPuzzle | undefined {

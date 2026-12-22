@@ -1,4 +1,5 @@
 import { CAO_R26 } from './rodada26';
+import { CAO_R65 } from './rodada65';
 
 /**
  * Caô (plano 50): fatos clássicos do futebol com uma lacuna (____). Todos de
@@ -147,5 +148,8 @@ export const CAO_FACTS: CaoFact[] = [
 
 // Rodada 26: mais 40, agora também fora do futebol.
 CAO_FACTS.push(...CAO_R26);
+
+// Rodada 65: a grande atualização.
+CAO_FACTS.push(...CAO_R65);
 
 export const getCaoFact = (id: string | undefined) => CAO_FACTS.find((f) => f.id === id);

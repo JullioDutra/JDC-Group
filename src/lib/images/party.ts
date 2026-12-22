@@ -4,6 +4,8 @@ import { getTeam } from '../game/teams';
 import { firstName, formatNumber } from '../game/text';
 import { EscalacaoParty, IntrusoParty, MelhorTimeParty, PartyState, QuizParty, SLOTS, Top10List, Top10Party } from '../game/types';
 import { PARTY_CONFIG, standings } from '../party/engine';
+import { melhorTimeTheme, rivalsLabel } from '../party/temas';
+import { getRule } from '../game/regras';
 import { ONE_X_ONE } from '../party/common';
 import { impostorThemeLabel } from '../party/content/impostor';
 import { PACK_LABEL } from '../party/content/maletas';
@@ -43,6 +45,14 @@ const NEW_LOBBY: Partial<Record<PartyState['game'], { subtitle: string; rules: s
   prancheta: {
     subtitle: `${PARTY_CONFIG.prancheta.rounds} rodadas · 2 a 8 técnicos · escalação no privado`,
     rules: ['Divida 10 jogadores: esquerda, centro e direita.', 'Todos contra todos: mais gente na faixa = 1 gol.', 'Faixa com 6+ cansa. A última rodada vale o dobro.'],
+  },
+  desafiotimes: {
+    subtitle: 'Mata-mata de clubes sorteados · 4 a 16 pessoas',
+    rules: ['Cada um recebe um clube brasileiro. Pequeno tem meta menor.', 'A cada fase, um desafio: cite jogadores do SEU clube.', 'Venceu o confronto, avança. Empatou, morte súbita.'],
+  },
+  corpomole: {
+    subtitle: 'A grande final · 4 a 10 pessoas · papel no privado',
+    rules: ['Todo mundo no mesmo time. Em segredo, alguém pegou a mala.', 'O capitão escala; no privado, você capricha ou amarela.', 'No intervalo, o VAR expulsa. No fim, o replay mostra tudo.'],
   },
   cao: {
     subtitle: `${PARTY_CONFIG.cao.rounds} rodadas · 3 a 8 pessoas · tudo no privado`,
@@ -182,9 +192,10 @@ export function partyLobby(state: PartyState): ReactElement {
       'Vence quem acertar mais posições.',
     ];
   } else if (state.game === 'melhortime') {
-    subtitle = `1 x 1 · 6 clubes sorteados · juiz: ${state.judge === 'ia' ? 'IA' : 'votação do grupo'}`;
+    subtitle = `1 x 1 · ${melhorTimeTheme(state) || '6 clubes sorteados'} · juiz: ${state.judge === 'ia' ? 'IA' : 'votação do grupo'}`;
     rules = [
-      'A cada rodada sai um clube: escolha um jogador que passou por ele.',
+      state.source === 'classico' ? 'Cada um recebe um dos rivais e monta o melhor time da história dele.' : state.source === 'selecoes' ? 'A cada rodada sai uma seleção: escolha um jogador dela.' : 'A cada rodada sai um clube: escolha um jogador que passou por ele.',
+      ...(getRule(state.rule) ? [`Regra: ${getRule(state.rule)!.short}.`] : state.rule ? ['Cada rodada tem uma regra diferente.'] : []),
       'Diga a posição junto: "atacante Fulano". A ordem é livre.',
       state.judge === 'ia' ? 'No fim, a IA decide o melhor time.' : 'No fim, quem não jogou vota no melhor time.',
     ];
@@ -470,7 +481,7 @@ export function lineupQuiz(state: QuizParty, lines: string[][]): ReactElement {
     box(
       { justifyContent: 'space-between', alignItems: 'center' },
       brand(0.75),
-      pill(`RODADA ${state.round + 1} DE ${state.totalRounds}`, C.panel, C.lime, 24),
+      pill(state.totalRounds ? `RODADA ${state.round + 1} DE ${state.totalRounds}` : 'TREINO DO DIA', C.panel, C.lime, 24),
     ),
     txt('QUE TIME É ESSE?', { fontFamily: DISPLAY, fontSize: 84, lineHeight: 1.1, marginTop: 18, marginBottom: 18 }),
     box(
@@ -493,7 +504,7 @@ export function lineupQuiz(state: QuizParty, lines: string[][]): ReactElement {
     box(
       { justifyContent: 'space-between', alignItems: 'center', marginTop: 22 },
       txt('Mande time e ano · ex.: Brasil 94', { fontSize: 30, fontWeight: 700, color: C.lime }),
-      txt('1 palpite por pessoa', { fontSize: 26, color: C.muted, fontWeight: 500 }),
+      txt(state.totalRounds ? '1 palpite por pessoa' : '6 tentativas', { fontSize: 26, color: C.muted, fontWeight: 500 }),
     ),
   );
 }
@@ -655,7 +666,7 @@ export function draftBoard(state: MelhorTimeParty): ReactElement {
   return stage(
     box({ justifyContent: 'space-between', alignItems: 'center' }, brand(0.75), pill(status, finished ? C.lime : C.panel, finished ? C.ink : C.lime, 24)),
     txt('MELHOR TIME', { fontFamily: DISPLAY, fontSize: 80, lineHeight: 1.1, marginTop: 14 }),
-    txt(state.judge === 'ia' ? 'Quem decide: a IA' : 'Quem decide: o grupo (quem não jogou)', { fontSize: 28, color: C.muted, fontWeight: 500, marginBottom: 18 }),
+    txt([melhorTimeTheme(state) && `Tema: ${melhorTimeTheme(state)}`, state.judge === 'ia' ? 'Quem decide: a IA' : 'Quem decide: quem não jogou'].filter(Boolean).join(' · '), { fontSize: 28, color: C.muted, fontWeight: 500, marginBottom: 18 }),
     box({ justifyContent: 'space-between', alignItems: 'flex-end', padding: '0 20px', marginBottom: 10 }, nameTag(0), nameTag(1)),
     box(
       { flexDirection: 'column', gap: 8 },
@@ -685,7 +696,9 @@ export function draftBoard(state: MelhorTimeParty): ReactElement {
           txt(
             state.phase === 'voting'
               ? 'Quem não jogou: mande 1 ou 2'
-              : `Clube da rodada: ${getTeam(state.clubs[state.round])?.name ?? ''}`,
+              : state.rivals
+                ? `Clássico: ${rivalsLabel(state.rivals)}`
+                : `${state.source === 'selecoes' ? 'Seleção' : 'Clube'} da rodada: ${getTeam(state.clubs[state.round])?.name ?? ''}`,
             { fontSize: 32, fontWeight: 700, color: C.lime },
           ),
         ),

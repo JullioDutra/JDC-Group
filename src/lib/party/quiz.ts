@@ -17,6 +17,7 @@ import { LINEUPS, Lineup, getLineup } from './content/lineups';
 import { WHOIS, getWhoIs } from './content/whois';
 import { CARDS, getCard } from './content/cards';
 import { FLAGS, getFlag } from './content/flags';
+import { settleDouble } from './temperos';
 import type { ContentCategory } from '../game/types';
 
 /**
@@ -317,6 +318,7 @@ export function quizStandings(state: QuizParty): PartyPlayer[] {
 export { scoreImage };
 
 export function finishQuiz(state: QuizParty, deps: PartyDeps, reason: string): Outgoing[] {
+  settleDouble(state);
   state.status = 'FINISHED';
   state.deadline = null;
   state.timerToken = null;

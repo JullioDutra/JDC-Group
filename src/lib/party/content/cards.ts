@@ -5,6 +5,7 @@ import { EMOJI_R14, RELAMPAGO_R14 } from './rodada14';
 import { EMOJI_R16, RELAMPAGO_R16 } from './rodada16';
 import { EMOJI_R24, RELAMPAGO_R24 } from './rodada24';
 import { EMOJI_R26, RELAMPAGO_R26 } from './rodada26';
+import { EMOJI_R65, RELAMPAGO_R65 } from './rodada65';
 
 /**
  * Cartas de pergunta-e-resposta curta: Emoji (adivinhe pelo emoji) e Quiz
@@ -150,6 +151,7 @@ export const EMOJI_CARDS: Card[] = [
   ...EMOJI_R16,
   ...EMOJI_R24,
   ...EMOJI_R26,
+  ...EMOJI_R65,
 ];
 
 export const RELAMPAGO_CARDS: Card[] = [
@@ -334,6 +336,7 @@ export const RELAMPAGO_CARDS: Card[] = [
   ...RELAMPAGO_R16,
   ...RELAMPAGO_R24,
   ...RELAMPAGO_R26,
+  ...RELAMPAGO_R65,
 ];
 
 export const CARDS = { emoji: EMOJI_CARDS, relampago: RELAMPAGO_CARDS };

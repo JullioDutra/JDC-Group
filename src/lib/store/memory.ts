@@ -3,8 +3,9 @@ import type { Ballot, BallotInput, VoteEdition } from '../votacao/types';
 import type { MatchPlayer, PlayerProfile, RankingRow, Session, SessionState, Side } from '../game/types';
 import { rankingPoints } from '../game/points';
 import { nameKeys } from '../players/keys';
+import { dayKey, weekStart } from '../extras/tempo';
 import type { ManualClub, ManualEntry, ManualPosition, PlayerRecord, StatKey } from '../players/types';
-import type { MatchStats, RostoUpload, Season, Store } from './types';
+import type { FinishedMatch, MatchStats, RostoUpload, Season, Store, UsageWeek } from './types';
 
 const isOpen = (s: SessionState) => s.status !== 'FINISHED' && s.status !== 'CANCELLED';
 
@@ -88,6 +89,8 @@ export class MemoryStore implements Store {
   private rostos = new Map<string, { photo: RostoUpload; jpg: Buffer | null }>();
   /** Partidas terminadas (grupo, jogo, quando), para o resumo da temporada. */
   private finished: Array<{ groupJid: string; game: string; at: string }> = [];
+  /** Tudo o que já fechou (terminadas e canceladas), para a Retrospectiva e o raio-x. */
+  private closed: Array<FinishedMatch & { groupJid: string; status: string }> = [];
   readonly lookups: Array<{ query: string; context?: string; outcome: string; playerId?: string | null }> = [];
 
   async isGroupActive(groupJid: string) {
@@ -121,6 +124,11 @@ export class MemoryStore implements Store {
       this.matches.set(match.groupJid, { ...structuredClone(match), version: match.version + 1 });
     } else {
       this.matches.delete(match.groupJid);
+      const st = structuredClone(match.state) as { game?: string; createdAt: number; status: string; winner?: FinishedMatch['winner']; players: Array<{ jid: string; name: string; score?: number } | null> };
+      this.closed.push({
+        groupJid: match.groupJid, status: st.status, game: st.game ?? '1x1', at: new Date(st.createdAt).toISOString(), winner: st.winner ?? null,
+        players: st.players.filter((p) => p !== null).map((p) => ({ jid: p!.jid, name: p!.name, score: typeof p!.score === 'number' ? p!.score : null })),
+      });
       if (match.state.status === 'FINISHED') {
         const game = 'game' in match.state && typeof match.state.game === 'string' ? match.state.game : '1x1';
         this.finished.push({ groupJid: match.groupJid, game, at: new Date().toISOString() });
@@ -351,6 +359,33 @@ export class MemoryStore implements Store {
     const out: Record<string, number> = {};
     for (const m of this.finished) if (m.groupJid === groupJid && m.at >= sinceIso) out[m.game] = (out[m.game] ?? 0) + 1;
     return out;
+  }
+
+  async listFinished(groupJid: string, sinceIso: string, untilIso: string): Promise<FinishedMatch[]> {
+    return this.closed
+      .filter((m) => m.groupJid === groupJid && m.status === 'FINISHED' && m.at >= sinceIso && m.at < untilIso)
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .map(({ game, at, players, winner }) => structuredClone({ game, at, players, winner }));
+  }
+
+  async usageByWeek(sinceIso: string): Promise<UsageWeek[]> {
+    const rows = new Map<string, UsageWeek & { who: Set<string>; dates: Set<string> }>();
+    for (const m of this.closed) {
+      if (m.at < sinceIso) continue;
+      const day = dayKey(Date.parse(m.at));
+      const week = weekStart(day);
+      const key = `${m.groupJid}|${week}`;
+      const row = rows.get(key) ?? { group: m.groupJid, week, finished: 0, cancelled: 0, people: 0, days: 0, who: new Set<string>(), dates: new Set<string>() };
+      if (m.status === 'FINISHED') {
+        row.finished += 1;
+        m.players.forEach((p) => row.who.add(p.jid));
+        row.dates.add(day);
+      } else row.cancelled += 1;
+      rows.set(key, row);
+    }
+    return [...rows.values()]
+      .map(({ who, dates, ...r }) => ({ ...r, people: who.size, days: dates.size }))
+      .sort((a, b) => a.group.localeCompare(b.group) || a.week.localeCompare(b.week));
   }
 
   async getRanking(groupJid: string, limit: number) {

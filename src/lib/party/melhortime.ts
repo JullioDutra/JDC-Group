@@ -1,7 +1,9 @@
 import { playContext } from '../game/validate';
-import { CLUBS, getTeam, playedForClub } from '../game/teams';
+import { CLUBS, NATIONS, type Team, drawLeagueTeams, getTeam, isFromNation, playedForClub } from '../game/teams';
+import { TETO_EUR_M, clubCountry, drawRule, getRule, nationKey } from '../game/regras';
 import { firstName, looksLikePlayerName, normalize } from '../game/text';
 import { DraftPick, IncomingMessage, MelhorTimeParty, Outgoing, POSITION_LABEL, PartyPlayer, Position, SLOTS } from '../game/types';
+import { RIVALS, melhorTimeTheme, rivalsLabel } from './temas';
 import { JudgeTeam, PARTY_CONFIG, PartyDeps, Save, freshPick, pendingResults, react, schedule, text, warnOnce } from './common';
 
 /**
@@ -40,8 +42,9 @@ export function parseDraftPick(raw: string): { position: Position | null; name: 
 export function newMelhorTime(
   judge: 'ia' | 'votacao',
   hard = false,
-): Pick<MelhorTimeParty, 'game' | 'judge' | 'hard' | 'phase' | 'round' | 'clubs' | 'picks' | 'turn' | 'used' | 'votes' | 'verdict'> {
-  return { game: 'melhortime', judge, hard, phase: 'draft', round: -1, clubs: [], picks: {}, turn: 0, used: [], votes: {}, verdict: null };
+  theme: Pick<MelhorTimeParty, 'rule' | 'source'> = {},
+): Pick<MelhorTimeParty, 'game' | 'judge' | 'hard' | 'phase' | 'round' | 'clubs' | 'picks' | 'turn' | 'used' | 'votes' | 'verdict' | 'rule' | 'source'> {
+  return { ...theme, game: 'melhortime', judge, hard, phase: 'draft', round: -1, clubs: [], picks: {}, turn: 0, used: [], votes: {}, verdict: null };
 }
 
 function picksCount(state: MelhorTimeParty, jid: string): number {
@@ -60,15 +63,25 @@ function slotsLabel(slots: Position[]): string {
     .join(', ');
 }
 
+/** O time da rodada para quem está na vez (no clássico, cada lado tem o seu). */
+function teamOf(state: MelhorTimeParty, turn = state.turn): Team {
+  return getTeam(state.rivals ? state.rivals[turn] : state.clubs[state.round])!;
+}
+
+const isNation = (team: Team) => NATIONS.includes(team);
+
 function clubName(state: MelhorTimeParty): string {
-  return getTeam(state.clubs[state.round])?.name ?? '';
+  return teamOf(state)?.name ?? '';
 }
 
 function prompt(state: MelhorTimeParty): string {
   const p = state.players[state.turn];
+  const team = teamOf(state);
+  const rule = getRule(state.rules?.[state.round]);
   return (
-    `*Rodada ${state.round + 1}/${SLOTS.length} · Clube: ${clubName(state)}*\n` +
-    `*${p.name}*, escolha 1 jogador que passou pelo ${clubName(state)} e a posição. Ex.: *atacante Fulano*.\n` +
+    `*Rodada ${state.round + 1}/${SLOTS.length} · ${isNation(team) ? 'Seleção' : 'Clube'}: ${team.name}*\n` +
+    (rule ? `📌 Regra: *${rule.short}*\n` : '') +
+    `*${p.name}*, escolha 1 jogador ${isNation(team) ? `da seleção ${team.name}` : `que passou pelo ${team.name}`} e a posição. Ex.: *atacante Fulano*.\n` +
     `Suas vagas: ${slotsLabel(openSlots(state, p.jid))}. Tempo: ${PARTY_CONFIG.melhortime.seconds}s.`
   );
 }
@@ -76,23 +89,57 @@ function prompt(state: MelhorTimeParty): string {
 export function startMelhorTime(state: MelhorTimeParty, deps: PartyDeps): Outgoing[] {
   // Gigantes + conhecidos (nível 2); com "difícil", qualquer clube.
   // Clubes que o grupo ainda não teve no Melhor Time primeiro.
-  const level = state.hard ? 3 : 2;
-  state.clubs = freshPick(CLUBS.filter((t) => t.tier <= level), (t) => `club:${t.id}`, SLOTS.length, deps.rng, deps.seen).map((c) => c.id);
+  drawTimes(state, deps);
   state.status = 'PLAYING';
   state.phase = 'draft';
   state.round = 0;
   state.turn = 0;
   for (const p of state.players) state.picks[p.jid] = SLOTS.map(() => null);
   const judge = state.judge === 'ia' ? 'a IA decide' : 'quem não jogou vota';
+  const fixed = getRule(state.rule);
+  const theme = [
+    state.rivals ? `⚔️ *Clássico: ${rivalsLabel(state.rivals)}*. ${state.players[0].name} monta o ${getTeam(state.rivals[0])!.name} e ${state.players[1].name}, o ${getTeam(state.rivals[1])!.name}.` : '',
+    fixed ? `📌 *${fixed.name}*: ${fixed.text}` : state.rule === 'surpresa' ? '📌 *Regra surpresa*: uma diferente em cada rodada.' : '',
+  ].filter(Boolean);
+  const draw = state.rivals ? '6 rodadas' : state.source === 'selecoes' ? '6 seleções sorteadas' : '6 clubes sorteados';
   return [
     {
       type: 'image',
       image: { kind: 'draftBoard', state: structuredClone(state) },
-      caption: `*Melhor Time*: ${state.players[0].name} x ${state.players[1].name}. 6 clubes sorteados, a ordem das posições é livre. No fim, ${judge}.`,
+      caption: `*Melhor Time*: ${state.players[0].name} x ${state.players[1].name}. ${draw}, a ordem das posições é livre. No fim, ${judge}.${theme.length ? `\n${theme.join('\n')}` : ''}`,
     },
     text(prompt(state)),
     schedule(state, PARTY_CONFIG.melhortime.seconds, deps.now.getTime(), 'mt'),
   ];
+}
+
+/** Sorteia os times (e as regras) da partida, do jeito que o tema pede. */
+function drawTimes(state: MelhorTimeParty, deps: PartyDeps): void {
+  const level = state.hard ? 3 : 2;
+  const count = SLOTS.length;
+  const pick = (pool: Team[]) => freshPick(pool, (t) => `club:${t.id}`, count, deps.rng, deps.seen).map((t) => t.id);
+  if (state.source === 'classico') {
+    const [pair] = freshPick(RIVALS, (r) => `rival:${r.join('-')}`, 1, deps.rng, deps.seen);
+    state.rivals = deps.rng() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
+    state.clubs = SLOTS.map((_, i) => pair[i % 2]);
+  } else if (state.source === 'selecoes') {
+    state.clubs = pick(NATIONS.filter((t) => t.tier <= (state.hard ? 2 : 1)));
+  } else if (state.source) {
+    state.clubs = drawLeagueTeams(state.source, count, deps.rng, state.hard).map((t) => t.id);
+  } else {
+    // Com regra de país, só gigantes: em clube médio faltaria gente de um dos lados.
+    const byCountry = getRule(state.rule)?.needsClub;
+    state.clubs = pick(CLUBS.filter((t) => (byCountry ? t.tier === 1 && clubCountry(t.id) : t.tier <= level)));
+  }
+  if (!state.rule) return;
+  const used: string[] = [];
+  state.rules = state.clubs.map((id) => {
+    if (state.rule !== 'surpresa') return state.rule!;
+    const team = getTeam(id)!;
+    const drawn = drawRule(deps.rng, { club: isNation(team) ? undefined : team, avoid: used });
+    used.push(drawn);
+    return drawn;
+  });
 }
 
 export async function melhorTimeAnswer(
@@ -118,10 +165,11 @@ export async function melhorTimeAnswer(
   const { position, name } = parseDraftPick(msg.text);
   if (!name || !looksLikePlayerName(name)) return [];
   const who = firstName(player.name);
-  const club = getTeam(state.clubs[state.round])!;
+  const club = teamOf(state);
+  const nation = isNation(club);
   let profile;
   try {
-    profile = await deps.lookup(name, playContext(position ?? null, { kind: 'club', teamId: club.id }, 'peakValueEurM'));
+    profile = await deps.lookup(name, playContext(position ?? null, { kind: nation ? 'country' : 'club', teamId: club.id }, 'peakValueEurM'));
   } catch (error) {
     console.error('lookup failed', error);
     return [text('A consulta falhou por um instante. Mande de novo.')];
@@ -133,8 +181,8 @@ export async function melhorTimeAnswer(
   if (state.used.includes(key) || state.used.includes(typed)) {
     return [text(`❌ *${who}*: ${profile.name} já foi escolhido nesta partida. Manda outro.`)];
   }
-  if (!playedForClub(club, profile.clubs)) {
-    return [text(`❌ *${who}*: ${profile.name} não tem passagem pelo *${club.name}*. Manda outro.`)];
+  if (nation ? !isFromNation(club, profile.nationality) : !playedForClub(club, profile.clubs)) {
+    return [text(`❌ *${who}*: ${profile.name} ${nation ? `não é da seleção *${club.name}*` : `não tem passagem pelo *${club.name}*`}. Manda outro.`)];
   }
   const open = openSlots(state, player.jid);
   let slot: Position | undefined;
@@ -154,19 +202,28 @@ export async function melhorTimeAnswer(
     }
   }
 
+  // Regra do tema (não gasta tentativa: só o relógio corre).
+  const rule = getRule(state.rules?.[state.round]);
+  const mates = state.picks[player.jid].filter((p): p is DraftPick => Boolean(p) && p!.name !== '—');
+  const broken = rule?.check({ profile, pos: slot, club: nation ? undefined : club, mates });
+  if (rule && broken) return [text(`❌ *${who}*: ${profile.name} ${broken}. Regra: *${rule.short}*. Manda outro.`)];
+
   const index = SLOTS.findIndex((s, i) => s === slot && !state.picks[player.jid][i]);
   const pick: DraftPick = {
     name: profile.name,
     key,
     club: club.name,
     strength: profile.peakValueEurM ?? 0,
+    ...(nationKey(profile.nationality) ? { nation: nationKey(profile.nationality)! } : {}),
     ...(typed !== key ? { aliases: [typed] } : {}),
   };
   state.picks[player.jid][index] = pick;
   state.used.push(key);
   if (typed !== key) state.used.push(typed);
   player.missed = 0;
-  const lead = `✅ *${who}*: ${profile.name} — ${POSITION_LABEL[slot]} (${club.name})`;
+  const spent = state.picks[player.jid].reduce((a, p) => a + (p?.strength ?? 0), 0);
+  const purse = state.rule === 'teto' ? ` · gastou ${Math.round(spent)} de ${TETO_EUR_M} mi €` : '';
+  const lead = `✅ *${who}*: ${profile.name} — ${POSITION_LABEL[slot]} (${club.name})${purse}`;
   return save([text(lead), ...(await advance(state, deps))]);
 }
 
@@ -296,7 +353,7 @@ function finish(state: MelhorTimeParty, lead: string): Outgoing[] {
     {
       type: 'image',
       image: { kind: 'draftBoard', state: structuredClone(state) },
-      caption: `${lead}\n\n${headline}\n${v.reason}\n\nMande *iniciar melhor time* para outra partida.`,
+      caption: `${lead}\n\n${headline}\n${v.reason}\n\nMande *iniciar melhor time* para outra partida${melhorTimeTheme(state) ? '' : ', ou *temas melhor time* para jogar com regra'}.`,
     },
   ];
 }

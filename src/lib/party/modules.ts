@@ -7,7 +7,9 @@ import { GRADE_RULES, finishGrade, gradeAnswer, gradeTimeout, newGrade, startGra
 import { PENALTIS_RULES, finishPenaltis, goals, newPenaltis, penaltisAnswer, penaltisTimeout, scoreLine, startPenaltis } from './penaltis';
 import { finishByScore } from './common';
 import { LEILAO_RULES, closeLot, endLeilao, leilaoAnswer, leilaoBoard, newLeilao, startLeilao } from './leilao';
-import type { BingoParty, PiorTimeParty, RaraParty } from '../game/types';
+import type { BingoParty, CorpoMoleParty, DesafioTimesParty, PiorTimeParty, RaraParty } from '../game/types';
+import { DESAFIO_TIMES_RULES, desafioAnswer, desafioBoard, desafioTimeout, finishDesafioTimes, newDesafioTimes, openPhase, startDesafioTimes } from './desafiotimes';
+import { CORPO_MOLE_RULES, corpoMoleAnswer, corpoMoleBoard, corpoMoleTimeout, finishCorpoMole, newCorpoMole, resumeCorpoMole, skipCorpoMole, startCorpoMole } from './corpomole';
 import { BINGO_RULES, bingoAnswer, bingoTimeout, finishBingo, newBingo, skipBingo, startBingo } from './bingo';
 import { RARA_RULES, finishRara, newRara, openRaraRound, raraAnswer, raraTimeout, skipRara, startRara } from './rara';
 import { PIOR_RULES, closePiorRound, finishPior, openPiorRound, piorAnswer, piorBoard, startPiorTime } from './piortime';
@@ -34,7 +36,7 @@ import { ANAGRAMA_RULES, anagramaAnswer, anagramaTimeout, newAnagrama, openAnagr
  * Jogos gerados da base de jogadores (frente F2). Cada um declara as peças
  * que o motor das salas usa; assim o motor não precisa de um "if" por jogo.
  */
-export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty | PranchetaParty | PiorTimeParty | BingoParty | RaraParty;
+export type BaseGameState = CarreiraParty | PonteParty | GradeParty | PenaltisParty | LeilaoParty | AnagramaParty | Top100Party | ImpostorParty | RostoParty | CravadaParty | GuerraParty | MaletaParty | DuplasParty | BatataParty | TelefoneParty | CampeonatoParty | CorridaParty | CaoParty | ProibidaParty | MariaParty | AbecedarioParty | PranchetaParty | PiorTimeParty | BingoParty | RaraParty | CorpoMoleParty | DesafioTimesParty;
 
 export interface PartyModule {
   rules: string[];
@@ -370,7 +372,33 @@ const rara: PartyModule = {
   seenItems: () => [],
 };
 
-export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario, prancheta, piortime, bingo, rara };
+const corpomole: PartyModule = {
+  rules: CORPO_MOLE_RULES,
+  create: () => newCorpoMole(),
+  start: async (s, d) => startCorpoMole(s as CorpoMoleParty, d),
+  answer: (s, p, m, d, save) => corpoMoleAnswer(s as CorpoMoleParty, p, m, d, save),
+  timeout: (s, d) => corpoMoleTimeout(s as CorpoMoleParty, d),
+  skip: (s, d) => skipCorpoMole(s as CorpoMoleParty, d),
+  resume: (s, d) => resumeCorpoMole(s as CorpoMoleParty, d),
+  finish: (s, reason) => finishCorpoMole(s as CorpoMoleParty, reason),
+  board: (s, final) => corpoMoleBoard(s as CorpoMoleParty, final),
+  seenItems: (s) => [(s as CorpoMoleParty).rival],
+};
+
+const desafiotimes: PartyModule = {
+  rules: DESAFIO_TIMES_RULES,
+  create: () => newDesafioTimes(false),
+  start: async (s, d) => startDesafioTimes(s as DesafioTimesParty, d),
+  answer: (s, p, m, d, save) => desafioAnswer(s as DesafioTimesParty, p, m, d, save),
+  timeout: (s, d) => desafioTimeout(s as DesafioTimesParty, d),
+  skip: (s, d) => desafioTimeout(s as DesafioTimesParty, d),
+  resume: (s, d) => openPhase(s as DesafioTimesParty, d),
+  finish: (s, reason) => finishDesafioTimes(s as DesafioTimesParty, reason),
+  board: (s) => desafioBoard(s as DesafioTimesParty),
+  seenItems: () => [],
+};
+
+export const MODULES: Partial<Record<PartyGame, PartyModule>> = { carreira, ponte, grade, penaltis, leilao, anagrama, top100, impostor, rosto, cravada, guerra, maleta, duplas, batata, telefone, campeonato, corrida, cao, proibida, maria, abecedario, prancheta, piortime, bingo, rara, corpomole, desafiotimes };
 
 export function isBaseGame(state: PartyState): state is BaseGameState {
   return state.game in MODULES;

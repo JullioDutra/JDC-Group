@@ -9,6 +9,7 @@ import { INTRUSO_R14 } from './rodada14';
 import { INTRUSO_R16 } from './rodada16';
 import { INTRUSO_R24 } from './rodada24';
 import { INTRUSO_R26 } from './rodada26';
+import { INTRUSO_R65 } from './rodada65';
 
 export interface IntrusoSet {
   id: string;
@@ -481,6 +482,7 @@ export const INTRUSO_SETS: IntrusoSet[] = [
   ...INTRUSO_R16,
   ...INTRUSO_R24,
   ...INTRUSO_R26,
+  ...INTRUSO_R65,
 ];
 
 export function getIntrusoSet(id: string): IntrusoSet | undefined {

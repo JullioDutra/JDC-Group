@@ -2927,6 +2927,8 @@ Os outros do 43.2 (Quem É, Intruso, Emoji, Fato ou Fake, Linha do Tempo, listas
 
 ### 44.6 Planejamento: Desafio dos Times (*abrir desafio dos times*)
 
+**Construído na rodada 65 (22/12)**, com as decisões tomadas pelas propostas daqui: pote fixo de 36 clubes (ou *série a*), meta menor para o clube pequeno e jogo único. Detalhes no 65.6.
+
 **A ideia:** o bot **sorteia** um clube brasileiro para cada pessoa, e cada um precisa vencer **desafios** com o seu clube para avançar num mata-mata, como uma Copa do Brasil do grupo.
 
 **Diferença para o Brasileirão do Grupo (43.3 B):**
@@ -4174,9 +4176,9 @@ Esta seção é só o plano. Nada entra no bot antes do ok do dono.
 
 | Item | Planejado | Entregue |
 |---|---|---|
-| Corpo Mole | Final narrada lance a lance, capitão em rodízio, capricha/amarela no privado, VAR no intervalo, pênaltis, replay | Aguarda o ok do dono |
-| Balanceamento | 10.000 partidas simuladas, corpo mole ganha 40–50% | Aguarda o ok do dono |
-| Conteúdo | 30 adversários fictícios, 25+ frases por situação, 3 imagens | Aguarda o ok do dono |
+| Corpo Mole | Final narrada lance a lance, capitão em rodízio, capricha/amarela no privado, VAR no intervalo, pênaltis, replay | Sim, na rodada 65 (22/12). |
+| Balanceamento | 10.000 partidas simuladas, corpo mole ganha 40–50% | Simulei 5.000 partidas por tamanho de grupo. Com o corpo mole amarelando sempre e o grupo votando, o time perde de 40% a 57%, conforme o tamanho; time limpo perde 13% a 14%. |
+| Conteúdo | 30 adversários fictícios, 25+ frases por situação, 3 imagens | 30 adversários, 25 frases em cada um dos 4 lances (gol, gol perdido, defesa, gol sofrido) e 10 a 12 nos pênaltis e no VAR. 3 imagens: placar, VAR e replay. |
 
 ## 58. Pior Time do Século: mais nomes por clube (11/12)
 
@@ -4618,7 +4620,7 @@ Total: 93 nomes. A busca nome a nome rende cerca de um nome a cada duas buscas, 
 
 **Pedido do dono (22/12):** "O jogo deu uma caída no hype, previsamos de propostas para fazer ele voltar a ser empolgante e trazer o pessoal a jogar novamente. Então faça várias pesquisas na Internet, um modelo de plano novo, e traga novidades que façam o jogo estourar novamente".
 
-Esta seção é só o plano. Nada entra no bot antes do ok do dono.
+Esta seção é só o plano. O ok do dono veio em 22/12 ("Pode aplicar todos os planos"), e a construção está na seção 65.
 
 **O formato novo:** as rodadas anteriores partiam do conteúdo ("quantos itens faltam em cada jogo"). Esta parte de gente ("por que alguém abriria o grupo hoje"). Cada proposta é uma **ficha** com cinco linhas fixas: em uma frase, como funciona, por que deve funcionar, risco e quando desistir. No lugar de lançar tudo junto, há um calendário com datas e um dia marcado para medir.
 
@@ -4827,7 +4829,126 @@ As páginas não abrem daqui (a rede bloqueia), então os achados vêm do títul
 
 | Item | Planejado | Entregue |
 |---|---|---|
-| Pacote 1 | Retrospectiva 2026, Cinturão e *raio-x* | Aguarda o ok do dono |
-| Pacote 2 | Treino do Dia, 5 em cartaz e Noite do Jogo | Aguarda o ok do dono |
-| Pacote 3 | A Concentração | Aguarda o ok do dono |
-| Pacote 4 | Fecho Com | Aguarda o ok do dono |
+| Pacote 1 | Retrospectiva 2026, Cinturão e *raio-x* | Sim, na rodada 65. Os dois primeiros são ligados por grupo; o *raio-x* é um comando do admin no privado. |
+| Pacote 2 | Treino do Dia, 5 em cartaz e Noite do Jogo | Sim, na rodada 65, com o Ranking da Semana. O treino ficou com 6 tentativas (o plano dizia 5). |
+| Pacote 3 | A Concentração | Sim, na rodada 65. Só começa quando o admin manda *abrir concentração*. |
+| Pacote 4 | Fecho Com | Sim, na rodada 65. Os jogos e os placares são digitados pelo admin (o plano B do 64.4.E). |
+
+## 65. A grande atualização: todos os planos no ar, por grupo (22/12)
+
+**Pedido do dono (22/12):** "Pode aplicar todos os planos. Além de fazer um planejamento para sexta feira (de trazer ela como uma pessoa mais imterativa) e também aplicar. Nem todos dos grupos são de jogos o tempo todo então esses planos eu preciso escolher o grupo que aplicar. Dentro dos próprios modos adicione mais perspectivas tipo no melhor time (...) pode ter um tema como, não pode escolher jogadores da nacionalidade do clube (...). Pode trazer novos jogos e mais conteúdo nos existentes para complementar a grande atualização".
+
+### 65.1 Regra da casa: tudo nasce desligado
+
+Cada novidade do relançamento é um **extra** que o admin liga grupo a grupo. Grupo sem nada ligado não muda: nenhum comando novo responde, nenhum aviso sai e nada é agendado.
+
+| Extra | Palavra | O que o bot faz sozinho |
+|---|---|---|
+| Conversa da Sexta | conversa | Sexta, 18h: a resenha da semana |
+| Treino do Dia | treino | Todo dia, 21h30: o placar, se alguém treinou |
+| Cinturão | cinturão | Só o W.O. de quem não aceita em 24 h |
+| Noite do Jogo | noite | Segunda e quinta, 21h: chama e abre 3 jogos |
+| 5 em Cartaz | cartaz | Domingo, 20h: a votação |
+| Ranking da Semana | semana | Domingo, 20h: o campeão da semana |
+| A Concentração | concentração | Uma mensagem por dia, só enquanto durar |
+| Fecho Com | fecho | Uma imagem por rodada |
+| Retrospectiva | retrospectiva | Nada |
+| Álbum do Grupo | álbum | Nada |
+
+- **No grupo:** *extras* (painel), *ligar treino*, *ligar treino e cinturão*, *ligar tudo*, *desligar noite*. Ao ligar, a Sexta mostra um cartão com o jeito de usar.
+- **No privado:** *extras* (todos os grupos), *extras 2*, *ligar treino 2*. O grupo só fica sabendo quando o admin manda lá *apresentar extras*.
+- **Limite:** no máximo 2 mensagens espontâneas por dia em cada grupo, nunca no meio de uma partida. O placar do treino é o primeiro a ceder a vez.
+- **Grupo só de Impostor:** liga apenas conversa, semana e retrospectiva.
+- **Os jogos novos** (Corpo Mole e Desafio dos Times), os temas e o conteúdo não são extras: só aparecem quando alguém abre, como os outros jogos.
+
+### 65.2 Sexta-Feira interativa: o planejamento
+
+**Em uma frase:** ela deixa de ser um cartaz e vira alguém do grupo, que responde, lembra e puxa assunto na medida.
+
+**O que a pesquisa mostrou:** um agente em grupo incomoda quando fala sem ser chamado e agrada quando sabe a hora de ficar quieto. Os estudos separam "decidir se fala" de "decidir o que fala", e os bots de grupo mais usados dão ao dono do grupo o controle de quando ele fala.
+
+| Frente | Como ficou |
+|---|---|
+| Quando fala | Só quando é com ela: marcaram o bot, responderam uma mensagem dela ou chamaram ("Sexta, ..."). No meio de partida, só acena com 👋 |
+| Memória | Lembra do apelido e do time de quem contou. *o que você sabe de mim* mostra; *esquece de mim* apaga |
+| O que sabe | Quem lidera, como a pessoa está, o confronto entre duas, o cinturão, o treino, que jogo abrir. Joga cara ou coroa, sorteia, escolhe entre opções, zoa ou elogia **quem pediu** |
+| O resto | Vai para a IA (Maritaca), até 30 respostas por dia por grupo. O nome da pessoa e os números de telefone são tirados antes. Sem IA, ela usa falas prontas |
+| Iniciativa | Duas só: a resenha de sexta, 18h, com uma pergunta para o grupo, e o "olha quem voltou" para quem sumiu 10 dias ou mais (1 por dia, no máximo) |
+| Personalidade | Humor seco, números ("pelos meus cálculos"), admin é "chefe". Não fala mal de terceiros, não opina em política nem religião, não inventa placar |
+| Freio | 6 respostas por minuto no grupo; imagem dela a cada 3 minutos, no máximo; no resto, texto |
+
+Continua valendo a regra do dono: ela não aparece dentro das partidas.
+
+### 65.3 Mais perspectivas nos modos
+
+- **Melhor Time com tema** (*iniciar melhor time ...*; lista em *temas melhor time*):
+  - 11 regras: sem conterrâneo (não vale jogador do país do clube), só conterrâneo, volta ao mundo, iniciais, rodado, fiel, gigante, baixinho, das antigas, nova geração e teto;
+  - *surpresa*: uma regra por rodada;
+  - de onde saem os times: *clássico* (22 rivalidades), *seleções* ou uma das 7 ligas.
+  - Dá para juntar: *iniciar melhor time volta ao mundo premier votação*.
+- **As mesmas regras** no Duelo 1x1 e na Escalação (*7 rodado*, *1 maluco*) e no Draft (*abrir draft das antigas*).
+- **Nos jogos de pergunta:** *turbo* (metade do tempo), *virada* (as 2 últimas rodadas valem o dobro) e *placar secreto* (só no fim). Ex.: *abrir quem é turbo virada*.
+
+### 65.4 Inventário de conteúdo e metas
+
+| Jogo | Antes | Meta | Depois |
+|---|---|---|---|
+| Conexões | 104 | +16 | 124 |
+| Quem é? | 175 | +20 | 214 |
+| Emoji | 300 | +30 | 336 |
+| Quiz Relâmpago | 400 | +30 | 436 |
+| Chute Certo | 302 | +20 | 332 |
+| Linha do Tempo | 376 | +24 | 406 |
+| Fato ou Fake | 307 | +24 | 339 |
+| Intruso | 193 | +15 | 211 |
+| Caô | 157 | +15 | 177 |
+| Maria vai com as Outras | 150 | +20 | 176 |
+| Palavra Proibida | 230 | +30 | 270 |
+
+São **327 itens novos**, em `src/lib/party/content/rodada65.ts`. Só fatos fechados e estáveis: nada de 2026 que ainda possa mudar. Um comparador procurou repetidos antes de entrar, e mais de 50 itens foram trocados por isso.
+
+### 65.5 A Concentração e o Fecho Com: o que mudou em relação ao plano
+
+- **Ciclo sem corte:** se ninguém for cortado (dispensas, por exemplo), o ciclo fecha assim mesmo e a final continua de pé. O teste mostrou que antes ele travava.
+- **Fecho Com, clubes de 2027:** os 16 que ficaram na Série A de 2026 e os 4 que subiram (Novorizontino, Juventude, Vila Nova e Fortaleza).
+- **Fecho Com, placares:** o admin digita (*fecho placar 1: Flamengo 2 x 1 Vasco*). A leitura automática ficou de fora: os termos do serviço grátis não puderam ser conferidos daqui.
+
+### 65.6 Jogos novos
+
+- **Corpo Mole** (*abrir corpo mole*, 4 a 10 pessoas): o da seção 57. Quem não está vendido não pode amarelar, para a denúncia fazer sentido.
+- **Desafio dos Times** (*abrir desafio dos times*, 4 a 16 pessoas): o do 44.6. Todos os confrontos da fase acontecem **ao mesmo tempo**, com o mesmo desafio, para ninguém ficar só olhando. Empate vai para uma morte súbita de 30 segundos. Campeão +5, vice +3, semifinalistas +1.
+- **Álbum do Grupo** (extra): figurinhas da própria galera. 1 pacote por dia e 1 por vitória; repetida só serve para trocar.
+
+### 65.7 Fontes
+
+- **Sexta interativa:** [GroupGPT](https://arxiv.org/html/2603.01059), [Inner Thoughts](https://arxiv.org/html/2501.00383v2), [controles de bot em grupo (LobeHub)](https://rohitai.com/blog/lobehub-proactive-bots-team-chat-controls).
+- **Série A de 2027** (lidas pelo resumo da busca): [Tribuna de Jundiaí](https://tribunadejundiai.com.br/mais/esportes/confira-os-20-clubes-do-brasileirao-2027/), [Flashscore](https://www.flashscore.com.br/noticias/futebol-brasileirao-serie-a-serie-b-de-2027-tem-todos-os-20-clubes-definidos-veja-lista/KnWahiZa/), [NetFlu](https://www.netflu.com.br/veja-os-20-clubes-que-vao-disputar-o-brasileirao-em-2027/), [Correio](https://www.correio24horas.com.br/esportes/veja-rebaixados-e-promovidos-nas-quatro-divisoes-do-brasileirao-1226), [Revista Oeste](https://revistaoeste.com/esporte/times-rebaixados-brasileirao-2026-serie-b-2027/).
+- **Placar automático:** [limites do plano grátis da football-data.org (TheStatsAPI)](https://www.thestatsapi.com/blog/football-data-org-free-tier-limits-2026).
+- **Relançamento, reality e bolão:** as da seção 64.11. **Corpo Mole:** as da seção 57.
+- **Conteúdo:** fatos de conhecimento geral, sem número que mude com o tempo. A Wikipédia recusou os pedidos daqui em 22/12 (excesso de consultas), então os itens não foram conferidos nela um a um.
+
+### 65.8 Fica de fora
+
+- **Que Time é Esse?:** nenhuma escalação nova. Cada uma precisa ser conferida nome a nome, e a fonte não abriu.
+- **Top 10, Sobrevivente, Anagrama, Impostor e Stop:** já têm muito conteúdo ou dependem de lista com fonte. Ficam para a próxima.
+- **Foto de pessoa no Álbum:** só se a pessoa mandar, e isso não foi feito.
+- **Placar automático do Brasileirão**, dinheiro e aposta.
+- **A Sexta dentro das partidas** e mensagem diária no privado.
+- **Ligar extras sozinho:** nenhum grupo começa com nada ligado, nem os já ativos.
+
+### 65.9 Quando medir
+
+O *raio-x* (admin, no privado) mostra por grupo partidas, canceladas, pessoas e dias com jogo. As metas e a data do balanço são as do 64.8 (31/01). A recomendação do 64.9 continua: **ligar aos poucos**. Primeiro Retrospectiva e Cinturão (até 30/12), depois Treino e Noite do Jogo (04/01), a Concentração em 11/01 e o Fecho Com em 27/01.
+
+### 65.10 Planejado x entregue
+
+| Item | Planejado | Entregue |
+|---|---|---|
+| Escolha por grupo | Ligar e desligar cada novidade, no grupo e no privado | Sim: 10 extras, painel e cartão da Sexta |
+| Pacotes 1 a 4 (seção 64) | Retrospectiva, Cinturão, *raio-x*, Treino, 5 em cartaz, Noite, Concentração, Fecho Com | Sim, todos |
+| Banco (64.6) | Corpo Mole, Desafio dos Times e Álbum | Sim, os três |
+| Sexta interativa | Conversa, memória, iniciativa com freio | Sim, por grupo |
+| Temas nos modos | Melhor Time com tema e regras nos outros | Sim: 11 regras, surpresa/maluco, clássico, seleções e ligas; 3 temperos nos jogos de pergunta |
+| Conteúdo | Cerca de 244 itens em 11 jogos | 327 itens em 11 jogos |
+| Ajuda, ajuda do admin, página e novidades | Atualizadas | Sim. A novidade de 22/12 não anuncia os extras: quem escolhe o grupo é o admin |
+| Testes | Suíte completa e build | Sim. No WhatsApp de verdade, não: daqui não há acesso à Evolution |

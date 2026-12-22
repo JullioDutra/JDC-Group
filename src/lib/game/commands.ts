@@ -43,6 +43,8 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
   ['abrir prancheta', 'estratégia: escale 10 em 3 faixas'],
   ['abrir bingo', 'cartela no privado; marque o craque cantado'],
   ['abrir grade rara', 'a grade do grupo; resposta rara vale mais'],
+  ['abrir corpo mole', 'um time só, e alguém está vendido: achem'],
+  ['abrir desafio dos times', 'copa de clubes; todos jogam juntos'],
   ['top 100', 'lista de 100; não repete até acabar'],
   ['pior time do século', 'o admin abre 1 por dia; todos votam no pior'],
 ];
@@ -50,7 +52,7 @@ export const GROUP_GAMES: Array<[command: string, what: string]> = [
 export const DUEL_COMMANDS: Array<[command: string, what: string]> = [
   ['iniciar jogo', 'desafio 1 x 1'],
   ['iniciar aleatório', 'tema sorteado'],
-  ['iniciar melhor time', 'clubes sorteados'],
+  ['iniciar melhor time', 'clubes sorteados (+ tema)'],
   ['desafio grade', 'jogo da velha: clubes, ligas, títulos'],
   ['desafio pênaltis', '5 cobranças + morte súbita'],
   ['aceitar', 'entra no desafio'],
@@ -79,6 +81,7 @@ export function helpText(gameName: string): string {
     NAMES_LINE,
     '',
     '*Jogadores:* *ficha <nome>* mostra a ficha e os números · admin: *corrigir <nome> <dado> <valor>*, *nome famoso <apelido> = <nome>*',
+    '*Temas e regras extras:* *temas melhor time* (sem conterrâneo, volta ao mundo, teto...) · *regras extras* (ex.: *7 rodado*, *1 maluco*) · nos jogos de pergunta, some *turbo*, *virada* ou *placar secreto* ao comando',
     '*Geral:* *regras* · *me explique sexta* (a Sexta explica a Prancheta) · *modos* · *ranking* (da temporada, top 10) · *ranking b* (11º ao 20º) · *campeões* (campeão de cada temporada) · *temas do anagrama* · *temas da cravada* · *simulador* (Brasileirão 2026: quem cai) · *ligas* (ligas dos temas de clube) · *novidades* (o que mudou na última atualização)',
     '*Admin:* *virada de temporada* (imagem com os melhores e ranking zerado) · *bloquear próxima @pessoa* / *liberar próxima @pessoa* / *bloqueados* · *ativar impostor* (grupo só com o Impostor, para grupo que não é de futebol) · *desativar jogos*',
   ].join('\n');

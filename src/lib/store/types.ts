@@ -27,6 +27,28 @@ export interface MatchStats {
   porJogo: Record<string, { total: number; terminadas: number }>;
 }
 
+/** Partida terminada, só com o que a Retrospectiva precisa (plano 65). */
+export interface FinishedMatch {
+  /** "1x1", "emoji", "top10"... */
+  game: string;
+  /** ISO, quando a partida foi criada. */
+  at: string;
+  /** Pontos no placar da sala; null no 1x1 (vale o `winner`). */
+  players: Array<{ jid: string; name: string; score: number | null }>;
+  winner: 0 | 1 | 'draw' | null;
+}
+
+/** Raio-x (plano 64.2): uso por grupo e semana, sem nome de ninguém. */
+export interface UsageWeek {
+  group: string;
+  /** Segunda-feira da semana (AAAA-MM-DD, Brasília). */
+  week: string;
+  finished: number;
+  cancelled: number;
+  people: number;
+  days: number;
+}
+
 export interface Store {
   isAwardsActive(groupJid: string): Promise<boolean>;
   setAwardsActive(groupJid: string, active: boolean, by: string): Promise<void>;
@@ -141,6 +163,10 @@ export interface Store {
   listSeasons(groupJid: string): Promise<Season[]>;
   /** Partidas terminadas do grupo desde a data, por jogo ("1x1", "top10"...). */
   groupGameCounts(groupJid: string, sinceIso: string): Promise<Record<string, number>>;
+  /** Partidas terminadas do grupo entre as datas, da mais antiga para a mais nova (Retrospectiva). */
+  listFinished(groupJid: string, sinceIso: string, untilIso: string): Promise<FinishedMatch[]>;
+  /** Uso por grupo e semana desde a data (raio-x do admin). */
+  usageByWeek(sinceIso: string): Promise<UsageWeek[]>;
   /** Só contagens (sem grupo nem pessoa): partidas por situação e por jogo. */
   matchStats(): Promise<MatchStats>;
 }
